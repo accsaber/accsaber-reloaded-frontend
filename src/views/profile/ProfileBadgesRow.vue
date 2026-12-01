@@ -87,27 +87,17 @@ const rendered = computed<Rendered[]>(() => {
   width: 24px;
   height: 24px;
   border-radius: var(--radius-btn);
-  background: color-mix(in srgb, var(--bg-base) 60%, transparent);
-  border: 1px solid var(--bg-overlay);
-  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .badges-row .badges-row__badge--primary {
   width: 48px;
   height: 48px;
-  border-color: var(--page-accent, var(--accent));
 }
 
 .badges-row .badges-row__badge:hover,
 .badges-row .badges-row__badge:focus-visible {
   transform: scale(1.1);
-  outline: none;
-  border-color: var(--text-tertiary);
-}
-
-.badges-row .badges-row__badge--primary:hover,
-.badges-row .badges-row__badge--primary:focus-visible {
-  border-color: var(--page-accent, var(--accent));
 }
 
 .badges-row__badge img {
