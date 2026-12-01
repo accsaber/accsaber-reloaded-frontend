@@ -42,13 +42,9 @@ export function arcViewerReplayUrl(blScoreId: number | null | undefined): string
   return blScoreId == null ? null : `https://allpoland.github.io/ArcViewer/?scoreID=${blScoreId}`
 }
 
-/**
- * ChroViewer plays either score id. The BeatLeader id is preferred; the
- * ScoreSaber id is the fallback so older scores still resolve.
- */
 export function chroViewerReplayUrl(src: ReplaySource): string | null {
-  if (src.blScoreId != null) return `https://chroviewer.com/?scoreIdBL=${src.blScoreId}`
   if (src.ssScoreId != null) return `https://chroviewer.com/?scoreId=${src.ssScoreId}`
+  if (src.blScoreId != null) return `https://chroviewer.com/?scoreIdBL=${src.blScoreId}`
   return null
 }
 
