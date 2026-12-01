@@ -51,7 +51,8 @@ function submitJump() {
 </script>
 
 <template>
-  <nav v-if="totalPages > 1" class="pagination" aria-label="Pagination">
+  <nav v-if="totalPages > 1" class="pagination" :style="{ '--digits': String(totalPages).length }"
+    aria-label="Pagination">
     <button type="button" class="pagination__btn pressable" :disabled="page <= 1" aria-label="Previous page"
       @click="go(page - 1)">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -93,13 +94,14 @@ function submitJump() {
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
+  --slot-w: max(var(--control-h), calc(var(--digits) * 1ch + 2 * var(--space-xs)));
 }
 
 .pagination__btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--control-h);
+  min-width: var(--slot-w);
   height: var(--control-h);
   padding: 0 var(--space-xs);
   border: none;
@@ -132,7 +134,7 @@ function submitJump() {
 }
 
 .pagination__jump {
-  width: var(--control-h);
+  width: var(--slot-w);
   background: var(--bg-base);
   color: var(--text-primary);
   text-align: center;

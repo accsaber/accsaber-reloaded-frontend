@@ -1,17 +1,13 @@
 <script setup lang="ts">
-import BaseSelect from '@/components/common/BaseSelect.vue'
 import DataTable from '@/components/common/DataTable.vue'
 import PaginationControls from '@/components/common/PaginationControls.vue'
-import SortDirectionToggle from '@/components/common/SortDirectionToggle.vue'
-import { useMediaQuery } from '@/composables/useMediaQuery'
 import type { SortState, TableColumn } from '@/types/display'
 import type { RouteLocationRaw } from 'vue-router'
 import { formatRelativeDate, isRecentDate, formatAccuracy } from '@/utils/formatters'
 import { getRankClass } from '@/utils/ranking'
-import { tableCardQuery } from '@/utils/tableLayout'
 import { computed, useSlots } from 'vue'
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   columns: TableColumn[]
   rows: Record<string, unknown>[]
   sortState?: SortState
@@ -33,8 +29,6 @@ const props = withDefaults(defineProps<{
   totalPages: 0,
 })
 
-const cards = useMediaQuery(() => tableCardQuery(props.columns))
-
 const emit = defineEmits<{
   sort: [key: string]
   rowClick: [row: Record<string, unknown>, index: number]
@@ -42,41 +36,6 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
-
-const SHORT_LABEL_MAP: Record<string, string> = {
-  '#': 'Rank',
-  'Acc': 'Accuracy',
-  'AP': 'AP',
-  '115s': '115 streak',
-  'Max': 'Max 115 streak',
-  'Diff': 'Difficulty',
-  'COMP': 'Complexity',
-  'Weighted': 'Weighted AP',
-  'Played': 'Last played',
-}
-
-const SORT_PRIORITY: Record<string, number> = { weighted: 0, date: 1 }
-
-function sortRank(key: string) {
-  return SORT_PRIORITY[key] ?? SORT_PRIORITY.date + 1
-}
-
-const sortOptions = computed(() =>
-  props.columns
-    .filter((c) => c.sortable)
-    .map((c, index) => ({ value: c.key, label: SHORT_LABEL_MAP[c.label] ?? c.label, index }))
-    .sort((a, b) => sortRank(a.value) - sortRank(b.value) || a.index - b.index)
-    .map(({ value, label }) => ({ value, label })),
-)
-
-function onSortKeySelect(key: string) {
-  if (!key || props.sortState?.key === key) return
-  emit('sort', key)
-}
-
-function onDirectionToggle() {
-  if (props.sortState) emit('sort', props.sortState.key)
-}
 
 const BUILT_IN_CELLS = new Set([
   'cell-rank', 'cell-leaderboardRank',
@@ -97,12 +56,6 @@ const customSlots = computed(() => {
 
 <template>
   <div class="score-table">
-    <div v-if="cards && sortOptions.length > 0 && !loading && rows.length > 0" class="score-table__mobile-sort">
-      <BaseSelect class="score-table__mobile-sort-select" :model-value="sortState?.key ?? ''" :options="sortOptions"
-        placeholder="Sort by..." @update:model-value="onSortKeySelect" />
-      <SortDirectionToggle :direction="sortState?.direction" @toggle="onDirectionToggle" />
-    </div>
-
     <DataTable
       dense
       :columns="columns"
@@ -212,21 +165,5 @@ const customSlots = computed(() => {
 
 .score-table__date--recent {
   color: var(--text-primary);
-}
-
-.score-table__mobile-sort {
-  display: flex;
-  gap: var(--space-sm);
-  align-items: stretch;
-}
-
-.score-table__mobile-sort-select {
-  flex: 1;
-  min-width: 0;
-}
-
-.score-table__mobile-sort :deep(.base-select__trigger),
-.score-table__mobile-sort :deep(.sort-dir) {
-  height: var(--control-h);
 }
 </style>

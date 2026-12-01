@@ -1,4 +1,4 @@
-import type { MissionBand, MissionPool, MissionType } from '@/types/api/missions'
+import type { MissionBand, MissionPool, MissionResponse, MissionType } from '@/types/api/missions'
 import { formatDifficulty } from '@/utils/mappers'
 
 export const BAND_LABEL: Record<MissionBand, string> = {
@@ -61,6 +61,12 @@ export function missionUnitLabel(type: MissionType, value: number): string {
   const unit = unitFor(type, value)
   const amount = formatMissionValue(value)
   return unit ? `${amount} ${unit}` : amount
+}
+
+export function memberRowsByParent(rows: MissionResponse[]): Map<string, MissionResponse> {
+  const map = new Map<string, MissionResponse>()
+  for (const row of rows) if (row.parentMissionId) map.set(row.parentMissionId, row)
+  return map
 }
 
 const DIFFICULTY_TOKENS = ['EXPERT_PLUS', 'EXPERT', 'HARD', 'NORMAL', 'EASY'] as const

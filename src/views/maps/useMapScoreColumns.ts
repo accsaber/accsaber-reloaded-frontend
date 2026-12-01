@@ -18,7 +18,7 @@ export function useMapScoreColumns() {
   return computed(() =>
     buildScoreColumns(scoreRowFields.value, {
       leading: [
-        { key: 'rank', label: '#', sortable: true, align: 'right', mono: true, width: '80px' },
+        { key: 'rank', label: '#', sortLabel: 'Rank', sortable: true, align: 'right', mono: true, width: '80px' },
         { key: 'player', label: 'Player', align: 'left', width: '240px', flex: true },
         { key: 'score', label: 'Score', sortable: true, align: 'right', mono: true, width: '108px' },
       ],

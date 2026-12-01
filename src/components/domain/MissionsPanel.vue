@@ -22,14 +22,21 @@ const props = defineProps<{
   hideTitle?: boolean
   selfView?: boolean
   hideEventPool?: boolean
+  extraTab?: Tab
+}>()
+
+defineSlots<{
+  default(props: { now: number }): unknown
 }>()
 
 const uid = useId()
 
-const TABS: Tab[] = [
+const BASE_TABS: Tab[] = [
   { key: 'active', label: 'Active' },
   { key: 'history', label: 'History' },
 ]
+
+const tabs = computed(() => (props.extraTab ? [...BASE_TABS, props.extraTab] : BASE_TABS))
 
 const tab = ref('active')
 
@@ -179,11 +186,11 @@ void runLoadHistory()
   <div class="missions-panel">
     <header class="missions-panel__head" :class="{ 'missions-panel__head--headless': hideTitle }">
       <h2 v-if="!hideTitle" class="missions-panel__title card-title">Missions</h2>
-      <BaseTabs v-model="tab" :tabs="TABS" variant="segmented" label="Missions" :id-prefix="uid" />
+      <BaseTabs v-model="tab" :tabs="tabs" variant="segmented" label="Missions" :id-prefix="uid" />
     </header>
 
     <div class="missions-panel__body">
-      <div v-if="errorMessage" class="missions-panel__error" role="alert">{{ errorMessage }}</div>
+      <div v-if="errorMessage && tab !== extraTab?.key" class="missions-panel__error" role="alert">{{ errorMessage }}</div>
 
       <section v-show="tab === 'active'" :id="`${uid}-panel-active`" role="tabpanel"
         :aria-labelledby="`${uid}-tab-active`"
@@ -227,6 +234,11 @@ void runLoadHistory()
               @update:page="historyPage = $event" />
           </div>
         </template>
+      </section>
+
+      <section v-if="extraTab && tab === extraTab.key" :id="`${uid}-panel-${extraTab.key}`" role="tabpanel"
+        :aria-labelledby="`${uid}-tab-${extraTab.key}`" tabindex="0" class="missions-panel__tabpanel">
+        <slot :now="now" />
       </section>
     </div>
   </div>

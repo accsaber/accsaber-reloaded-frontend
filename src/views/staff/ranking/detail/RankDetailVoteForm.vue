@@ -52,9 +52,11 @@ const error = ref('')
 const sent = ref(false)
 
 function prefill() {
-  const staffId = authStore.staffId
-  if (!props.voteData || !staffId) return
-  const existing = props.voteData.votes.find((v) => v.staff?.id === staffId && v.type === voteAction.value)
+  const { staffId, userId } = authStore
+  if (!props.voteData || (!staffId && !userId)) return
+  const mine = props.voteData.votes.filter((v) => v.type === voteAction.value)
+  const existing = mine.find((v) => !!staffId && v.staff?.id === staffId)
+    ?? mine.find((v) => !!userId && v.staff?.userId === userId)
   if (!existing) {
     if (isRanked.value && props.difficulty.scriptComplexity != null) suggestedComplexity.value = props.difficulty.scriptComplexity
     return
@@ -66,7 +68,7 @@ function prefill() {
   criteriaOverride.value = existing.criteriaVoteOverride ?? false
 }
 
-watch([() => props.voteData, voteAction], prefill, { immediate: true })
+watch([() => props.voteData, voteAction, () => authStore.staffId, () => authStore.userId], prefill, { immediate: true })
 
 async function submit() {
   error.value = ''

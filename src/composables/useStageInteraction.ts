@@ -36,7 +36,7 @@ export type StageGesture =
   | { kind: 'nodeDragMany'; payloads: StageMovePayload[] }
   | { kind: 'marquee'; ids: string[]; additive: boolean }
   | { kind: 'marqueeEmpty'; additive: boolean; clientX: number; clientY: number }
-  | { kind: 'backgroundClick'; content: { x: number; y: number }; clientX: number; clientY: number }
+  | { kind: 'backgroundClick'; content: { x: number; y: number }; clientX: number; clientY: number; additive: boolean }
   | { kind: 'customRelease'; fromId: string; clientX: number; clientY: number; target: EventTarget | null }
 
 export interface StageInteractionOptions {
@@ -517,6 +517,7 @@ export function useStageInteraction(
         content: clientToContent(e.clientX, e.clientY),
         clientX: e.clientX,
         clientY: e.clientY,
+        additive: e.shiftKey,
       })
     }
 

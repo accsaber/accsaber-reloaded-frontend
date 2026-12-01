@@ -1,10 +1,15 @@
 import { createCampaign } from '@/api/admin/campaigns'
-import { createPlayerCampaign, getCampaignByIdOrSlug } from '@/api/campaigns'
+import { createPlayerCampaign, getCampaignByIdOrSlug, stylePlayerCampaignElements } from '@/api/campaigns'
 import { ApiError, parseApiError } from '@/api/client'
 import { useCampaignTags } from '@/composables/useCampaignTags'
 import { useAuthStore } from '@/stores/auth'
-import type { CampaignDetailResponse, CampaignResponse } from '@/types/api/campaigns'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { StyleCampaignElementsRequest } from '@/types/api/admin'
+import type {
+  CampaignDetailResponse,
+  CampaignPrerequisiteResponse,
+  CampaignResponse,
+} from '@/types/api/campaigns'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 export interface CampaignDraftFields {
@@ -28,7 +33,6 @@ export const CLEARABLE_TEXT_FIELDS = new Set<string>([
   'checkpointLabel',
   'checkpointAvatarUrl',
   'checkpointColor',
-  'borderColor',
 ])
 
 export function fieldPatch(
@@ -42,6 +46,49 @@ export function fieldPatch(
   if (value === prev) return null
   if (typeof value === 'string' && prev == null && value === '') return null
   return { [field]: value === '' && clearable && !clearable.has(field) ? null : value }
+}
+
+type StyleField = 'borderColor' | 'borderShape' | 'size'
+
+interface StyledRow {
+  id: string
+  borderColor: string | null
+  borderShape: string | null
+  size: number | null
+  prerequisites: CampaignPrerequisiteResponse[]
+}
+
+function withStyle(
+  c: CampaignDetailResponse,
+  { ids = [], connections = [], style }: StyleCampaignElementsRequest,
+): CampaignDetailResponse {
+  const { connectionColor, ...node } = style
+  const styled = new Set(ids)
+  const colored = new Map<string, Set<string>>()
+  if (connectionColor !== undefined) {
+    for (const { fromId, toId } of connections) {
+      colored.set(toId, (colored.get(toId) ?? new Set<string>()).add(fromId))
+    }
+  }
+  const nodeStyle = {
+    ...(node.borderColor !== undefined && { borderColor: node.borderColor || null }),
+    ...(node.borderShape !== undefined && { borderShape: node.borderShape }),
+    ...(node.size !== undefined && { size: node.size }),
+  }
+  const restyle = <T extends StyledRow>(row: T): T => {
+    const from = colored.get(row.id)
+    if (!styled.has(row.id) && !from) return row
+    return {
+      ...row,
+      ...(styled.has(row.id) && nodeStyle),
+      prerequisites: from
+        ? row.prerequisites.map((p) =>
+            from.has(p.comesFromCampaignDifficultyId) ? { ...p, color: connectionColor || null } : p,
+          )
+        : row.prerequisites,
+    }
+  }
+  return { ...c, difficulties: c.difficulties.map(restyle), barriers: c.barriers.map(restyle) }
 }
 
 export function useCampaignDocument(ctx: DocumentContext) {
@@ -192,6 +239,26 @@ export function useCampaignDocument(ctx: DocumentContext) {
     campaign.value = { ...campaign.value, [key]: rows.map((r) => (r.id === id ? fn(r) : r)) }
   }
 
+  async function styleElements(req: StyleCampaignElementsRequest) {
+    const before = campaign.value && toRaw(campaign.value)
+    if (!before || before.id === '') return
+    const after = withStyle(before, req)
+    actionError.value = null
+    campaign.value = after
+    try {
+      await stylePlayerCampaignElements(before.id, req)
+    } catch (err) {
+      actionError.value = parseApiError(err, 'Failed to update style').message
+      if (toRaw(campaign.value) === after) campaign.value = before
+      else void load(true)
+    }
+  }
+
+  function commitStyleField(row: StyledRow, field: StyleField, value: string | number | null) {
+    if (value == null || value === (row[field] ?? '')) return
+    void styleElements({ ids: [row.id], style: { [field]: value } })
+  }
+
   function mergeDifficulty(updated: CampaignDetailResponse['difficulties'][number]) {
     replaceRow('difficulties', updated.id, () => updated)
   }
@@ -276,6 +343,8 @@ export function useCampaignDocument(ctx: DocumentContext) {
     setChangeBroadcaster,
     replaceRow,
     mergeDifficulty,
+    styleElements,
+    commitStyleField,
   }
 }
 

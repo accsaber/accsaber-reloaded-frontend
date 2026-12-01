@@ -17,7 +17,7 @@ const { access, vertices, meta, nodes, assets } = useCampaignEditorContext()
 const { editable } = access
 const { selectedDifficulty } = vertices
 const { defaultColorHex } = meta
-const { formNode, commitNodeField, resetNodeColor, selectBorderShape, selectNodeSize } = nodes
+const { formNode, commitNodeStyle, resetNodeColor, selectBorderShape, selectNodeSize } = nodes
 const { selectNodeBorderLayer } = nodes
 const { uploadNodeBorder, removeNodeBorder } = assets
 </script>
@@ -58,14 +58,14 @@ const { uploadNodeBorder, removeNodeBorder } = assets
         step="1"
         :value="resolveSize(formNode.size, 48)"
         @input="formNode.size = Number(($event.target as HTMLInputElement).value)"
-        @change="commitNodeField('size')"
+        @change="commitNodeStyle('size')"
       />
     </div>
     <CampaignColorField
       v-model="formNode.borderColor"
       label="Border Color"
       :fallback="defaultColorHex"
-      @commit="commitNodeField('borderColor')"
+      @commit="commitNodeStyle('borderColor')"
       @reset="resetNodeColor('borderColor')"
     />
     <div class="campaign-editor__avatar-upload">

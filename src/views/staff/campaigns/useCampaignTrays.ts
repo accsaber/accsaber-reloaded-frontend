@@ -81,14 +81,16 @@ export function useCampaignTrays(ctx: TraysContext) {
   const { campaign, isUnsavedDraft } = ctx.doc
   const { isCreator, isCurator, editable } = ctx.access
   const { isCollaborator, activeCollaborators, loadCollaborators } = ctx.access.collaborators
-  const { selectedIds, selectedId, selectedCount, isMultiSelect } = ctx.selection
+  const { selectedIds, selectedId, selectedCount } = ctx.selection
   const { selectOnly, setSelection, toggleInSelection, clearSelection } = ctx.selection
   const { selectedDifficulty, selectedBarrier, selectedText } = ctx.vertices
   const { difficultyById, isBarrierId, isTextId } = ctx.vertices
-  const { selectedEdge } = ctx.connections
+  const { selectedEdges, selectedEdge, setEdges, toggleEdge, edgesWithin } = ctx.connections
   const { affectedPickMode, barrierPlacementMode, toggleAffected } = ctx.barriers
   const { showMapPicker } = ctx.mapSources
   const { terminalMode, publishBlockers, activeTray } = ctx
+
+  const selectedTotal = computed(() => selectedCount.value + selectedEdges.value.length)
 
   const campaignTrays = computed<TrayDef[]>(() => {
     const trays: TrayDef[] = [
@@ -125,11 +127,11 @@ export function useCampaignTrays(ctx: TraysContext) {
   })
 
   const nodeTrays = computed<TrayDef[]>(() => {
+    if (selectedTotal.value > 1) {
+      return [{ id: 'bulk', label: 'Selection', icon: 'layers', count: selectedTotal.value }]
+    }
     if (selectedEdge.value) {
       return [{ id: 'connection', label: 'Style', icon: 'link' }]
-    }
-    if (isMultiSelect.value) {
-      return [{ id: 'bulk', label: 'Selection', icon: 'layers', count: selectedCount.value }]
     }
     if (selectedBarrier.value) {
       const b = selectedBarrier.value
@@ -229,8 +231,9 @@ export function useCampaignTrays(ctx: TraysContext) {
   }
 
   function trayForCount() {
-    if (selectedIds.value.size >= 2) activeTray.value = 'bulk'
+    if (selectedTotal.value >= 2) activeTray.value = 'bulk'
     else if (selectedIds.value.size === 1) activeTray.value = vertexTrayFor(selectedId.value)
+    else if (selectedEdge.value) activeTray.value = 'connection'
   }
 
   function handleSelect(id: string) {
@@ -239,42 +242,45 @@ export function useCampaignTrays(ctx: TraysContext) {
       return
     }
     barrierPlacementMode.value = false
-    selectedEdge.value = null
+    setEdges([])
     selectOnly(id)
     activeTray.value = trayForSelection(id)
   }
 
   function handleToggleSelect(id: string) {
-    selectedEdge.value = null
     toggleInSelection(id)
     trayForCount()
   }
 
-  function handleSelectMany(ids: string[]) {
-    selectedEdge.value = null
+  function handleSelectMany(ids: string[], additive = false) {
+    setEdges([...(additive ? selectedEdges.value : []), ...edgesWithin(ids)])
     setSelection(ids)
     trayForCount()
   }
 
   function handleDeselect() {
     if (showMapPicker.value) return
-    selectedEdge.value = null
+    setEdges([])
     clearSelection()
   }
 
   function handleEmptyClick() {
     barrierPlacementMode.value = false
-    selectedEdge.value = null
+    setEdges([])
     clearSelection()
   }
 
-  function handleEdgeSelect(payload: CampaignEdge) {
+  function handleEdgeSelect(payload: CampaignEdge, additive = false) {
     if (!editable.value) return
     barrierPlacementMode.value = false
     affectedPickMode.value = false
-    clearSelection()
-    selectedEdge.value = payload
-    activeTray.value = 'connection'
+    if (additive) {
+      toggleEdge(payload)
+    } else {
+      clearSelection()
+      setEdges([payload])
+    }
+    trayForCount()
   }
 
   return {

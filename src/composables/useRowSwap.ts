@@ -22,12 +22,14 @@ function swapStep(count: number): number {
 export function useRowSwap<T extends object>(source: () => T[], options: RowSwapOptions<T>) {
   const placeholderRows = new WeakSet<object>()
 
-  function placeholders(): T[] {
-    return Array.from({ length: options.placeholders?.() ?? 0 }, () => {
-      const row = {} as T
-      placeholderRows.add(row)
-      return row
-    })
+  function placeholder(): T {
+    const row = {} as T
+    placeholderRows.add(row)
+    return row
+  }
+
+  function placeholders(count = options.placeholders?.() ?? 0): T[] {
+    return Array.from({ length: count }, placeholder)
   }
 
   function isPlaceholder(row: T): boolean {
@@ -80,6 +82,8 @@ export function useRowSwap<T extends object>(source: () => T[], options: RowSwap
     batch++
     stamp(next)
     target = next
+    const kept = shown.value.slice(0, next.length)
+    shown.value = [...kept, ...placeholders(next.length - kept.length)]
     advance()
   }
 

@@ -118,7 +118,7 @@ const props = withDefaults(
     showStarfield?: boolean
     selectedId?: string | null
     selectedIds?: string[]
-    selectedEdge?: { fromId: string; toId: string } | null
+    selectedEdges?: RoadmapEdge[]
     highlightBarrierId?: string | null
     barrierPlacement?: boolean
     followFocus?: boolean
@@ -148,7 +148,7 @@ const props = withDefaults(
     showStarfield: false,
     selectedId: null,
     selectedIds: () => [],
-    selectedEdge: null,
+    selectedEdges: () => [],
     highlightBarrierId: null,
     barrierPlacement: false,
     followFocus: true,
@@ -181,14 +181,14 @@ const transparentToThemeBackdrop = computed(() => showAmbience.value && themeBac
 
 const emit = defineEmits<{
   select: [id: string]
-  selectMany: [ids: string[]]
+  selectMany: [ids: string[], additive: boolean]
   toggleSelect: [id: string]
   hover: [id: string | null, point?: { x: number; y: number }]
   deselect: []
   move: [payload: { id: string; positionX: number; positionY: number }]
   moveMany: [payloads: Array<{ id: string; positionX: number; positionY: number }>]
   emptyClick: [payload: { x: number; y: number }]
-  edgeSelect: [payload: RoadmapEdge]
+  edgeSelect: [payload: RoadmapEdge, additive: boolean]
 }>()
 
 defineSlots<{
@@ -687,9 +687,10 @@ function edgeStroke(e: Edge): string {
   return e.cleared ? 'var(--text-primary)' : e.available ? 'var(--text-secondary)' : 'var(--text-tertiary)'
 }
 
-function isSelectedEdge(e: { fromId: string; toId: string }): boolean {
-  const sel = props.selectedEdge
-  return !!sel && sel.fromId === e.fromId && sel.toId === e.toId
+const selectedEdgeKeys = computed(() => new Set(props.selectedEdges.map((e) => `${e.fromId}>${e.toId}`)))
+
+function isSelectedEdge(e: RoadmapEdge): boolean {
+  return selectedEdgeKeys.value.has(`${e.fromId}>${e.toId}`)
 }
 
 interface BarrierGeom {
@@ -866,13 +867,12 @@ function handleStageGesture(g: StageGesture) {
       emit('moveMany', g.payloads)
       return
     case 'marquee':
-      emit('selectMany', g.additive ? [...new Set([...props.selectedIds, ...g.ids])] : g.ids)
+      emit('selectMany', g.additive ? [...new Set([...props.selectedIds, ...g.ids])] : g.ids, g.additive)
       return
     case 'marqueeEmpty': {
-      if (g.additive) return
       const edge = edgeAt(g.clientX, g.clientY)
-      if (edge) emit('edgeSelect', edge)
-      else emit('selectMany', [])
+      if (edge) emit('edgeSelect', edge, g.additive)
+      else if (!g.additive) emit('selectMany', [], false)
       return
     }
     case 'nodeClick':
@@ -885,7 +885,7 @@ function handleStageGesture(g: StageGesture) {
         return
       }
       const edge = props.barrierPlacement ? null : edgeAt(g.clientX, g.clientY)
-      if (edge) emit('edgeSelect', edge)
+      if (edge) emit('edgeSelect', edge, g.additive)
       else emit('emptyClick', g.content)
     }
   }

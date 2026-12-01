@@ -5,6 +5,7 @@ import type {
   CampaignElementMove,
   CampaignTextRequest,
   CreateCampaignRequest,
+  StyleCampaignElementsRequest,
   UpdateCampaignBarrierRequest,
   UpdateCampaignDifficultyRequest,
   UpdateCampaignRequest,
@@ -323,4 +324,11 @@ export function movePlayerCampaignElements(
   moves: CampaignElementMove[],
 ): Promise<void> {
   return patch<void>(`/campaigns/${campaignId}/positions`, { moves })
+}
+
+export function stylePlayerCampaignElements(
+  campaignId: string,
+  req: StyleCampaignElementsRequest,
+): Promise<void> {
+  return patch<void>(`/campaigns/${campaignId}/styles`, req)
 }

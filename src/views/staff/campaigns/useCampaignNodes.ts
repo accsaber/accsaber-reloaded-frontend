@@ -2,18 +2,15 @@ import {
   deletePlayerCampaignBarrier,
   deletePlayerCampaignDifficulty,
   deletePlayerCampaignText,
-  updatePlayerCampaignBarrier,
   updatePlayerCampaignDifficulty,
 } from '@/api/campaigns'
 import { parseApiError } from '@/api/client'
-import type {
-  UpdateCampaignBarrierRequest,
-  UpdateCampaignDifficultyRequest,
-} from '@/types/api/admin'
+import type { CampaignElementStyle, UpdateCampaignDifficultyRequest } from '@/types/api/admin'
 import type { CampaignNodeBorderLayer } from '@/types/enums'
 import { isMilestoneNode, nodeApRankBlocked } from '@/utils/campaignLayout'
-import { computed, ref, watch, type ComputedRef } from 'vue'
+import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { CLEARABLE_TEXT_FIELDS, fieldPatch, type CampaignDocument } from './useCampaignDocument'
+import type { CampaignEdge } from './useCampaignConnections'
 import type { CampaignSelection } from './useCampaignSelection'
 import type { CampaignVertices } from './useCampaignVertices'
 
@@ -42,6 +39,7 @@ interface NodesContext {
   doc: CampaignDocument
   selection: CampaignSelection
   vertices: CampaignVertices
+  selectedEdges: Ref<CampaignEdge[]>
   editable: ComputedRef<boolean>
   isLiveCampaign: ComputedRef<boolean>
   terminalNodeIds: ComputedRef<Set<string>>
@@ -50,9 +48,10 @@ interface NodesContext {
 
 export function useCampaignNodes(ctx: NodesContext) {
   const { campaign, actionPending, actionError, mergeDifficulty, load } = ctx.doc
+  const { styleElements, commitStyleField } = ctx.doc
   const { selectedIdList, clearSelection } = ctx.selection
   const { selectedDifficulty, isBarrierId, isTextId } = ctx.vertices
-  const { editable, isLiveCampaign, terminalNodeIds, cancelPendingText } = ctx
+  const { editable, isLiveCampaign, terminalNodeIds, cancelPendingText, selectedEdges } = ctx
 
   const formNode = ref<{
     description: string
@@ -118,14 +117,20 @@ export function useCampaignNodes(ctx: NodesContext) {
     commitNodeField('nodeBorderLayer')
   }
 
+  function commitNodeStyle(field: 'borderColor' | 'borderShape' | 'size') {
+    const d = selectedDifficulty.value
+    if (editable.value && d) commitStyleField(d, field, formNode.value[field])
+  }
+
   function resetNodeColor(field: 'checkpointColor' | 'borderColor') {
     formNode.value[field] = ''
-    commitNodeField(field)
+    if (field === 'borderColor') commitNodeStyle(field)
+    else commitNodeField(field)
   }
 
   function selectBorderShape(value: string) {
     formNode.value.borderShape = value
-    commitNodeField('borderShape')
+    commitNodeStyle('borderShape')
   }
 
   function selectNodeLabelPosition(value: string) {
@@ -135,7 +140,7 @@ export function useCampaignNodes(ctx: NodesContext) {
 
   function selectNodeSize(value: number) {
     formNode.value.size = value
-    commitNodeField('size')
+    commitNodeStyle('size')
   }
 
   function setPrereqMode(mode: 'AND' | 'OR') {
@@ -245,43 +250,12 @@ export function useCampaignNodes(ctx: NodesContext) {
     }
   }
 
-  async function applyBulkPatch(
-    patch: UpdateCampaignDifficultyRequest & UpdateCampaignBarrierRequest,
-    includeBarriers: boolean,
-  ) {
+  function applyBulkStyle(style: CampaignElementStyle) {
     if (!editable.value) return
     const ids = selectedIdList.value.filter(
-      (id) => !isTextId(id) && (includeBarriers || !isBarrierId(id)),
+      (id) => !isTextId(id) && (style.borderShape === undefined || !isBarrierId(id)),
     )
-    actionError.value = null
-    const results = await Promise.allSettled(
-      ids.map((id) =>
-        isBarrierId(id)
-          ? updatePlayerCampaignBarrier(id, patch)
-          : updatePlayerCampaignDifficulty(id, patch),
-      ),
-    )
-    const updated = new Map<string, { id: string }>()
-    for (const r of results) if (r.status === 'fulfilled') updated.set(r.value.id, r.value)
-    if (campaign.value && updated.size > 0) {
-      const swap = <T extends { id: string }>(rows: T[]) =>
-        rows.map((r) => (updated.get(r.id) as T | undefined) ?? r)
-      campaign.value = {
-        ...campaign.value,
-        difficulties: swap(campaign.value.difficulties),
-        barriers: swap(campaign.value.barriers),
-      }
-    }
-    const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected')
-    if (failed) actionError.value = parseApiError(failed.reason, 'Failed to update node').message
-  }
-
-  function applyBulkSize(value: number) {
-    return applyBulkPatch({ size: value }, true)
-  }
-
-  function applyBulkShape(value: string) {
-    return applyBulkPatch({ borderShape: value }, false)
+    return styleElements({ ids, connections: selectedEdges.value, style })
   }
 
   async function removeVertex(campaignId: string, id: string) {
@@ -313,6 +287,7 @@ export function useCampaignNodes(ctx: NodesContext) {
     formNode,
     applyNodePatch,
     commitNodeField,
+    commitNodeStyle,
     selectNodeBorderLayer,
     resetNodeColor,
     selectBorderShape,
@@ -329,8 +304,7 @@ export function useCampaignNodes(ctx: NodesContext) {
     apRankBlockedNodeIds,
     unrankedNodes,
     removeSelectedNode,
-    applyBulkSize,
-    applyBulkShape,
+    applyBulkStyle,
     removeSelectedNodes,
   }
 }

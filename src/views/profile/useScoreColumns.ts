@@ -5,7 +5,7 @@ import { buildScoreColumns, SCORE_FIELD_COLUMNS } from '@/utils/scoreRowFields'
 import { computed } from 'vue'
 
 const LEADING_COLUMNS: TableColumn[] = [
-  { key: 'leaderboardRank', label: '#', sortable: true, align: 'right', mono: true, width: '80px' },
+  { key: 'leaderboardRank', label: '#', sortLabel: 'Rank', sortable: true, align: 'right', mono: true, width: '80px' },
   { key: 'cover', label: '', width: '56px' },
   { key: 'mapName', label: 'Map', align: 'left', width: '240px', flex: true },
 ]

@@ -28,6 +28,14 @@ import { useRoute, useRouter } from 'vue-router'
 
 type LeaderboardPage = Page<LeaderboardResponse> | Page<XpLeaderboardResponse>
 
+interface ShownPage {
+  page: LeaderboardPage
+  xp: boolean
+  filtered: boolean
+  countryRank: boolean
+  offset: number
+}
+
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -70,31 +78,34 @@ const searchQuery = queryRef('search')
 const showInactive = ref(true)
 const loading = ref(true)
 const refreshing = ref(false)
-const pageData = shallowRef<LeaderboardPage | null>(null)
-const shownXp = ref<boolean | null>(null)
+const shown = shallowRef<ShownPage | null>(null)
 const highlightedUserId = ref<string | null>(null)
 
 const accent = computed(() => categoryStore.getAccent(activeCategory.value))
-const totalPages = computed(() => pageData.value?.totalPages ?? 0)
-const totalPlayers = computed(() => pageData.value?.totalElements ?? 0)
-const filtered = computed(() => !showInactive.value || !!countryFilter.value || !!relationFilter.value)
+const totalPages = computed(() => shown.value?.page.totalPages ?? 0)
+const totalPlayers = computed(() => shown.value?.page.totalElements ?? 0)
+
+const view = computed(() => ({
+  xp: isXpMode.value,
+  filtered: !showInactive.value || !!countryFilter.value || !!relationFilter.value,
+  countryRank: !!countryFilter.value && !relationFilter.value && showInactive.value,
+  offset: (currentPage.value - 1) * (paginationParams.value.size ?? 50),
+}))
 
 const rows = computed<Record<string, unknown>[]>(() => {
-  const source = pageData.value
+  const source = shown.value
   if (!source) return []
-  const offset = (currentPage.value - 1) * (paginationParams.value.size ?? 50)
-  const useCountryRank = !!countryFilter.value && !relationFilter.value && showInactive.value
 
-  return source.content.map((entry, i) => {
-    const p = shownXp.value
+  return source.page.content.map((entry, i) => {
+    const p = source.xp
       ? toXpPlayerDisplay(entry as XpLeaderboardResponse)
       : toPlayerDisplay(entry as LeaderboardResponse)
-    const ownRank = useCountryRank && p.countryRank ? p.countryRank : offset + i + 1
+    const ownRank = source.countryRank && p.countryRank ? p.countryRank : source.offset + i + 1
     const level = 'level' in p ? p.level : null
     return {
       ...p,
-      rank: filtered.value ? ownRank : p.rank,
-      parenRank: filtered.value ? p.rank : null,
+      rank: source.filtered ? ownRank : p.rank,
+      parenRank: source.filtered && p.rank !== ownRank ? p.rank : null,
       tierColor: levelStore.getTierColorForLevel(level),
       tierTitle: level == null ? undefined : levelStore.getTitleForLevel(level) ?? undefined,
     }
@@ -117,7 +128,7 @@ const XP_COLUMNS: TableColumn[] = [
 ]
 
 const columns = computed<TableColumn[]>(() => [
-  { key: 'rank', label: 'Rank', align: 'right', mono: true, width: filtered.value ? '150px' : '80px' },
+  { key: 'rank', label: 'Rank', align: 'right', mono: true, width: '80px' },
   { key: 'player', label: 'Player', align: 'left' },
   ...(isXpMode.value ? XP_COLUMNS : AP_COLUMNS),
 ])
@@ -143,24 +154,21 @@ async function fetchData() {
   const { xp, categoryId, params } = request.value
   if (!xp && !categoryId) return
   const id = ++requestId
+  const requested = view.value
   const cacheKey = { key: requestKey.value }
   const cached = lbCache.getCached<LeaderboardPage>(cacheKey)
-  if (cached) {
-    pageData.value = cached
-    shownXp.value = xp
-  }
-  loading.value = !cached && shownXp.value !== xp
+  if (cached) shown.value = { page: cached, ...requested }
+  loading.value = !cached && shown.value?.xp !== xp
   refreshing.value = !cached && !loading.value
   try {
     const { getLeaderboard, getXpLeaderboard } = await import('@/api/leaderboards')
     const res = xp ? await getXpLeaderboard(params) : await getLeaderboard(categoryId!, params)
     lbCache.setCache(cacheKey, res)
     if (id !== requestId) return
-    pageData.value = res
-    shownXp.value = xp
+    shown.value = { page: res, ...requested }
   } catch {
     if (id !== requestId) return
-    if (!cached) pageData.value = null
+    if (!cached) shown.value = null
   }
   loading.value = false
   refreshing.value = false
@@ -212,7 +220,7 @@ watch(requestKey, fetchData, { immediate: true })
       </div>
     </div>
 
-    <div v-if="loading || totalPages > 1" class="leaderboards__pages">
+    <div class="leaderboards__pages">
       <PaginationControls :page="currentPage" :total-pages="totalPages" @update:page="setPage" />
     </div>
 
@@ -224,7 +232,7 @@ watch(requestKey, fetchData, { immediate: true })
         <template #cell-rank="{ value, row }">
           <span class="rank" :class="getRankClass(value as number)">
             #{{ value }}
-            <span v-if="row.parenRank" class="rank-cell__global">(#{{ row.parenRank }})</span>
+            <span v-if="row.parenRank" class="rank-cell__global">#{{ row.parenRank }}</span>
           </span>
         </template>
 
@@ -255,7 +263,7 @@ watch(requestKey, fetchData, { immediate: true })
           <router-link :to="playerRowTo(row)" class="lb-card" :class="rowClass(row)" :data-user-id="row.userId">
             <span class="rank lb-card__rank" :class="getRankClass(row.rank as number)">
               #{{ row.rank }}
-              <span v-if="row.parenRank" class="rank-cell__global">(#{{ row.parenRank }})</span>
+              <span v-if="row.parenRank" class="rank-cell__global">#{{ row.parenRank }}</span>
             </span>
             <UserChip :user="(row.player as UserRefDisplay)" size="sm" class="lb-card__player" />
             <RankChange :value="(row.rankChange as number) ?? 0" />
@@ -272,7 +280,7 @@ watch(requestKey, fetchData, { immediate: true })
       </DataTable>
     </div>
 
-    <PaginationControls v-if="totalPages > 1" :page="currentPage" :total-pages="totalPages" @update:page="setPage" />
+    <PaginationControls :page="currentPage" :total-pages="totalPages" @update:page="setPage" />
   </div>
 </template>
 
@@ -334,7 +342,13 @@ watch(requestKey, fetchData, { immediate: true })
   font-size: var(--text-caption);
   color: var(--text-secondary);
   font-weight: 400;
-  margin-left: 2px;
+  display: block;
+}
+
+.rank:has(.rank-cell__global) {
+  display: inline-block;
+  line-height: 1.2;
+  vertical-align: middle;
 }
 
 .leaderboards__table :deep(.data-table__row.lb-row--self),
@@ -375,7 +389,7 @@ watch(requestKey, fetchData, { immediate: true })
 }
 
 .lb-card__rank {
-  width: 36px;
+  min-width: 36px;
   text-align: right;
   flex-shrink: 0;
 }

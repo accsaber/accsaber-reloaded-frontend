@@ -45,6 +45,7 @@ export function useCampaignEditor() {
     doc,
     selection,
     vertices,
+    selectedEdges: connections.selectedEdges,
     editable,
     isLiveCampaign,
     terminalNodeIds: meta.terminalNodeIds,

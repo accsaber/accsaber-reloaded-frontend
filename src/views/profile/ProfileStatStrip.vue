@@ -30,19 +30,23 @@ function rankRoute(ranking: number | null | undefined, country?: string | null) 
   }
 }
 
+function rankText(ranking: number | null | undefined): string {
+  return ranking ? `#${ranking}` : '-'
+}
+
 const rankCells = computed(() => {
   const s = props.stats
   const d = props.statsDiff
   return [
     {
       label: 'Global Rank',
-      value: s?.ranking ?? 0,
+      value: rankText(s?.ranking),
       trend: d?.rankingDiff ? -d.rankingDiff : undefined,
       to: rankRoute(s?.ranking),
     },
     {
       label: 'Country Rank',
-      value: s?.countryRanking ?? 0,
+      value: rankText(s?.countryRanking),
       trend: d?.countryRankingDiff ? -d.countryRankingDiff : undefined,
       to: props.country ? rankRoute(s?.countryRanking, props.country) : null,
     },
@@ -92,7 +96,7 @@ onUnmounted(() => {
     </StatBlock>
     <component :is="cell.to ? RouterLink : 'div'" v-for="cell in rankCells" :key="cell.label"
       v-bind="cell.to ? { to: cell.to } : {}" class="profile-stats__link">
-      <StatBlock :label="cell.label" :value="cell.value" :decimals="0" :trend="cell.trend" />
+      <StatBlock :label="cell.label" :value="cell.value" :trend="cell.trend" />
     </component>
     <StatBlock label="Ranked Plays" :value="stats?.rankedPlays ?? 0" :decimals="0"
       :trend="statsDiff?.rankedPlaysDiff" />

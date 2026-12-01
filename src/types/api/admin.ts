@@ -284,9 +284,6 @@ export interface UpdateCampaignDifficultyRequest {
   nodeBorderLayer?: CampaignNodeBorderLayer
   checkpointColor?: string | null
   checkpointSize?: number | null
-  borderColor?: string | null
-  borderShape?: string | null
-  size?: number | null
   positionX?: number
   positionY?: number
   xp?: number
@@ -330,9 +327,6 @@ export interface UpdateCampaignBarrierRequest {
   checkpointLabelPosition?: CheckpointLabelPosition | null
   checkpointAvatarUrl?: string | null
   checkpointColor?: string | null
-  borderColor?: string | null
-  borderShape?: string | null
-  size?: number | null
   checkpointSize?: number | null
   positionX?: number
   positionY?: number
@@ -350,6 +344,19 @@ export interface CampaignTextRequest {
   scale?: number
   color?: string
   effects?: string
+}
+
+export interface CampaignElementStyle {
+  borderColor?: string
+  borderShape?: string
+  size?: number
+  connectionColor?: string
+}
+
+export interface StyleCampaignElementsRequest {
+  ids?: string[]
+  connections?: { fromId: string; toId: string }[]
+  style: CampaignElementStyle
 }
 
 export interface CampaignElementMove {

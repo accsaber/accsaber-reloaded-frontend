@@ -6,7 +6,7 @@ import { useCampaignEditorContext } from './campaignEditorContext'
 const { trays, selection, connections } = useCampaignEditorContext()
 const { campaignTrays, nodeTrays, activeTray, toggleTray } = trays
 const { selectedCount } = selection
-const { selectedEdge } = connections
+const { selectedEdges } = connections
 
 defineProps<{
   group?: 'campaign' | 'node' | null
@@ -48,7 +48,7 @@ const emit = defineEmits<{
 
     <div v-if="group !== 'campaign'" class="campaign-editor__tray-group stagger" :style="{ '--n': nodeTrays.length }">
       <span class="campaign-editor__tray-group-label">Node</span>
-      <p v-if="selectedCount === 0 && !selectedEdge" class="campaign-editor__tray-empty">
+      <p v-if="selectedCount === 0 && selectedEdges.length === 0" class="campaign-editor__tray-empty">
         Select a node
       </p>
       <button

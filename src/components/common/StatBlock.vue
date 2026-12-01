@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import RankChange from '@/components/common/RankChange.vue'
-import { useCountUp } from '@/composables/useCountUp'
 import { computed } from 'vue'
 
 const props = defineProps<{
@@ -10,10 +9,9 @@ const props = defineProps<{
   decimals?: number
 }>()
 
-const isNumeric = computed(() => typeof props.value === 'number')
-
-const numericRef = computed(() => (typeof props.value === 'number' ? props.value : 0))
-const { displayValue } = useCountUp(numericRef, { decimals: props.decimals ?? 2 })
+const text = computed(() =>
+  typeof props.value === 'number' ? props.value.toFixed(props.decimals ?? 2) : props.value,
+)
 </script>
 
 <template>
@@ -22,9 +20,7 @@ const { displayValue } = useCountUp(numericRef, { decimals: props.decimals ?? 2 
       <span class="stat-block__label">{{ label }}</span>
       <slot name="label-suffix" />
     </div>
-    <div class="stat-block__value">
-      {{ isNumeric ? displayValue : value }}
-    </div>
+    <div :key="text" class="stat-block__value">{{ text }}</div>
     <RankChange v-if="trend" :value="trend" />
     <slot />
   </div>
@@ -55,5 +51,6 @@ const { displayValue } = useCountUp(numericRef, { decimals: props.decimals ?? 2 
   font-size: var(--text-section-heading);
   font-weight: 500;
   color: var(--text-primary);
+  animation: placeholder-in var(--dur-enter) var(--ease-out);
 }
 </style>

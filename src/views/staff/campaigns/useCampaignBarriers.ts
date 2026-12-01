@@ -82,7 +82,7 @@ interface BarriersContext {
 
 export function useCampaignBarriers(ctx: BarriersContext) {
   const { campaign, actionPending, actionError, requirementDirtyIds, replaceRow } = ctx.doc
-  const { ensureCampaign, load } = ctx.doc
+  const { ensureCampaign, load, commitStyleField } = ctx.doc
   const { selectedId, selectOnly, clearSelection } = ctx.selection
   const { selectedBarrier, vertexPosition, isBarrierId, findFreeCellNear } = ctx.vertices
   const { vertexPrereqs, hasConnections } = ctx.connections
@@ -190,9 +190,14 @@ export function useCampaignBarriers(ctx: BarriersContext) {
     })
   }
 
+  function commitBarrierStyle(field: 'borderColor' | 'size') {
+    const b = selectedBarrier.value
+    if (editable.value && b) commitStyleField(b, field, formBarrier.value[field])
+  }
+
   function resetBarrierColor() {
     formBarrier.value.borderColor = ''
-    commitBarrierField('borderColor')
+    commitBarrierStyle('borderColor')
   }
 
   function selectBarrierLabelPosition(value: string) {
@@ -393,6 +398,7 @@ export function useCampaignBarriers(ctx: BarriersContext) {
     setBarrierBound,
     commitBarrierBounds,
     commitBarrierField,
+    commitBarrierStyle,
     onBarrierConditionTypeChange,
     resetBarrierColor,
     selectBarrierLabelPosition,

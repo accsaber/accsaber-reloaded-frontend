@@ -7,8 +7,10 @@ import { columnWidth, tableCardQuery, tableNaturalWidth } from '@/utils/tableLay
 import { computed, useSlots } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { useRouter } from 'vue-router';
+import BaseSelect from './BaseSelect.vue';
 import DataTableCardFallback from './DataTableCardFallback.vue';
 import SkeletonLoader from './SkeletonLoader.vue';
+import SortDirectionToggle from './SortDirectionToggle.vue';
 
 const props = defineProps<{
   columns: TableColumn[]
@@ -93,6 +95,17 @@ function handleSort(col: TableColumn) {
   if (col.sortable) emit('sort', col.key)
 }
 
+const sortOptions = computed(() =>
+  props.columns
+    .filter((col) => col.sortable)
+    .map((col, index) => ({ value: col.key, label: col.sortLabel ?? col.label, rank: col.sortRank ?? Infinity, index }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index),
+)
+
+function pickSort(key: string) {
+  if (key !== props.sortState?.key) emit('sort', key)
+}
+
 function sortIcon(col: TableColumn): string {
   if (!col.sortable) return ''
   return formatSortGlyph(props.sortState?.key === col.key ? props.sortState.direction : null)
@@ -168,7 +181,13 @@ function sortIcon(col: TableColumn): string {
       </table>
     </div>
 
-    <div v-else class="data-table-cards stagger" :style="{ '--n': shown.length }">
+    <div v-if="mobile && sortState && sortOptions.length > 0" class="data-table__sort">
+      <BaseSelect class="data-table__sort-select" :model-value="sortState.key" :options="sortOptions"
+        placeholder="Sort by" @update:model-value="pickSort" />
+      <SortDirectionToggle :direction="sortState.direction" @toggle="emit('sort', sortState.key)" />
+    </div>
+
+    <div v-if="mobile" class="data-table-cards stagger" :style="{ '--n': shown.length }">
       <div v-if="shown.length === 0" class="data-table__empty-card">
         <slot name="empty">{{ emptyMessage ?? 'No data available' }}</slot>
       </div>
@@ -271,7 +290,13 @@ function sortIcon(col: TableColumn): string {
 .data-table__row {
   height: var(--row-h);
   background: var(--bg-surface);
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.data-table__row.stale {
+  transition-delay: var(--dur-fast);
 }
 
 .data-table__row > :first-child {
@@ -373,5 +398,21 @@ function sortIcon(col: TableColumn): string {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+}
+
+.data-table__sort {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.data-table__sort-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.data-table__sort :deep(.base-select__trigger),
+.data-table__sort :deep(.sort-dir) {
+  height: var(--control-h);
 }
 </style>

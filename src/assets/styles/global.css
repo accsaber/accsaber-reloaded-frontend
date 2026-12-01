@@ -151,6 +151,7 @@ h1 {
 .stale {
   opacity: 0.25;
   pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out) var(--dur-fast);
 }
 
 .pop-enter-active {

@@ -20,11 +20,42 @@ interface ConnectionsContext {
 }
 
 export function useCampaignConnections(ctx: ConnectionsContext) {
-  const { campaign, actionError, replaceRow, mergeDifficulty } = ctx.doc
+  const { campaign, actionError, replaceRow, mergeDifficulty, styleElements } = ctx.doc
   const { barrierById, difficultyById, isBarrierId } = ctx.vertices
   const { editable } = ctx
 
-  const selectedEdge = ref<CampaignEdge | null>(null)
+  const selectedEdges = ref<CampaignEdge[]>([])
+  const selectedEdge = computed(() => (selectedEdges.value.length === 1 ? selectedEdges.value[0] : null))
+
+  function sameEdge(a: CampaignEdge, b: CampaignEdge): boolean {
+    return a.fromId === b.fromId && a.toId === b.toId
+  }
+
+  function setEdges(edges: CampaignEdge[]) {
+    const seen = new Set<string>()
+    selectedEdges.value = edges.filter((edge) => {
+      const key = `${edge.fromId}>${edge.toId}`
+      return !seen.has(key) && seen.add(key)
+    })
+  }
+
+  function toggleEdge(edge: CampaignEdge) {
+    const rest = selectedEdges.value.filter((e) => !sameEdge(e, edge))
+    selectedEdges.value = rest.length === selectedEdges.value.length ? [...rest, edge] : rest
+  }
+
+  function edgeExists(edge: CampaignEdge): boolean {
+    return !!vertexPrereqs(edge.toId)?.some((p) => p.comesFromCampaignDifficultyId === edge.fromId)
+  }
+
+  function edgesWithin(ids: string[]): CampaignEdge[] {
+    const inside = new Set(ids)
+    return ids.flatMap((toId) =>
+      (vertexPrereqs(toId) ?? [])
+        .filter((p) => inside.has(p.comesFromCampaignDifficultyId))
+        .map((p) => ({ fromId: p.comesFromCampaignDifficultyId, toId })),
+    )
+  }
 
   function vertexPrereqs(id: string): CampaignPrerequisiteResponse[] | null {
     const v = barrierById.value.get(id) ?? difficultyById.value.get(id)
@@ -63,7 +94,7 @@ export function useCampaignConnections(ctx: ConnectionsContext) {
   )
 
   watch(campaign, () => {
-    if (selectedEdge.value && !selectedEdgePrereq.value) selectedEdge.value = null
+    if (!selectedEdges.value.every(edgeExists)) selectedEdges.value = selectedEdges.value.filter(edgeExists)
   })
 
   const hasConnections = computed(() => {
@@ -118,12 +149,7 @@ export function useCampaignConnections(ctx: ConnectionsContext) {
     }
     connectionColorError.value = null
     if (value === (current.color ?? '')) return
-    const prev = vertexPrereqs(edge.toId)
-    if (!prev) return
-    const next = prev.map((p) =>
-      p.comesFromCampaignDifficultyId === edge.fromId ? { ...p, color: value || null } : p,
-    )
-    void persistPrereqs(edge.toId, next, prev)
+    void styleElements({ connections: [edge], style: { connectionColor: value } })
   }
 
   function resetConnectionColor() {
@@ -180,12 +206,7 @@ export function useCampaignConnections(ctx: ConnectionsContext) {
     const prev = vertexPrereqs(payload.toId)
     if (prev == null) return
     if (!prev.some((p) => p.comesFromCampaignDifficultyId === payload.fromId)) return
-    if (
-      selectedEdge.value?.fromId === payload.fromId &&
-      selectedEdge.value?.toId === payload.toId
-    ) {
-      selectedEdge.value = null
-    }
+    selectedEdges.value = selectedEdges.value.filter((e) => !sameEdge(e, payload))
     await persistPrereqs(
       payload.toId,
       prev.filter((p) => p.comesFromCampaignDifficultyId !== payload.fromId),
@@ -194,7 +215,11 @@ export function useCampaignConnections(ctx: ConnectionsContext) {
   }
 
   return {
+    selectedEdges,
     selectedEdge,
+    setEdges,
+    toggleEdge,
+    edgesWithin,
     selectedEdgeEndpoints,
     formConnection,
     connectionColorError,

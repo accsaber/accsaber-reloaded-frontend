@@ -12,7 +12,6 @@ export function useCampaignSelection(campaign: Ref<CampaignDetailResponse | null
   )
   const selectedIdList = computed<string[]>(() => Array.from(selectedIds.value))
   const selectedCount = computed(() => selectedIds.value.size)
-  const isMultiSelect = computed(() => selectedIds.value.size > 1)
 
   function selectOnly(id: string) {
     selectedIds.value = new Set([id])
@@ -69,7 +68,6 @@ export function useCampaignSelection(campaign: Ref<CampaignDetailResponse | null
     selectedId,
     selectedIdList,
     selectedCount,
-    isMultiSelect,
     selectOnly,
     setSelection,
     toggleInSelection,

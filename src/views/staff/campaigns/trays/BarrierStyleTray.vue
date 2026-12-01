@@ -8,7 +8,8 @@ import { useCampaignEditorContext } from '../campaignEditorContext'
 const { access, vertices, barriers } = useCampaignEditorContext()
 const { editable } = access
 const { selectedBarrier } = vertices
-const { formBarrier, commitBarrierField, resetBarrierColor, selectBarrierLabelPosition } = barriers
+const { formBarrier, commitBarrierField, commitBarrierStyle, resetBarrierColor } = barriers
+const { selectBarrierLabelPosition } = barriers
 
 const defaultBarrierColor = computed(() => cssToken('--warning'))
 </script>
@@ -24,14 +25,14 @@ const defaultBarrierColor = computed(() => cssToken('--warning'))
         step="1"
         :value="resolveSize(formBarrier.size, 48)"
         @input="formBarrier.size = Number(($event.target as HTMLInputElement).value)"
-        @change="commitBarrierField('size')"
+        @change="commitBarrierStyle('size')"
       />
     </div>
     <CampaignColorField
       v-model="formBarrier.borderColor"
       label="Gate Color"
       :fallback="defaultBarrierColor"
-      @commit="commitBarrierField('borderColor')"
+      @commit="commitBarrierStyle('borderColor')"
       @reset="resetBarrierColor"
     />
     <label class="campaign-editor__field">

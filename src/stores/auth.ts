@@ -88,10 +88,12 @@ export const useAuthStore = defineStore('auth', () => {
   })
 
   const staffId = computed<string | null>(() => {
-    const token = staffToken.value
-    if (!token) return null
+    const linked = authMe.value?.staff?.staffId
+    if (linked) return linked
+    const payload = staffToken.value?.split('.')[1]
+    if (!payload) return null
     try {
-      return JSON.parse(atob(token.split('.')[1])).sub as string
+      return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))).sub as string
     } catch {
       return null
     }

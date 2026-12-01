@@ -22,6 +22,8 @@ export interface TableColumn {
   key: string
   label: string
   sortable?: boolean
+  sortLabel?: string
+  sortRank?: number
   align?: 'left' | 'center' | 'right'
   width?: string
   flex?: boolean

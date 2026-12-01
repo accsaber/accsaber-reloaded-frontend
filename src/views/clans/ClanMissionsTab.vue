@@ -12,6 +12,7 @@ import type { ClanResponse } from '@/types/api/clans'
 import type { MissionResponse } from '@/types/api/missions'
 import type { Tab } from '@/types/display'
 import type { Page, PaginationParams } from '@/types/pagination'
+import { memberRowsByParent } from '@/utils/missions'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 
@@ -46,11 +47,7 @@ const showHistory = computed(() => route.query.missions === 'history')
 const missions = computed(() => pageData.value?.content ?? [])
 const totalPages = computed(() => pageData.value?.totalPages ?? 0)
 const openMission = computed(() => missions.value.find((m) => m.id === openId.value) ?? null)
-const ownByParent = computed(() => {
-  const map = new Map<string, MissionResponse>()
-  for (const row of ownRows.value) if (row.parentMissionId) map.set(row.parentMissionId, row)
-  return map
-})
+const ownByParent = computed(() => memberRowsByParent(ownRows.value))
 
 function setView(key: string) {
   const query: LocationQueryRaw = { ...route.query, missions: key === 'history' ? 'history' : undefined }

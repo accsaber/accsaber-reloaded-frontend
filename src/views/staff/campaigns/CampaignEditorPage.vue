@@ -71,8 +71,8 @@ const { handleCollaboratorPicked } = collaborators
 const { selectedId, selectedIdList, selectedCount } = selection
 const { selectedDifficulty, selectedBarrier, selectedText, gridLock, toggleGridLock } = vertices
 const { handleMove, handleMoveMany, setViewCenterProvider, canvasFrame } = vertices
-const { selectedEdge, selectedEdgeEndpoints, hasConnections, handleConnect, handleDisconnect } =
-  connections
+const { selectedEdges, selectedEdge, selectedEdgeEndpoints } = connections
+const { hasConnections, handleConnect, handleDisconnect } = connections
 const { removeSelectedNode, unrankedNodes } = nodes
 const { canAddBarrier, barrierPlacementMode, toggleBarrierPlacement, placeBarrierOnEdge } = barriers
 const { removeSelectedBarrier, pickModeBarrierId } = barriers
@@ -94,7 +94,7 @@ type TrayGroup = 'campaign' | 'node'
 
 const mobile = useMediaQuery('(max-width: 860px)')
 const menuGroup = ref<TrayGroup | null>(null)
-const hasSelection = computed(() => selectedCount.value > 0 || !!selectedEdge.value)
+const hasSelection = computed(() => selectedCount.value > 0 || selectedEdges.value.length > 0)
 
 function toggleMenu(group: TrayGroup) {
   closeTray()
@@ -330,7 +330,7 @@ function peerActivity(p: PresencePeer): string {
           :default-scale="1.3"
           :selected-id="selectedId"
           :selected-ids="selectedIdList"
-          :selected-edge="selectedEdge"
+          :selected-edges="selectedEdges"
           :highlight-barrier-id="pickModeBarrierId"
           :barrier-placement="barrierPlacementMode"
           :editable="editable"

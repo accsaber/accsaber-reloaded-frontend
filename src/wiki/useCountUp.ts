@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from '@/composables/useReducedMotion'
 import { isRef, onUnmounted, ref, watch, type Ref } from 'vue'
 
 interface CountUpOptions {
@@ -7,10 +8,6 @@ interface CountUpOptions {
 
 function easeOut(t: number): number {
   return 1 - Math.pow(1 - t, 3)
-}
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 export function useCountUp(
