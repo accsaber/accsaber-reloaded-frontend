@@ -31,6 +31,7 @@ import ClanHeaderEditor from './clans/ClanHeaderEditor.vue'
 import ClanHeaderActions from './clans/ClanHeaderActions.vue'
 import ClanRosterTab from './clans/ClanRosterTab.vue'
 import { loadClanLevels } from './clans/clanLevels'
+import { useChatRelays } from '@/composables/useChatRelays'
 import { useClanChat } from '@/composables/useClanChat'
 import { useConfirmAction } from '@/composables/useConfirmAction'
 import { useClanFeed } from './clans/useClanFeed'
@@ -67,6 +68,7 @@ const ClanCosmeticsTab = defineAsyncComponent(TAB_LOADERS.ClanCosmeticsTab)
 const ClanRequestsTab = defineAsyncComponent(TAB_LOADERS.ClanRequestsTab)
 const ClanAuditTab = defineAsyncComponent(TAB_LOADERS.ClanAuditTab)
 const ClanChatTab = defineAsyncComponent(TAB_LOADERS.ClanChatTab)
+const ChatRelays = defineAsyncComponent(() => import('@/components/domain/ChatRelays.vue'))
 const ClanDiplomacyTab = defineAsyncComponent(TAB_LOADERS.ClanDiplomacyTab)
 const ClanMissionsTab = defineAsyncComponent(TAB_LOADERS.ClanMissionsTab)
 const ClanWarsTab = defineAsyncComponent(TAB_LOADERS.ClanWarsTab)
@@ -155,6 +157,9 @@ const isFounder = computed(() => hasClanRole(viewerRole.value, 'founder'))
 
 const chatClanId = computed(() => clan.value?.clan.id ?? null)
 const isMember = computed(() => viewerRole.value !== null)
+const { relays, remove: removeRelay } = useChatRelays('clanId', () =>
+  isMember.value && activeTab.value === 'chat' ? chatClanId.value : null,
+)
 const { chat, feed, notices, status: chatStatus } = useClanChat(chatClanId, isMember, {
   onPresence: setOnline,
   onRejected: () => {
@@ -601,7 +606,11 @@ watch(() => auth.isLoggedIn, () => { if (clan.value) void load() })
           @claim="claimClan"
         />
         <template v-else-if="clan">
-          <ClanChatTab v-if="activeTab === 'chat'" :chat="chat" :feed="feed" :notices="notices" :status="chatStatus" :clan-slug="clan.clan.slug" />
+          <ClanChatTab v-if="activeTab === 'chat'" :chat="chat" :feed="feed" :notices="notices" :status="chatStatus" :clan-slug="clan.clan.slug">
+            <template #actions>
+              <ChatRelays :relays="relays" :can-remove="hasClanRole(viewerRole, 'commander')" @remove="removeRelay" />
+            </template>
+          </ClanChatTab>
           <ClanWarsTab v-else-if="activeTab === 'wars'" :clan="clan" :viewer-role="viewerRole" :recent-war="recentWar" :season-running="seasonRunning" :attacker="attacker" />
           <ClanMissionsTab v-else-if="activeTab === 'missions'" :clan="clan" :is-member="isMember" />
           <ClanDiplomacyTab v-else-if="activeTab === 'diplomacy'" :clan="clan" :viewer-role="viewerRole" :own-clan-id="viewerClanId" :own-role="ownRole" />

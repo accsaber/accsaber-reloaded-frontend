@@ -13,7 +13,6 @@ import type {
   ScoreRelationType,
   UserRelationResponse,
 } from '@/types/api/relations'
-import { toRelationUserRef } from '@/utils/mappers'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -83,10 +82,10 @@ function goToProfile(targetUserId: string) {
 
 async function removeRelation(item: UserRelationResponse, event: Event) {
   event.stopPropagation()
-  if (removingId.value || !item.targetUserId) return
+  if (removingId.value || !item.target) return
   removingId.value = item.id
   try {
-    await relationsStore.remove(item.targetUserId, item.type)
+    await relationsStore.remove(item.target.id, item.type)
     items.value = items.value.filter((i) => i.id !== item.id)
     emit('removed', item)
     if (items.value.length === 0 && page.value > 1) {
@@ -131,16 +130,16 @@ watch(page, () => {
           :style="swap.style"
           :role="isHidden(item) ? undefined : 'button'"
           :tabindex="isHidden(item) ? undefined : 0"
-          @click="!isHidden(item) && item.targetUserId && goToProfile(item.targetUserId)"
-          @keydown.enter="!isHidden(item) && item.targetUserId && goToProfile(item.targetUserId)"
+          @click="item.target && goToProfile(item.target.id)"
+          @keydown.enter="item.target && goToProfile(item.target.id)"
         >
-          <template v-if="isHidden(item)">
+          <template v-if="!item.target">
             <span class="relation-list__avatar-fallback" />
-            <span class="relation-list__name">{{ item.targetName }}</span>
+            <span class="relation-list__name">{{ item.type === 'rival' ? 'Hidden Rival' : 'Hidden Follower' }}</span>
           </template>
 
           <template v-else>
-            <UserChip :user="toRelationUserRef(item)" tooltip class="relation-list__player" />
+            <UserChip :user="item.target" tooltip class="relation-list__player" />
             <button
               v-if="canRemove"
               class="relation-list__remove"
@@ -155,9 +154,9 @@ watch(page, () => {
               </svg>
             </button>
             <RelationActions
-              v-else-if="item.targetUserId"
-              :target-user-id="item.targetUserId"
-              :target-name="item.targetName"
+              v-else
+              :target-user-id="item.target.id"
+              :target-name="item.target.name"
               dense
               class="relation-list__actions"
               @click.stop

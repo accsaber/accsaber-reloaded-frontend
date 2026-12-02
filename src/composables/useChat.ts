@@ -151,6 +151,10 @@ export function useChat(channelId: Ref<string | null | undefined>, api: ChatChan
     addMessage(message)
   }
 
+  function amend(message: ChatMessageResponse) {
+    if (byId.value.has(message.id)) addMessage(message, true)
+  }
+
   function trim(max: number) {
     const ordered = messages.value
     if (ordered.length <= max) return
@@ -178,6 +182,7 @@ export function useChat(channelId: Ref<string | null | undefined>, api: ChatChan
     loadOlder,
     send,
     ingest,
+    amend,
     trim,
   }
 }

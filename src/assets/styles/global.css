@@ -60,6 +60,13 @@ h1 {
   color: var(--text-secondary);
 }
 
+.error-text {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--error);
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

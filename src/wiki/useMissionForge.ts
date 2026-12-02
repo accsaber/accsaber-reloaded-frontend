@@ -397,7 +397,7 @@ export function useMissionForge(profileRef: () => ForgeProfile | null) {
       status: 'active',
       xpReward: input.xp,
       categoryCode: (input.categoryCode ?? undefined) as MissionResponse['categoryCode'],
-      targetPlayerName: input.targetPlayerName ?? undefined,
+      targetPlayer: input.targetPlayerName ? { id: '', name: input.targetPlayerName } : undefined,
       targetMap: input.targetMapSongName
         ? ({ songName: input.targetMapSongName } as PublicMapDifficultyResponse)
         : undefined,

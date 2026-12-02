@@ -40,11 +40,8 @@ export interface MissionResponse {
   categoryId?: string
   categoryCode?: CategoryCode
 
-  targetMapDifficultyId?: string
   targetMap?: PublicMapDifficultyResponse
-
-  targetPlayerId?: string
-  targetPlayerName?: string
+  targetPlayer?: PlayerRef
 
   targetAcc?: number
   targetAp?: number

@@ -73,6 +73,10 @@ export function parseApiError(err: unknown, fallback = 'Request failed'): Parsed
   }
 }
 
+export function fieldMessages(parsed: ParsedApiError): Record<string, string> {
+  return Object.fromEntries(parsed.fieldErrors.map((f) => [f.field.replace(/\[.*$/, ''), f.message]))
+}
+
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 function detectBannedWrite(method: string, status: number, body: string): void {

@@ -66,11 +66,6 @@ function describe(url: string, provider: ReplayService): ResolvedReplay {
   }
 }
 
-/**
- * Providers that can actually play this score, ordered by the viewer's
- * preference: primary first, then the configured fallback, then whatever
- * remains so a score is never left without a playable link.
- */
 export function resolveReplayChain(
   src: ReplaySource,
   primary: ReplayService,
@@ -89,9 +84,6 @@ export function resolveReplayChain(
   return out
 }
 
-/**
- * The single best replay link for a score, or null when no provider can play it.
- */
 export function resolveReplay(
   src: ReplaySource,
   primary: ReplayService,
@@ -100,11 +92,6 @@ export function resolveReplay(
   return resolveReplayChain(src, primary, fallback)[0] ?? null
 }
 
-/**
- * Opens a replay, retrying once with the next resolved provider when the window
- * fails to open. A blocked or failed open is retried; nothing is opened when the
- * chain is empty.
- */
 export function openReplay(chain: ResolvedReplay[]): void {
   for (const replay of chain.slice(0, 2)) {
     if (window.open(replay.url, '_blank', 'noopener,noreferrer')) return

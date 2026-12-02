@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { parseApiError } from '@/api/client'
+import { fieldMessages, parseApiError } from '@/api/client'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSwitch from '@/components/common/BaseSwitch.vue'
 import Breadcrumbs, { type Crumb } from '@/components/common/Breadcrumbs.vue'
@@ -74,9 +74,7 @@ async function submit() {
     await router.push({ name: 'clan-detail', params: { slugOrId: created.clan.slug } })
   } catch (err) {
     const parsed = parseApiError(err, 'Could not create the clan.')
-    const errors: Record<string, string> = {}
-    for (const fe of parsed.fieldErrors) errors[fe.field] = fe.message
-    fieldErrors.value = errors
+    fieldErrors.value = fieldMessages(parsed)
     if (parsed.fieldErrors.length === 0) error.value = parsed.message
   } finally {
     saving.value = false

@@ -18,6 +18,7 @@ const tabComponents: Record<AdminTab, ReturnType<typeof defineAsyncComponent>> =
   news: defineAsyncComponent(() => import('./admin/AdminNewsTab.vue')),
   events: defineAsyncComponent(() => import('./admin/AdminEventsTab.vue')),
   clans: defineAsyncComponent(() => import('./admin/AdminClansTab.vue')),
+  applications: defineAsyncComponent(() => import('./admin/AdminApplicationsTab.vue')),
   operations: defineAsyncComponent(() => import('./admin/AdminOperationsTab.vue')),
   items: defineAsyncComponent(() => import('./admin/AdminItemsTab.vue')),
 }

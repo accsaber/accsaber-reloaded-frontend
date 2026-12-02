@@ -58,6 +58,9 @@ function eventTo(message: ChatMessageResponse): RouteLocationRaw | null {
       <template v-if="feed" #title>
         <BaseTabs v-model="view" :tabs="VIEWS" variant="segmented" label="Clan chat" />
       </template>
+      <template #actions>
+        <slot name="actions" />
+      </template>
       <template #event="{ message, count }">
         <RouterLink
           v-if="eventTo(message)"

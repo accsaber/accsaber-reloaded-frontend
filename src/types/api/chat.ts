@@ -1,3 +1,4 @@
+import type { ApplicationRef } from './applications'
 import type { ClanWarRefResponse, PublicClanResponse } from './clans'
 import type { PlayerRef } from './common'
 
@@ -20,9 +21,20 @@ export type ChatEvent =
   | 'war_ally_joined'
   | 'war_ally_left'
 
+export interface ChatAttachment {
+  url: string
+  name?: string | null
+  width?: number | null
+  height?: number | null
+}
+
 export interface ChatMessageResponse {
   id: string
-  author: PlayerRef
+  author: PlayerRef | null
+  application?: ApplicationRef
+  senderName?: string
+  senderAvatarUrl?: string
+  attachments?: ChatAttachment[]
   content: string | null
   event: ChatEvent | null
   subject: PlayerRef | null

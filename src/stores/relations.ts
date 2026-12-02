@@ -21,11 +21,11 @@ export const useRelationsStore = defineStore('relations', () => {
   const byTarget = computed(() => {
     const map = new Map<string, Map<UserRelationType, UserRelationResponse>>()
     for (const r of relations.value) {
-      if (!r.targetUserId) continue
-      let inner = map.get(r.targetUserId)
+      if (!r.target) continue
+      let inner = map.get(r.target.id)
       if (!inner) {
         inner = new Map()
-        map.set(r.targetUserId, inner)
+        map.set(r.target.id, inner)
       }
       inner.set(r.type, r)
     }
@@ -78,7 +78,7 @@ export const useRelationsStore = defineStore('relations', () => {
 
   function upsert(relation: UserRelationResponse) {
     const idx = relations.value.findIndex(
-      (r) => r.targetUserId === relation.targetUserId && r.type === relation.type,
+      (r) => r.target?.id === relation.target?.id && r.type === relation.type,
     )
     if (idx >= 0) relations.value[idx] = relation
     else relations.value.push(relation)
@@ -92,7 +92,7 @@ export const useRelationsStore = defineStore('relations', () => {
     try {
       const res = await (await api()).createRelation({ targetUserId, type })
       if (type === 'blocked') {
-        removeLocal((r) => r.targetUserId === targetUserId && r.type !== 'blocked')
+        removeLocal((r) => r.target?.id === targetUserId && r.type !== 'blocked')
       }
       upsert(res)
       return res

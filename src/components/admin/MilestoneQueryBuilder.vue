@@ -1,20 +1,4 @@
 <script setup lang="ts">
-/**
- * Schema-driven milestone querySpec builder.
- *
- * Produces a MilestoneQuerySpec:
- * {
- *   select: { function: "MAX", column: "ap" },
- *   from: "scores",
- *   filters: [
- *     { column: "col", operator: "=", value: "val" },
- *     { column: "col", operator: "IN", value: null, subquery: { ...nested } }
- *   ]
- * }
- *
- * Note: user/category/ranked-status filters are injected automatically at
- * evaluation time - do NOT add them here.
- */
 import { computed, ref, watch } from 'vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseInput from '@/components/common/BaseInput.vue'

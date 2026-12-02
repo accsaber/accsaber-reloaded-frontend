@@ -6,6 +6,7 @@ export const ADMIN_TABS = [
   { key: 'news', label: 'News' },
   { key: 'events', label: 'Events' },
   { key: 'clans', label: 'Clans' },
+  { key: 'applications', label: 'Applications' },
   { key: 'operations', label: 'Operations' },
 ] as const
 

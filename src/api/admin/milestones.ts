@@ -83,6 +83,3 @@ export function deleteMilestone(id: string): Promise<void> {
   return del<void>(`/admin/milestones/${id}`)
 }
 
-// --- Milestone set groups ---
-
-// --- Milestone set links (group membership + ordering) ---

@@ -51,6 +51,7 @@ export interface NotificationSettings extends SettingsBag {
   'notifications.marketSold': boolean
   'notifications.marketBid': boolean
   'notifications.marketOutbid': boolean
+  'notifications.marketWon': boolean
   'notifications.itemEarned': boolean
   'notifications.server': boolean
   'notifications.clanMembership': boolean
@@ -58,4 +59,5 @@ export interface NotificationSettings extends SettingsBag {
   'notifications.clanWar': boolean
   'notifications.campaignInvite': boolean
   'notifications.mapFollowed': boolean
+  'notifications.discord': string[]
 }

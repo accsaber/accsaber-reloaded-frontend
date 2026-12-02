@@ -3,7 +3,6 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import UserChip from '@/components/domain/UserChip.vue'
 import { useRelationsStore } from '@/stores/relations'
 import type { UserRelationResponse } from '@/types/api/relations'
-import { toRelationUserRef } from '@/utils/mappers'
 import { computed, ref } from 'vue'
 
 const relationsStore = useRelationsStore()
@@ -16,11 +15,11 @@ const unblockingId = ref<string | null>(null)
 const error = ref<string | null>(null)
 
 async function unblock(item: UserRelationResponse) {
-  if (unblockingId.value || !item.targetUserId) return
+  if (unblockingId.value || !item.target) return
   unblockingId.value = item.id
   error.value = null
   try {
-    await relationsStore.remove(item.targetUserId, 'blocked')
+    await relationsStore.remove(item.target.id, 'blocked')
   } catch {
     error.value = "Couldn't unblock this user."
   } finally {
@@ -38,7 +37,7 @@ async function unblock(item: UserRelationResponse) {
     <p v-if="blocked.length === 0" class="blocked-users__empty">You haven't blocked anyone.</p>
 
     <div v-for="item in blocked" v-else :key="item.id" class="settings-row blocked-users__row">
-      <UserChip :user="toRelationUserRef(item)" :link="!!item.targetUserId" />
+      <UserChip v-if="item.target" :user="item.target" link />
       <BaseButton size="sm" :loading="unblockingId === item.id" @click="unblock(item)">
         Unblock
       </BaseButton>

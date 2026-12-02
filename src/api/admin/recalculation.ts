@@ -3,21 +3,13 @@ import type { UserResponse } from '@/types/api/users'
 import { get, post } from '../client'
 import { buildQuery } from '../utils'
 
-// --- Stats recalculation (synchronous) ---
-
 export function recalculatePlayerStats(userId: string, categoryId: string): Promise<void> {
   return post<void>(`/admin/recalculate/stats/player/${userId}${buildQuery({ categoryId })}`)
 }
 
-// --- Score removal (synchronous) ---
-
 export function removeScore(params: RemoveScoreParams): Promise<void> {
   return post<void>(`/admin/recalculate/scores/remove${buildQuery(params)}`)
 }
-
-// --- CDN maintenance (synchronous) ---
-
-// --- Player refresh ---
 
 export function refreshPlayer(userId: string): Promise<UserResponse> {
   return post<UserResponse>(`/admin/users/${userId}/refresh`)
@@ -26,8 +18,6 @@ export function refreshPlayer(userId: string): Promise<UserResponse> {
 export function refreshAllPlayers(): Promise<void> {
   return post<void>('/admin/users/refresh')
 }
-
-// --- WebSocket management ---
 
 export function getWsStatus(): Promise<WsStatus> {
   return get<WsStatus>('/admin/ws/status')

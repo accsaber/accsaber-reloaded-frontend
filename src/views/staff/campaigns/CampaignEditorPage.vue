@@ -9,6 +9,8 @@ import HintTooltip from '@/components/common/HintTooltip.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import CampaignPresenceActionGlyph from '@/views/staff/campaigns/CampaignPresenceActionGlyph.vue'
 import ChatPanel from '@/components/domain/ChatPanel.vue'
+import ChatRelays from '@/components/domain/ChatRelays.vue'
+import { useChatRelays } from '@/composables/useChatRelays'
 import CampaignRoadmap from '@/components/domain/CampaignRoadmap.vue'
 import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
 import SongTitle from '@/components/domain/SongTitle.vue'
@@ -177,6 +179,7 @@ const chat = useChat(campaignIdRef, {
 })
 
 const canChat = computed(() => (isCreator.value || isCollaborator.value) && !isUnsavedDraft.value)
+const { relays, remove: removeRelay } = useChatRelays('campaignId', () => (canChat.value ? campaignIdRef.value : null))
 
 const {
   peers: presencePeers,
@@ -187,7 +190,7 @@ const {
   sendTypingStop,
 } = useCampaignPresence(campaignIdRef, editable, {
   onRemoteChange: () => void reloadFromRemote(),
-  onChat: (message) => chat.ingest(message),
+  onChat: (message, edited) => (edited ? chat.amend(message) : chat.ingest(message)),
 })
 setChangeBroadcaster(sendChange)
 
@@ -506,7 +509,11 @@ function peerActivity(p: PresencePeer): string {
           :chat="chat"
           @typing="onSelfTyping"
           @typing-stop="onSelfTypingStop"
-        />
+        >
+          <template #actions>
+            <ChatRelays :relays="relays" :can-remove="isCreator" @remove="removeRelay" />
+          </template>
+        </ChatPanel>
       </main>
 
       <nav

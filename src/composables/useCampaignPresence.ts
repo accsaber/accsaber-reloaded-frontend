@@ -81,7 +81,7 @@ export function useCampaignPresence(
   active: Ref<boolean>,
   options: {
     onRemoteChange?: () => void
-    onChat?: (message: ChatMessageResponse) => void
+    onChat?: (message: ChatMessageResponse, edited: boolean) => void
   } = {},
 ): UseCampaignPresenceReturn {
   const auth = useAuthStore()
@@ -181,8 +181,8 @@ export function useCampaignPresence(
       return
     }
 
-    if (type === 'chat') {
-      if (msg.message) options.onChat?.(msg.message)
+    if (type === 'chat' || type === 'chat_edit') {
+      if (msg.message) options.onChat?.(msg.message, type === 'chat_edit')
       return
     }
 

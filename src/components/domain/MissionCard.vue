@@ -92,8 +92,8 @@ const segments = computed<Segment[]>(() => {
   let out: Segment[] = [{ kind: 'text', text: normalizeDifficulties(m.description) }]
   out = inlineLink(
     out,
-    m.targetPlayerName,
-    m.targetPlayerId ? { name: 'player-profile', params: { userId: m.targetPlayerId } } : null,
+    m.targetPlayer?.name,
+    m.targetPlayer?.id ? { name: 'player-profile', params: { userId: m.targetPlayer.id } } : null,
   )
   const map = m.targetMap
   const mapTo: RouteLocationRaw | null = map?.mapId

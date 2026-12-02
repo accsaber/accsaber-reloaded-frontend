@@ -19,6 +19,7 @@ import type {
 } from '@/types/api/settings'
 import { isRankingSubdomain } from '@/utils/subdomain'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import AuthorizedAppsSection from './settings/AuthorizedAppsSection.vue'
 import BlockedUsersSection from './settings/BlockedUsersSection.vue'
 import ConnectionsSection from './settings/ConnectionsSection.vue'
 import NotificationSettingsSection from './settings/NotificationSettingsSection.vue'
@@ -368,6 +369,8 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
           </section>
 
           <ConnectionsSection v-if="isLoggedIn && authStore.authMe" :me="authStore.authMe" />
+
+          <AuthorizedAppsSection v-if="isLoggedIn" />
 
           <section class="settings-card">
             <div class="settings-row">

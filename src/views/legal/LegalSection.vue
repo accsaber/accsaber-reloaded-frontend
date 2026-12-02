@@ -1,22 +1,18 @@
 <script setup lang="ts">
 import { inject } from 'vue'
-import { formatSectionNumber, legalSectionsKey } from './legalSections'
+import { legalSectionsKey } from './legalSections'
 
 const props = defineProps<{
   id: string
   title: string
 }>()
 
-const registry = inject(legalSectionsKey)
-const number = registry ? formatSectionNumber(registry.register({ id: props.id, title: props.title })) : ''
+inject(legalSectionsKey)?.register({ id: props.id, title: props.title })
 </script>
 
 <template>
   <section :id="id" class="legal-section">
-    <h2 class="legal-section__heading section-title">
-      <span v-if="number" class="legal-section__number" aria-hidden="true">{{ number }}</span>
-      {{ title }}
-    </h2>
+    <h2 class="legal-section__heading section-title">{{ title }}</h2>
     <slot />
   </section>
 </template>
@@ -28,16 +24,6 @@ const number = registry ? formatSectionNumber(registry.register({ id: props.id, 
 }
 
 .legal-section__heading {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-sm);
   margin: 0 0 var(--space-md);
-}
-
-.legal-section__number {
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  font-weight: 500;
-  color: var(--text-tertiary);
 }
 </style>

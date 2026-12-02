@@ -10,7 +10,7 @@ export interface AuthConnection {
 }
 
 export interface AuthMeStaff {
-  staffId: string
+  id: string
   role: string
   status: string
 }

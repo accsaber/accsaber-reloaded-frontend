@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import IconButton from '@/components/common/IconButton.vue'
+import ApplicationMark from '@/components/domain/ApplicationMark.vue'
+import ChatAttachments from '@/components/domain/ChatAttachments.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import { onImageError, pickAvatarFallback, pickAvatarUrl } from '@/utils/media'
 import { messageTimeMillis, type UseChatReturn } from '@/composables/useChat'
@@ -70,7 +72,19 @@ function markSeen() {
 }
 
 function isSelf(m: ChatMessageResponse): boolean {
-  return !!auth.userId && m.author.id === auth.userId
+  return !!auth.userId && !m.senderName && m.author?.id === auth.userId
+}
+
+function nameOf(m: ChatMessageResponse): string {
+  return m.senderName ?? m.author?.name ?? m.application?.name ?? ''
+}
+
+function avatarOf(m: ChatMessageResponse): string {
+  return m.senderName ? (m.senderAvatarUrl ?? '') : pickAvatarUrl(m.author)
+}
+
+function avatarFallbackOf(m: ChatMessageResponse): string | null {
+  return m.senderName ? null : pickAvatarFallback(m.author)
 }
 
 function timeAt(ms: number): string {
@@ -87,7 +101,7 @@ function isoTime(m: ChatMessageResponse): string {
 }
 
 function colorOf(m: ChatMessageResponse): string | undefined {
-  return props.authorColor?.(m.author.id)
+  return m.author && !m.senderName ? props.authorColor?.(m.author.id) : undefined
 }
 
 function sameRun(a: ChatMessageResponse, b: ChatMessageResponse): boolean {
@@ -231,6 +245,7 @@ if (!props.floating) void props.chat.loadHistory()
     <div v-if="open" class="chat-panel__panel">
       <header class="chat-panel__head">
         <slot name="title"><h2 class="card-title">{{ title }}</h2></slot>
+        <slot name="actions" />
         <IconButton v-if="floating || closable" label="Close chat" @click="close">
           <svg
             width="16"
@@ -293,23 +308,27 @@ if (!props.floating) void props.chat.loadHistory()
         >
           <span class="chat-panel__avatar" aria-hidden="true">
             <img
-              v-if="pickAvatarUrl(entry.message.author)"
-              :src="pickAvatarUrl(entry.message.author)"
-              :alt="entry.message.author.name"
+              v-if="avatarOf(entry.message)"
+              :src="avatarOf(entry.message)"
+              :alt="nameOf(entry.message)"
               loading="lazy"
-              @error="onImageError(pickAvatarFallback(entry.message.author))($event)"
+              @error="onImageError(avatarFallbackOf(entry.message))($event)"
             />
-            <span v-else class="chat-panel__avatar-initial">{{ entry.message.author.name.charAt(0) }}</span>
+            <span v-else class="chat-panel__avatar-initial">{{ nameOf(entry.message).charAt(0) }}</span>
           </span>
           <div class="chat-panel__bubble">
             <div class="chat-panel__meta">
-              <span class="chat-panel__author">{{ entry.message.author.name }}</span>
+              <span class="chat-panel__author">{{ nameOf(entry.message) }}</span>
+              <span v-if="entry.message.application" class="chat-panel__app">
+                <ApplicationMark :id="entry.message.application.id" :icon-url="entry.message.application.iconUrl" />{{ entry.message.application.name }}
+              </span>
               <span v-if="entry.message.rankingTeam" class="chat-panel__role" title="Ranking Team" aria-label="Ranking Team">RT</span>
               <time class="chat-panel__time" :datetime="isoTime(entry.message)">
                 {{ displayTime(entry.message) }}
               </time>
             </div>
-            <p class="chat-panel__text">{{ entry.message.content }}</p>
+            <p v-if="entry.message.content" class="chat-panel__text">{{ entry.message.content }}</p>
+            <ChatAttachments v-if="entry.message.attachments?.length" :attachments="entry.message.attachments" />
           </div>
         </article>
         </template>
@@ -506,6 +525,7 @@ if (!props.floating) void props.chat.loadHistory()
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-sm);
   padding: var(--space-md) var(--chat-panel-inset, var(--space-md)) 0;
 }
 
@@ -652,12 +672,22 @@ if (!props.floating) void props.chat.loadHistory()
   white-space: nowrap;
 }
 
-.chat-panel__role {
+.chat-panel__role,
+.chat-panel__app {
   flex-shrink: 0;
   margin-right: auto;
   font-size: var(--text-caption);
   font-weight: 600;
   color: var(--role-ranking);
+}
+
+.chat-panel__app {
+  --mark-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 400;
+  color: var(--text-tertiary);
 }
 
 .chat-panel__time {

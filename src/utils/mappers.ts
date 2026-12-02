@@ -3,7 +3,6 @@ import type { MilestoneCompletionResponse } from '@/types/api/milestones'
 import { resolveMilestoneGlyph } from '@/utils/milestoneIcons'
 import type { PublicStaffUserResponse } from '@/types/api/staff'
 import type { PublicClanResponse } from '@/types/api/clans'
-import type { UserRelationResponse } from '@/types/api/relations'
 import type { SupporterTier } from '@/types/api/supporters'
 import type { LeaderboardResponse, ScoreResponse, XpLeaderboardResponse } from '@/types/api/users'
 import type { CategoryCode, DifficultyScoreDisplay, MapDisplay, MilestoneDisplay, PlayerDisplay, ScoreDisplay, ScoreFeedEntry, UserRefDisplay, XpPlayerDisplay } from '@/types/display'
@@ -49,17 +48,6 @@ export function toUserRef(source: UserRefDisplay | FlatUserRef): UserRefDisplay 
     country: source.country ?? null,
     supporterTier: source.supporterTier ?? null,
     clan: source.clan ?? null,
-  }
-}
-
-export function toRelationUserRef(item: UserRelationResponse): UserRefDisplay {
-  return {
-    id: item.targetUserId ?? '',
-    name: item.targetName,
-    avatarUrl: item.targetAvatarUrl ?? null,
-    cdnAvatarUrl: item.targetCdnAvatarUrl ?? null,
-    country: item.targetCountry ?? null,
-    clan: item.targetClan ?? null,
   }
 }
 

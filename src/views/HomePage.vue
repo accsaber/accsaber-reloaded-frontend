@@ -23,6 +23,7 @@ const FOOTER_LINKS: { label: string; to?: string; href?: string }[] = [
   { label: 'GitHub (Site)', href: 'https://github.com/accsaber/accsaber-reloaded-frontend' },
   { label: 'GitHub (API)', href: 'https://github.com/accsaber/accsaber-reloaded-backend' },
   { label: 'Score Feed', to: '/score-feed' },
+  { label: 'Developers', to: '/developers' },
   { label: 'Credits', to: '/credits' },
 ]
 

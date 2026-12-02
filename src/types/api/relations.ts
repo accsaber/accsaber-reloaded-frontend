@@ -1,4 +1,4 @@
-import type { PublicClanResponse } from './clans'
+import type { PlayerRef } from './common'
 import type { PaginationParams } from '../pagination'
 
 export type UserRelationType = 'follower' | 'rival' | 'blocked'
@@ -13,13 +13,8 @@ export interface UserRelationRequest {
 
 export interface UserRelationResponse {
   id: string
-  userId: string
-  targetUserId: string | null
-  targetName: string
-  targetAvatarUrl: string | null
-  targetCdnAvatarUrl?: string | null
-  targetCountry: string | null
-  targetClan?: PublicClanResponse | null
+  user: PlayerRef
+  target?: PlayerRef | null
   type: UserRelationType
   createdAt: string
   hidden?: boolean

@@ -130,7 +130,7 @@ export const CONTACT_EMAIL = 'tikugato@gmail.com'
 
 export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}`
 
-export const LEGAL_UPDATED = '10 September 2026'
+export const LEGAL_UPDATED = '2 December 2026'
 
 
 export const SCORE_DETAIL_METRICS: { key: MetricType; label: string }[] = [

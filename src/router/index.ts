@@ -216,6 +216,21 @@ const router = createRouter({
       component: () => import('@/views/SettingsPage.vue'),
     },
     {
+      path: '/oauth/authorize',
+      name: 'oauth-authorize',
+      component: () => import('@/views/oauth/AuthorizePage.vue'),
+    },
+    {
+      path: '/developers',
+      name: 'developers',
+      component: () => import('@/views/DevelopersPage.vue'),
+    },
+    {
+      path: '/developers/:applicationId',
+      name: 'developer-application',
+      component: () => import('@/views/DeveloperApplicationPage.vue'),
+    },
+    {
       path: '/credits',
       name: 'credits',
       component: () => import('@/views/CreditsPage.vue'),

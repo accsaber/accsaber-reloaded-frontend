@@ -14,7 +14,7 @@ export interface PresenceNotice extends ChatNotice {
 }
 
 interface ClanChatFrame {
-  type: 'chat' | 'presence'
+  type: 'chat' | 'chat_edit' | 'presence'
   channelId: string
   message?: ChatMessageResponse
   player?: PlayerRef
@@ -41,6 +41,10 @@ export function useClanChat(
     if (frame.channelId !== clanId.value) return
     if (frame.type === 'chat' && frame.message) {
       ;(frame.message.event ? feed : chat).ingest(frame.message)
+      return
+    }
+    if (frame.type === 'chat_edit' && frame.message) {
+      ;(frame.message.event ? feed : chat).amend(frame.message)
       return
     }
     if (frame.type === 'presence' && frame.player && typeof frame.online === 'boolean') {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { provide, ref } from 'vue'
-import { formatSectionNumber, legalSectionsKey, type LegalSectionEntry } from './legalSections'
+import { legalSectionsKey, type LegalSectionEntry } from './legalSections'
 
 defineProps<{
   title: string
@@ -13,7 +13,6 @@ provide(legalSectionsKey, {
   sections,
   register(entry: LegalSectionEntry) {
     sections.value.push(entry)
-    return sections.value.length
   },
 })
 </script>
@@ -27,12 +26,8 @@ provide(legalSectionsKey, {
 
     <div class="legal__body">
       <nav class="legal__rail" aria-label="Sections">
-        <a v-for="(section, index) in sections" :key="section.id" class="legal__rail-link"
-          :href="`#${section.id}`">
-          <span class="legal__rail-number" aria-hidden="true">
-            {{ formatSectionNumber(index + 1) }}
-          </span>
-          <span class="legal__rail-label">{{ section.title }}</span>
+        <a v-for="section in sections" :key="section.id" class="legal__rail-link" :href="`#${section.id}`">
+          {{ section.title }}
         </a>
       </nav>
 
@@ -49,11 +44,6 @@ provide(legalSectionsKey, {
   margin: 0 auto;
 }
 
-.legal__header {
-  padding-bottom: var(--space-lg);
-  border-bottom: 1px solid var(--bg-overlay);
-}
-
 .legal__updated {
   margin: var(--space-xs) 0 0;
   font-size: var(--text-caption);
@@ -65,6 +55,7 @@ provide(legalSectionsKey, {
   grid-template-columns: 190px minmax(0, 1fr);
   gap: var(--space-2xl);
   align-items: start;
+  padding-top: var(--space-xl);
 }
 
 .legal__rail {
@@ -72,28 +63,19 @@ provide(legalSectionsKey, {
   top: calc(var(--navbar-height) + var(--space-xl));
   display: flex;
   flex-direction: column;
-  padding-top: var(--space-xl);
 }
 
 .legal__rail-link {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-sm);
   padding: var(--space-xs) 0;
   font-size: var(--text-caption);
   color: var(--text-secondary);
   text-decoration: none;
-  transition: color 150ms ease;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
 .legal__rail-link:hover,
 .legal__rail-link:focus-visible {
   color: var(--text-primary);
-}
-
-.legal__rail-number {
-  font-family: var(--font-mono);
-  color: var(--text-tertiary);
 }
 
 .legal__article {
@@ -127,7 +109,7 @@ provide(legalSectionsKey, {
   text-decoration: underline;
   text-decoration-color: var(--text-tertiary);
   text-underline-offset: 3px;
-  transition: text-decoration-color 150ms ease;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
 }
 
 .legal__article :deep(a:hover),
@@ -138,7 +120,6 @@ provide(legalSectionsKey, {
 .legal__article :deep(.legal-facts) {
   margin: 0 0 var(--space-md);
   max-width: 72ch;
-  border-top: 1px solid var(--bg-overlay);
 }
 
 .legal__article :deep(.legal-facts__row) {
@@ -146,7 +127,6 @@ provide(legalSectionsKey, {
   grid-template-columns: 150px minmax(0, 1fr);
   gap: var(--space-md);
   padding: var(--space-sm) 0;
-  border-bottom: 1px solid var(--bg-overlay);
 }
 
 .legal__article :deep(.legal-facts dt) {
@@ -168,8 +148,6 @@ provide(legalSectionsKey, {
     flex-direction: row;
     flex-wrap: wrap;
     gap: var(--space-xs) var(--space-md);
-    padding: var(--space-md) 0;
-    border-bottom: 1px solid var(--bg-overlay);
   }
 
   .legal__rail-link {

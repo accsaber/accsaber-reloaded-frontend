@@ -7,11 +7,7 @@ export interface LegalSectionEntry {
 
 export interface LegalSectionRegistry {
   sections: Ref<LegalSectionEntry[]>
-  register: (entry: LegalSectionEntry) => number
+  register: (entry: LegalSectionEntry) => void
 }
 
 export const legalSectionsKey: InjectionKey<LegalSectionRegistry> = Symbol('legal-sections')
-
-export function formatSectionNumber(index: number): string {
-  return String(index).padStart(2, '0')
-}
