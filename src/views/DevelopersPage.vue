@@ -10,9 +10,11 @@ import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SwapList from '@/components/common/SwapList.vue'
 import ApplicationMark from '@/components/domain/ApplicationMark.vue'
 import PseudoLoginModal from '@/components/domain/PseudoLoginModal.vue'
+import RulesButton from '@/components/domain/RulesButton.vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useAuthStore } from '@/stores/auth'
 import type { ApplicationResponse } from '@/types/api/applications'
+import type { Rule } from '@/types/display'
 import { knownCount, rememberCount } from '@/utils/knownCount'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -26,6 +28,32 @@ usePageMeta({
 
 const MAX_ACTIVE = 5
 const COUNT_KEY = 'my-applications'
+const APPLICATION_RULES: Rule[] = [
+  {
+    title: 'Ask Only for What You Use',
+    text: 'Request the scopes your application needs and nothing more.',
+  },
+  {
+    title: 'No Impersonation',
+    text: 'Do not pass your application off as AccSaber, as staff, or as another application.',
+  },
+  {
+    title: 'Keep Artwork Clean',
+    text: 'No NSFW or questionable imagery in application icons, names, or descriptions.',
+  },
+  {
+    title: 'No AI',
+    text: 'No AI-generated icons.',
+  },
+  {
+    title: 'No Spam',
+    text: 'Do not flood chats, comments, notifications, or the API.',
+  },
+  {
+    title: 'No Harassment',
+    text: 'Do not use an application to target, track, or shame other players.',
+  },
+]
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -111,6 +139,12 @@ watch(
       <h1>Developers</h1>
       <template v-if="booted && auth.isLoggedIn">
         <span class="caption developers__count">{{ activeCount }} of {{ MAX_ACTIVE }} active</span>
+        <RulesButton
+          title="Application Rules"
+          lead="Applications act for real players. Keep yours within these rules:"
+          :rules="APPLICATION_RULES"
+          note="By creating an application, you agree to these rules. Breaking them results in an automatic, indefinite suspension from every AccSaber feature."
+        />
         <BaseButton variant="primary" :disabled="loading || activeCount >= MAX_ACTIVE" @click="formOpen = true">
           New application
         </BaseButton>
