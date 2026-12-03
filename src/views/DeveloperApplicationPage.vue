@@ -334,9 +334,12 @@ watch(applicationId, (id) => void load(id), { immediate: true })
         </WebhookList>
 
           <section v-if="signingKey" class="surface-card application__card">
-            <h2 class="card-title">Webhook signing key</h2>
+            <h2 class="card-title">Webhook public key</h2>
             <CopyField :value="signingKey.publicKey" :label="`${signingKey.algorithm} public key`" />
-            <p class="caption">Algorithm: {{ signingKey.algorithm }}</p>
+            <p class="caption">
+              For those developing verification, check <code>X-AccSaber-Signature</code> against
+              <code>timestamp.url.body</code> with your webhook URL and drop any delivery older than 5 minutes.
+            </p>
           </section>
       </div>
       <ConsentPreview
