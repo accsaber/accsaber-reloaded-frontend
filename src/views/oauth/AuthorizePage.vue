@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { ApplicationResponse, GrantScope } from '@/types/api/applications'
 import { isGrantScope } from '@/utils/applications'
 import { hasClanRole } from '@/utils/clans'
+import { tokenMs } from '@/utils/themeTokens'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -132,8 +133,7 @@ async function loadViewerContext() {
 async function join() {
   if (prefersReducedMotion() || !card.value) return
   joined.value = true
-  const travel = parseFloat(getComputedStyle(card.value).getPropertyValue('--dur-move'))
-  await new Promise((resolve) => setTimeout(resolve, travel))
+  await new Promise((resolve) => setTimeout(resolve, tokenMs('--dur-move')))
 }
 
 async function approve() {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import IconButton from './IconButton.vue'
 import { prefersReducedMotion } from '@/composables/useReducedMotion'
+import { cssToken, tokenMs } from '@/utils/themeTokens'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 defineOptions({ inheritAttrs: false })
@@ -24,12 +25,6 @@ let trigger: DOMRect | null = null
 let bodyHeight = 0
 let resize: Animation | null = null
 
-function folding(el: HTMLElement) {
-  return el
-    .getAnimations({ subtree: true })
-    .some((a) => a instanceof CSSTransition && a.transitionProperty === 'grid-template-rows')
-}
-
 function onResize(entries: ResizeObserverEntry[]) {
   const el = body.value
   if (!el || !content.value) return
@@ -41,11 +36,10 @@ function onResize(entries: ResizeObserverEntry[]) {
   const from = running ? el.offsetHeight : bodyHeight
   resize?.cancel()
   bodyHeight = el.offsetHeight
-  if (!from || from === bodyHeight || prefersReducedMotion() || folding(content.value)) return
-  const style = getComputedStyle(el)
+  if (!from || from === bodyHeight || prefersReducedMotion()) return
   resize = el.animate(
     { height: [`${from}px`, `${bodyHeight}px`], overflowY: ['hidden', 'hidden'] },
-    { duration: parseFloat(style.getPropertyValue('--dur-enter')), easing: style.getPropertyValue('--ease-in-out').trim() },
+    { duration: tokenMs('--dur-enter'), easing: cssToken(running ? '--ease-out' : '--ease-in-out') },
   )
 }
 

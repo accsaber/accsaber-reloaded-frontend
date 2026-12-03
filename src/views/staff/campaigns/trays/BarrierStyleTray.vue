@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { cssToken, resolveSize } from '@/utils/campaignLayout'
+import { resolveSize } from '@/utils/campaignLayout'
+import { cssToken } from '@/utils/themeTokens'
 import { computed } from 'vue'
 import CampaignColorField from '../CampaignColorField.vue'
 import CampaignLabelPositionPicker from '../CampaignLabelPositionPicker.vue'

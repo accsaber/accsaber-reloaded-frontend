@@ -280,11 +280,6 @@ export const METRIC_DEFAULT: Record<string, number> = {
 
 export const METRIC_DEFAULT_MAX: Record<string, number> = { bombs: 3, mistakes: 5, pauses: 2 }
 
-export function cssToken(name: string): string {
-  if (typeof document === 'undefined') return ''
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-}
-
 export interface BoundsReadout {
   label: string
   text: string

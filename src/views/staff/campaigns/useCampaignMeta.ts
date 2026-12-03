@@ -3,7 +3,7 @@ import { parseApiError } from '@/api/client'
 import type { CampaignBackgroundPlacementInput, UpdateCampaignRequest } from '@/types/api/admin'
 import type { CampaignBackgroundPlacement, CampaignTagResponse } from '@/types/api/campaigns'
 import { terminalNodes } from '@/utils/campaignAudit'
-import { cssToken } from '@/utils/campaignLayout'
+import { cssToken } from '@/utils/themeTokens'
 import { computed, ref, watch, type ComputedRef } from 'vue'
 import { fieldPatch, type CampaignDocument } from './useCampaignDocument'
 

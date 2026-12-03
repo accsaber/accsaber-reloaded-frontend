@@ -50,3 +50,12 @@ export function clearThemeTokens(tokens: Record<string, string>): void {
     root.style.removeProperty(`--${tokenize(key)}`)
   }
 }
+
+export function cssToken(name: string): string {
+  if (typeof document === 'undefined') return ''
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
+export function tokenMs(name: string): number {
+  return parseFloat(cssToken(name))
+}

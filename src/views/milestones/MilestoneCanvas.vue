@@ -20,6 +20,8 @@ import { resolveFrameTier } from '@/utils/milestoneTiers'
 import { useCategoryStore } from '@/stores/categories'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { clamp } from '@/utils/math'
+import { prefersReducedMotion } from '@/composables/useReducedMotion'
+import { tokenMs } from '@/utils/themeTokens'
 
 const props = defineProps<{
   milestones: MilestoneDisplay[]
@@ -279,7 +281,7 @@ watch(
     const skipClose =
       displayedSetId.value === null ||
       map.value.nodes.length === 0 ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      prefersReducedMotion()
     if (skipClose) {
       displayedSetId.value = next
       void nextTick(frameFocused)
@@ -287,12 +289,11 @@ watch(
     }
 
     closing.value = true
-    const exitMs = parseFloat(getComputedStyle(stage.value!).getPropertyValue('--dur-exit'))
     closeTimer = window.setTimeout(() => {
       closing.value = false
       displayedSetId.value = next
       void nextTick(frameFocused)
-    }, exitMs)
+    }, tokenMs('--dur-exit'))
   },
 )
 
