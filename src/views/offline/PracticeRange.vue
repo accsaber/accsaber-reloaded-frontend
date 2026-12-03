@@ -169,7 +169,7 @@ function onPointer(e: PointerEvent) {
       <div v-if="mode === 'game' && gameState === 'idle'" class="range__overlay">
         <p class="range__overlay-title">Three lives. Don't let a bloq slip past.</p>
         <p class="range__overlay-line">
-          Wrong-direction cuts and bombs cost a life, hearts give one back. It gets faster.
+          Wrong-direction cuts and bombs cost a life and hearts give one back while it all gets faster.
         </p>
         <p v-if="localBest" class="range__overlay-note">
           Local best: {{ localBest.score.toLocaleString() }} by {{ localBest.name }}

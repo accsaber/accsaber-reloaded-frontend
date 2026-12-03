@@ -28,7 +28,7 @@ const lede = computed(() => {
   const base = isNetwork.value
     ? "Your connection dropped. We'll pick everything back up the moment it returns."
     : "The backend isn't answering, which usually means we're shipping something new. Your scores are safe and will sync once we're back."
-  return showRange.value ? `${base} Meanwhile, the practice range is open.` : base
+  return showRange.value ? `${base} In the meantime, the practice range is open.` : base
 })
 
 const retryInSec = computed(() => {
