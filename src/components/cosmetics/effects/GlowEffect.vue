@@ -92,9 +92,7 @@ function glowVars(core: boolean): Record<string, string> {
   100% { opacity: 0.85; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-glow {
-    animation: none;
-  }
+:root[data-still-items] .comp-fx-glow {
+  animation: none;
 }
 </style>

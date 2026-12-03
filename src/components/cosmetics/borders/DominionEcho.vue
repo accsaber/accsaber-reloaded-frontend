@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useStillItems } from '@/composables/useReducedMotion'
 import { useRenderLoop } from '@/composables/useRenderLoop'
 import type { DominionFill } from '@/types/cosmetics/border'
 import { cyc, win } from '@/utils/cosmetics/canvasShapes'
@@ -20,7 +20,7 @@ const props = defineProps<{
   unit: number
 }>()
 
-const reducedMotion = useReducedMotion()
+const reducedMotion = useStillItems()
 const ghosts = shallowRef<Ghost[]>([])
 
 function ghostsAt(t: number): Ghost[] {

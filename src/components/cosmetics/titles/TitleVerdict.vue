@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import TitleRenderer from '@/components/cosmetics/titles/TitleRenderer.vue'
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useStillItems } from '@/composables/useReducedMotion'
 import { useTimeline } from '@/composables/useTimeline'
 import type { TitleValue, TitleVerdictSpec } from '@/types/cosmetics/title'
 import { clamp01 } from '@/utils/math'
@@ -17,7 +17,7 @@ const TRAVEL_EM = 1.3
 const HIDDEN = { visibility: 'hidden' } as const
 
 const result = Math.floor(Math.random() * props.verdict.outcomes.length)
-const reduced = useReducedMotion()
+const reduced = useStillItems()
 const landed = ref(false)
 const rootRef = useTemplateRef<HTMLElement>('root')
 const { tMs } = useTimeline({ active: () => !landed.value, el: rootRef })

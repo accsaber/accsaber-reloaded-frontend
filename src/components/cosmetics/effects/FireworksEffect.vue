@@ -181,20 +181,20 @@ const fireworks = computed<Firework[]>(() => {
   100%    { opacity: 0; transform: translate(var(--sx, 0px), calc(var(--sy, 0px) + 5px)); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-fw-trail {
-    animation: none;
-    opacity: 0;
-  }
-  .comp-fx-fw-flash {
-    animation: none;
-    opacity: 0.35;
-    transform: scale(1);
-  }
-  .comp-fx-fw-spark {
-    animation: none;
-    opacity: 0.55;
-    transform: translate(var(--sx, 0px), var(--sy, 0px));
-  }
+:root[data-still-items] .comp-fx-fw-trail {
+  animation: none;
+  opacity: 0;
+}
+
+:root[data-still-items] .comp-fx-fw-flash {
+  animation: none;
+  opacity: 0.35;
+  transform: scale(1);
+}
+
+:root[data-still-items] .comp-fx-fw-spark {
+  animation: none;
+  opacity: 0.55;
+  transform: translate(var(--sx, 0px), var(--sy, 0px));
 }
 </style>

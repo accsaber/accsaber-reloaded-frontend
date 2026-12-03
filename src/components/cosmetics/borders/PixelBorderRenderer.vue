@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { fillTriple } from '@/utils/cosmetics/fillColors'
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useStillItems } from '@/composables/useReducedMotion'
 import { useTimeline } from '@/composables/useTimeline'
 import type {
   BorderColorValue,
@@ -26,7 +26,7 @@ const props = defineProps<{
   color: BorderColorValue | null
 }>()
 
-const reducedMotion = useReducedMotion()
+const reducedMotion = useStillItems()
 
 const visible = ref(true)
 const rootEl = ref<HTMLDivElement | null>(null)
@@ -151,7 +151,7 @@ const cornerRadiusPx = computed(() => {
   return Math.max(min, Math.round(c * prop))
 })
 
-const { tMs } = useTimeline({ active: () => !reducedMotion.value && visible.value })
+const { tMs } = useTimeline({ active: () => visible.value })
 
 const HEART_TRAVEL_BASE_MS = 2800
 const SPAWN_PERIOD_LEFT_MS = 1500
@@ -561,11 +561,9 @@ const rootStyle = computed<Record<string, string> | undefined>(() => {
   overflow: hidden;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pixel-border__hearts,
-  .pixel-border__sparkle,
-  .pixel-border__glisten {
-    display: none;
-  }
+:root[data-still-items] .pixel-border__hearts,
+:root[data-still-items] .pixel-border__sparkle,
+:root[data-still-items] .pixel-border__glisten {
+  display: none;
 }
 </style>

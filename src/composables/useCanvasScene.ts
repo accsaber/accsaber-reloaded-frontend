@@ -1,11 +1,11 @@
 import { onMounted, onUnmounted, watch, type Ref } from 'vue'
-import { mediaMatches, PHONE_MEDIA_QUERY } from '@/composables/useMediaQuery'
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useReducedMotion, useStillItems } from '@/composables/useReducedMotion'
 import { useRenderLoop } from '@/composables/useRenderLoop'
 import { observeSize, observeVisible } from '@/utils/observe'
 
 export interface CanvasScene {
   animated?: boolean
+  game?: boolean
   init?: (w: number, h: number, nowMs: number, scale: number) => void
   resize?: (w: number, h: number, nowMs: number, scale: number) => void
   draw: (
@@ -37,8 +37,7 @@ function useSceneCanvas(
   scene: CanvasScene,
   measure: (canvas: HTMLCanvasElement) => { w: number; h: number; scale: number },
 ): void {
-  const reduced = useReducedMotion()
-  const phone = mediaMatches(PHONE_MEDIA_QUERY)
+  const reduced = scene.game ? useReducedMotion() : useStillItems()
   const stops: Array<() => void> = []
   let ctx: CanvasRenderingContext2D | null = null
   let staticHost = false
@@ -50,7 +49,7 @@ function useSceneCanvas(
   let onScreen = true
 
   function isStatic(): boolean {
-    return staticHost || reduced.value || phone.value
+    return staticHost || reduced.value
   }
 
   function render(now: number) {
@@ -87,7 +86,7 @@ function useSceneCanvas(
     })
   }
 
-  watch([reduced, phone], () => {
+  watch(reduced, () => {
     if (isStatic()) render(performance.now())
     else loop.start()
   })

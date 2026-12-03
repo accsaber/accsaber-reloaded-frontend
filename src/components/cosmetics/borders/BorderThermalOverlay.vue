@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useStillItems } from '@/composables/useReducedMotion'
 import type {
   BorderOverlayHost,
   BorderThermalOverlaySpec,
@@ -68,7 +68,7 @@ const thermalOn = ref(false)
 const hudOn = ref(false)
 const ledOpacity = ref(0.55)
 const readoutText = ref('IR --.-°')
-const reducedMotion = useReducedMotion()
+const reducedMotion = useStillItems()
 
 const styleVars = computed(() => ({
   '--bto-hud': hudColor.value,
@@ -442,10 +442,8 @@ canvas.bto-map__img {
   transition: transform 240ms cubic-bezier(0.16, 0.84, 0.34, 1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bto-grain--on,
-  .bto-scanline--on {
-    animation: none;
-  }
+:root[data-still-items] .bto-grain--on,
+:root[data-still-items] .bto-scanline--on {
+  animation: none;
 }
 </style>

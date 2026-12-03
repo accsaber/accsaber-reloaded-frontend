@@ -153,9 +153,7 @@ const maskStyle = computed(() =>
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .worn-content__flake {
-    animation: none;
-  }
+:root[data-still-items] .worn-content__flake {
+  animation: none;
 }
 </style>

@@ -238,14 +238,13 @@ const moons = computed<Array<{ x: number, y: number, sizePx: number }>>(() => {
   50%      { opacity: 1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-night-sky,
-  .comp-fx-night-moon-glow {
-    animation: none;
-  }
-  .comp-fx-night-star {
-    animation: none;
-    opacity: 0.7;
-  }
+:root[data-still-items] .comp-fx-night-sky,
+:root[data-still-items] .comp-fx-night-moon-glow {
+  animation: none;
+}
+
+:root[data-still-items] .comp-fx-night-star {
+  animation: none;
+  opacity: 0.7;
 }
 </style>

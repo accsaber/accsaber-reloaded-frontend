@@ -3,6 +3,7 @@ import BaseBanner from '@/components/common/BaseBanner.vue'
 import AppNavbar from '@/components/layout/AppNavbar.vue'
 import { useBrandFavicon } from '@/composables/useBrandLogo'
 import { useNotificationSocket } from '@/composables/useNotificationSocket'
+import { useStillItems } from '@/composables/useReducedMotion'
 import { useAuthStore } from '@/stores/auth'
 import { useBackendStatusStore } from '@/stores/backendStatus'
 import { useEssenceStore } from '@/stores/essence'
@@ -10,7 +11,7 @@ import { useRelationsStore } from '@/stores/relations'
 import { useSettingsStore } from '@/stores/settings'
 import { flushPendingScores } from '@/utils/practiceScores'
 import { isCreativesSubdomain, isStaffSubdomain } from '@/utils/subdomain'
-import { computed, defineAsyncComponent, watch } from 'vue'
+import { computed, defineAsyncComponent, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 
 const PreviewControlBar = isCreativesSubdomain
@@ -30,6 +31,9 @@ const route = useRoute()
 
 useBrandFavicon()
 useNotificationSocket()
+
+const stillItems = useStillItems()
+watchEffect(() => document.documentElement.toggleAttribute('data-still-items', stillItems.value))
 
 if (!backendStatus.offline) void flushPendingScores()
 

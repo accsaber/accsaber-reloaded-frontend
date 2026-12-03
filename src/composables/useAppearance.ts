@@ -13,6 +13,7 @@ export interface AppearancePreferences {
   hideReloadedProfileFeatures: ComputedRef<boolean>
   showStatisticsChart: ComputedRef<boolean>
   clanChatBubble: ComputedRef<boolean>
+  animateItemsOnMobile: ComputedRef<boolean>
 }
 
 export function useAppearance(): AppearancePreferences {
@@ -46,5 +47,6 @@ export function useAppearance(): AppearancePreferences {
     ),
     showStatisticsChart: computed(() => appearance.value['appearance.showStatisticsChart']),
     clanChatBubble: computed(() => appearance.value['appearance.clanChatBubble']),
+    animateItemsOnMobile: computed(() => appearance.value['appearance.animateItemsOnMobile']),
   }
 }

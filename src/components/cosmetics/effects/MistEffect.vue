@@ -152,11 +152,9 @@ const bedStyle = computed(() => {
   100% { opacity: 0; transform: translate(var(--mtravel), 0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-mist-puff {
-    animation: none;
-    opacity: var(--mop, 0.5);
-    transform: translate(calc(var(--mtravel) * 0.5), 0);
-  }
+:root[data-still-items] .comp-fx-mist-puff {
+  animation: none;
+  opacity: var(--mop, 0.5);
+  transform: translate(calc(var(--mtravel) * 0.5), 0);
 }
 </style>

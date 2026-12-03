@@ -84,9 +84,7 @@ const style = computed(() => {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .haunted-content--on .haunted-content__inner {
-    animation: none;
-  }
+:root[data-still-items] .haunted-content--on .haunted-content__inner {
+  animation: none;
 }
 </style>

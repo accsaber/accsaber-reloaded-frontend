@@ -152,13 +152,12 @@ const fireflies = computed<Firefly[]>(() => {
   68%  { opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-firefly {
-    animation: none;
-  }
-  .comp-fx-firefly-glow {
-    animation: none;
-    opacity: calc(var(--fop, 0.9) * 0.55);
-  }
+:root[data-still-items] .comp-fx-firefly {
+  animation: none;
+}
+
+:root[data-still-items] .comp-fx-firefly-glow {
+  animation: none;
+  opacity: calc(var(--fop, 0.9) * 0.55);
 }
 </style>

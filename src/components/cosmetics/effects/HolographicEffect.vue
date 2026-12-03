@@ -345,23 +345,21 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-holo__shine,
-  .comp-holo__text,
-  .comp-holo__fieldshine {
-    animation: none;
-  }
+:root[data-still-items] .comp-holo__shine,
+:root[data-still-items] .comp-holo__text,
+:root[data-still-items] .comp-holo__fieldshine {
+  animation: none;
+}
 
-  .comp-holo__fieldshine {
-    background-position: 50% 50%;
-  }
+:root[data-still-items] .comp-holo__fieldshine {
+  background-position: 50% 50%;
+}
 
-  .comp-holo__shine {
-    background-position: 50% 50%;
-  }
+:root[data-still-items] .comp-holo__shine {
+  background-position: 50% 50%;
+}
 
-  .comp-holo__text {
-    background-position: 50% 0;
-  }
+:root[data-still-items] .comp-holo__text {
+  background-position: 50% 0;
 }
 </style>

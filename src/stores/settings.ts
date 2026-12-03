@@ -30,6 +30,7 @@ const APPEARANCE_DEFAULTS: AppearanceSettings = {
   'appearance.hideReloadedProfileFeatures': false,
   'appearance.showStatisticsChart': false,
   'appearance.clanChatBubble': true,
+  'appearance.animateItemsOnMobile': true,
 }
 
 const CLAN_DEFAULTS: ClanSettings = {

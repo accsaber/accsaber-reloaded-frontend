@@ -173,9 +173,7 @@ const sheenStyle = computed<Record<string, string>>(() => ({
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .facet-vault__sheen {
-    animation: none;
-  }
+:root[data-still-items] .facet-vault__sheen {
+  animation: none;
 }
 </style>

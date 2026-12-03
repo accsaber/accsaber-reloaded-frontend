@@ -168,14 +168,13 @@ const entities = computed<EntityRender[]>(() => {
   96%           { transform: rotate(var(--etilt, 0deg)) scaleY(1); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-entity,
-  .comp-fx-entity-mist {
-    animation: none;
-  }
-  .comp-fx-entity-eye {
-    animation: none;
-    transform: rotate(var(--etilt, 0deg));
-  }
+:root[data-still-items] .comp-fx-entity,
+:root[data-still-items] .comp-fx-entity-mist {
+  animation: none;
+}
+
+:root[data-still-items] .comp-fx-entity-eye {
+  animation: none;
+  transform: rotate(var(--etilt, 0deg));
 }
 </style>

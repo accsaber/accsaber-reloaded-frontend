@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TitleAura from '@/components/cosmetics/titles/TitleAura.vue'
 import TitleBrewLayer from '@/components/cosmetics/titles/TitleBrewLayer.vue'
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useStillItems } from '@/composables/useReducedMotion'
 import { useThemeBase } from '@/composables/useThemeBase'
 import { useTimeline } from '@/composables/useTimeline'
 import type { TitleAscensionAuraSpec, TitleStateValue, TitleValue } from '@/types/cosmetics/title'
@@ -65,7 +65,7 @@ type GlyphFx<K extends GlyphKey> = (
 
 type GlyphEffect = (value: TitleValue, reduced: boolean) => ((i: number) => CharStyle) | null
 
-const reducedMotion = useReducedMotion()
+const reducedMotion = useStillItems()
 
 function motionSpec<T extends { enabled: boolean }>(spec: T | undefined): T | null {
   return spec?.enabled && !reducedMotion.value ? spec : null
@@ -243,10 +243,9 @@ const fxEnabled = computed(() =>
   ),
 )
 
-const needsTimeline = computed(() => {
-  if (reducedMotion.value) return false
-  return isAnimated(props.value) || props.value.states.some((s) => s.glisten?.enabled) || fxEnabled.value
-})
+const needsTimeline = computed(() =>
+  isAnimated(props.value) || props.value.states.some((s) => s.glisten?.enabled) || fxEnabled.value,
+)
 
 const rootRef = useTemplateRef<HTMLElement>('root')
 const { tMs } = useTimeline({ active: () => needsTimeline.value, el: rootRef })

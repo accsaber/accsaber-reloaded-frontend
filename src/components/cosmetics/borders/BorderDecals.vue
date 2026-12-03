@@ -102,10 +102,8 @@ function swingVars(decal: BorderDecal): Record<string, string> | undefined {
   50% { transform: rotate(var(--decal-swing-deg, 6deg)); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .border-decals__pulse,
-  .border-decals__swing {
-    animation: none;
-  }
+:root[data-still-items] .border-decals__pulse,
+:root[data-still-items] .border-decals__swing {
+  animation: none;
 }
 </style>

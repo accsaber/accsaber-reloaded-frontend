@@ -158,10 +158,8 @@ const ghosts = computed(() => {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-haunt-ghost,
-  .comp-fx-haunt-ghost__sheet {
-    animation: none;
-  }
+:root[data-still-items] .comp-fx-haunt-ghost,
+:root[data-still-items] .comp-fx-haunt-ghost__sheet {
+  animation: none;
 }
 </style>

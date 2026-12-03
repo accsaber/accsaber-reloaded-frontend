@@ -123,6 +123,7 @@ const {
   hideReloadedProfileFeatures,
   showStatisticsChart,
   clanChatBubble,
+  animateItemsOnMobile,
 } = useAppearance()
 
 const rawFallbackReplayService = computed(() => settingsStore.appearance['appearance.fallbackReplayService'])
@@ -153,6 +154,12 @@ const appearanceCards = computed(() => [
     rows: [
       { key: 'appearance.hideReloadedProfileFeatures' as const, title: 'Hide profile extras', value: hideReloadedProfileFeatures.value, options: ON_OFF_OPTIONS },
       { key: 'appearance.showStatisticsChart' as const, title: 'Statistics chart on profile', value: showStatisticsChart.value, options: ON_OFF_OPTIONS },
+    ],
+  },
+  {
+    title: 'Performance',
+    rows: [
+      { key: 'appearance.animateItemsOnMobile' as const, title: 'Animate items on mobile', value: animateItemsOnMobile.value, options: ON_OFF_OPTIONS },
     ],
   },
 ])

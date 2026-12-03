@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useStillItems } from '@/composables/useReducedMotion'
 import { useTimeline } from '@/composables/useTimeline'
 import { fillRenderer } from '@/components/cosmetics/borders/fillRenderers'
 import type { ShapeTrace } from '@/utils/cosmetics/shapeTrace'
@@ -31,7 +31,7 @@ const props = defineProps<{
   color: BorderColorValue | null
 }>()
 
-const reducedMotion = useReducedMotion()
+const reducedMotion = useStillItems()
 
 const DEFAULT_RING_D
   = 'M6,0 L94,0 Q100,0 100,6 L100,94 Q100,100 94,100 L6,100 Q0,100 0,94 L0,6 Q0,0 6,0 Z'
@@ -674,10 +674,8 @@ const echoUnit = computed(() => Math.max(vbBounds.value.w, vbBounds.value.h) / 1
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pbr-twinkle {
-    animation: none;
-  }
+:root[data-still-items] .pbr-twinkle {
+  animation: none;
 }
 
 .profile-border__shape {

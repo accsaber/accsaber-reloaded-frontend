@@ -39,6 +39,7 @@ export interface AppearanceSettings extends SettingsBag {
   'appearance.hideReloadedProfileFeatures': boolean
   'appearance.showStatisticsChart': boolean
   'appearance.clanChatBubble': boolean
+  'appearance.animateItemsOnMobile': boolean
 }
 
 export interface ClanSettings extends SettingsBag {

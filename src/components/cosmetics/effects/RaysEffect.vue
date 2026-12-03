@@ -85,10 +85,8 @@ const blurPx = computed(() => Math.max(0, asNumber(props.composition.blurPx) ?? 
   50%      { opacity: var(--rpeak, 0.7); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-ray {
-    animation: none;
-    opacity: var(--rpeak, 0.6);
-  }
+:root[data-still-items] .comp-fx-ray {
+  animation: none;
+  opacity: var(--rpeak, 0.6);
 }
 </style>

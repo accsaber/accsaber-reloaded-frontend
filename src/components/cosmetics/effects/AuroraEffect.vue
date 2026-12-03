@@ -289,11 +289,9 @@ const lines = computed<AuroraLine[]>(() => {
   animation-delay: var(--adelay, 0s);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-aurora-blade,
-  .comp-fx-aurora-line {
-    animation: none;
-    opacity: calc(var(--apeak, 0.8) * 0.6);
-  }
+:root[data-still-items] .comp-fx-aurora-blade,
+:root[data-still-items] .comp-fx-aurora-line {
+  animation: none;
+  opacity: calc(var(--apeak, 0.8) * 0.6);
 }
 </style>

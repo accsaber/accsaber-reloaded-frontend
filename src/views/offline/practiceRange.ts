@@ -598,6 +598,7 @@ export function createPracticeRange(onEvent: (ev: RangeEvent) => void): Practice
   }
 
   return {
+    game: true,
     init(w, h, now) {
       width = w
       height = h

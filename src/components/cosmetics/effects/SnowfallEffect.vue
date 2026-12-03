@@ -189,15 +189,14 @@ const flakes = computed<SnowFlake[]>(() => {
   to   { transform: rotate(360deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-snow,
-  .comp-fx-snow-sway,
-  .comp-fx-snow-spin {
-    animation: none;
-  }
-  .comp-fx-snow {
-    opacity: calc(var(--fop, 0.8) * 0.7);
-    transform: translateY(calc(var(--fdist, 140px) * 0.45));
-  }
+:root[data-still-items] .comp-fx-snow,
+:root[data-still-items] .comp-fx-snow-sway,
+:root[data-still-items] .comp-fx-snow-spin {
+  animation: none;
+}
+
+:root[data-still-items] .comp-fx-snow {
+  opacity: calc(var(--fop, 0.8) * 0.7);
+  transform: translateY(calc(var(--fdist, 140px) * 0.45));
 }
 </style>

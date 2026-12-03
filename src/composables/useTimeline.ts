@@ -1,5 +1,5 @@
 import { onMounted, ref, watch, type Ref } from 'vue'
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useStillItems } from '@/composables/useReducedMotion'
 import { useRenderLoop } from '@/composables/useRenderLoop'
 import { observeVisible } from '@/utils/observe'
 
@@ -12,7 +12,7 @@ interface UseTimelineOptions {
 
 export function useTimeline(options: UseTimelineOptions): { tMs: Ref<number> } {
   const tMs = ref(0)
-  const reduced = useReducedMotion()
+  const reduced = useStillItems()
   const visible = ref(true)
   let last = 0
 

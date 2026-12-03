@@ -246,10 +246,8 @@ const particles = computed<FieldParticle[]>(() => {
   100% { opacity: 0; transform: translate(var(--dx, -90px), 0) scale(0.8); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .comp-fx-particle {
-    animation: none;
-    opacity: 0.5;
-  }
+:root[data-still-items] .comp-fx-particle {
+  animation: none;
+  opacity: 0.5;
 }
 </style>
