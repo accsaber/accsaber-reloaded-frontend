@@ -61,12 +61,10 @@ const events = computed(() =>
   WEBHOOK_EVENTS.filter((event) => !event.staff || props.staffScopes.includes(event.staff)),
 )
 const eventOptions = computed(() =>
-  events.value
-    .map((event) => {
-      const disabled = !eventAllows(event, target.value)
-      return { value: event.name, disabled, hint: disabled ? offReason(event) : undefined }
-    })
-    .filter((option) => !hideDisabled.value || !option.disabled),
+  events.value.map((event) => {
+    const disabled = !eventAllows(event, target.value)
+    return { value: event.name, disabled, hint: disabled ? offReason(event) : undefined }
+  }),
 )
 const chosen = computed(() => events.value.filter((event) => picked.value.includes(event.name)))
 const blockedTargets = computed(() =>
@@ -194,7 +192,7 @@ async function submit() {
         </Transition>
       </div>
 
-      <CodeChecks v-model="picked" legend="Events" :options="eventOptions" />
+      <CodeChecks v-model="picked" legend="Events" :options="eventOptions" :hide-disabled="hideDisabled" />
       <Transition name="collapse">
         <div v-if="fieldErrors.events" class="collapsible webhook-form__fold">
           <span class="error-text">{{ fieldErrors.events }}</span>

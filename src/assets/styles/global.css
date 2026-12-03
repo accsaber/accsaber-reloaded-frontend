@@ -207,7 +207,7 @@ h1 {
 
 .collapsible {
   display: grid;
-  grid-template-rows: 1fr;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .collapsible > * {
@@ -293,7 +293,7 @@ h1 {
 
 .collapse-enter-from,
 .collapse-leave-to {
-  grid-template-rows: 0fr;
+  grid-template-rows: minmax(0, 0fr);
   opacity: 0;
 }
 
