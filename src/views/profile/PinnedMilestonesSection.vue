@@ -44,7 +44,7 @@ const cards = computed(() =>
         <SkeletonLoader class="placeholder" variant="text" height="80px" />
       </template>
       <template #default="{ item: card, swap }">
-      <article class="pinned-ms__card" v-bind="swap">
+      <article class="pinned-ms__card reveal-host" v-bind="swap">
         <MilestoneBadge :glyph="card.glyph" :tier="card.pin.tier" :size="48" completed />
 
         <div class="pinned-ms__text">
@@ -59,7 +59,7 @@ const cards = computed(() =>
         <button
           v-if="isSelfProfile"
           type="button"
-          class="pinned-ms__unpin"
+          class="pinned-ms__unpin reveal"
           aria-label="Unpin milestone"
           @click="emit('unpin', card.pin.milestoneId)"
         >
@@ -132,7 +132,6 @@ const cards = computed(() =>
   background: none;
   color: var(--text-secondary);
   cursor: pointer;
-  opacity: 0;
   transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
@@ -141,18 +140,7 @@ const cards = computed(() =>
   height: 14px;
 }
 
-.pinned-ms__card:hover .pinned-ms__unpin,
-.pinned-ms__unpin:focus-visible {
-  opacity: 1;
-}
-
 .pinned-ms__unpin:hover {
   color: var(--error);
-}
-
-@media (hover: none) {
-  .pinned-ms__unpin {
-    opacity: 1;
-  }
 }
 </style>

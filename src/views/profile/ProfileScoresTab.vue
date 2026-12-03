@@ -241,7 +241,7 @@ watch(
       <template #cell-ap="{ row }">
         <span class="scores-tab__ap-cell" @click.stop.prevent>
           <span class="scores-tab__ap-value">{{ (row.ap as number).toFixed(2) }}</span>
-          <button class="scores-tab__tweak-btn" aria-label="Tweak AP"
+          <button class="scores-tab__tweak-btn reveal" aria-label="Tweak AP"
             @click="toggleTweaker(row.mapDifficultyId as string, $event)">
             <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
               <path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" stroke="currentColor" stroke-width="1.5"
@@ -396,23 +396,11 @@ watch(
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
-  opacity: 0;
   transition: color var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
-}
-
-.scores-tab :deep(tr:hover) .scores-tab__tweak-btn,
-.scores-tab__tweak-btn:focus-visible {
-  opacity: 1;
 }
 
 .scores-tab__tweak-btn:hover {
   color: var(--accent);
-}
-
-@media (hover: none) {
-  .scores-tab__tweak-btn {
-    opacity: 1;
-  }
 }
 
 .ps-card {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BaseSwitch from '@/components/common/BaseSwitch.vue'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
+import HintTooltip from '@/components/common/HintTooltip.vue'
 import IconButton from '@/components/common/IconButton.vue'
 import { parseApiError } from '@/api/client'
 import { useConfirmAction } from '@/composables/useConfirmAction'
@@ -82,38 +83,42 @@ function askDelete(webhook: WebhookResponse) {
     <p v-if="webhooks.length === 0" class="caption">No webhooks yet</p>
 
     <div v-for="webhook in webhooks" :key="webhook.id" class="webhook">
-      <div class="webhook__row">
-        <button
-          type="button"
-          class="webhook__main"
-          :aria-expanded="openId === webhook.id"
-          @click="openId = openId === webhook.id ? null : webhook.id"
-        >
-          <span class="webhook__url">{{ webhook.url }}</span>
-          <span class="caption webhook__events">{{ targetLabel(webhook) }} · {{ webhook.events.join(', ') }}</span>
-          <span v-if="webhook.failureStreak > 0" class="caption webhook__warning">{{ failureNote(webhook) }}</span>
-          <span
-            v-if="webhook.recentDeliveries.length"
-            class="webhook__strip"
-            role="img"
-            :aria-label="deliveredNote(webhook)"
-            :title="deliveredNote(webhook)"
+      <div class="webhook__row reveal-host">
+        <div class="webhook__main">
+          <button
+            type="button"
+            class="webhook__toggle"
+            :aria-expanded="openId === webhook.id"
+            @click="openId = openId === webhook.id ? null : webhook.id"
           >
-            <span
-              v-for="(state, index) in webhook.recentDeliveries"
-              :key="index"
-              class="webhook__tick"
-              :class="`webhook__tick--${state}`"
-            />
-          </span>
-        </button>
+            <span class="webhook__url">{{ webhook.url }}</span>
+            <span class="caption webhook__events">{{ targetLabel(webhook) }} · {{ webhook.events.join(', ') }}</span>
+            <span v-if="webhook.failureStreak > 0" class="caption webhook__warning">{{ failureNote(webhook) }}</span>
+          </button>
+          <HintTooltip
+            v-if="webhook.recentDeliveries.length"
+            :text="deliveredNote(webhook)"
+            variant="bare"
+            as="span"
+            class="webhook__strip"
+          >
+            <template #trigger>
+              <span
+                v-for="(state, index) in webhook.recentDeliveries"
+                :key="index"
+                class="webhook__tick"
+                :class="`webhook__tick--${state}`"
+              />
+            </template>
+          </HintTooltip>
+        </div>
         <BaseSwitch
           v-if="setActive"
           :model-value="webhook.active"
           :aria-label="`${webhook.url} active`"
           @update:model-value="(active) => toggle(webhook, active)"
         />
-        <IconButton label="Delete webhook" @click="askDelete(webhook)" />
+        <IconButton class="reveal" label="Delete webhook" @click="askDelete(webhook)" />
       </div>
       <Transition name="collapse">
         <div v-if="openId === webhook.id" class="collapsible">
@@ -159,8 +164,18 @@ function askDelete(webhook: WebhookResponse) {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  gap: var(--space-xs);
   padding: var(--space-xs) 0;
+}
+
+.webhook__toggle {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
   font: inherit;
   text-align: left;
   color: var(--text-primary);
@@ -182,16 +197,13 @@ function askDelete(webhook: WebhookResponse) {
   transition: color var(--dur-fast) var(--ease-out);
 }
 
-.webhook__main:hover .webhook__url {
+.webhook__toggle:hover .webhook__url {
   color: var(--page-accent, var(--accent));
 }
 
-.webhook__strip {
-  display: flex;
+.webhook__main .webhook__strip {
   flex-direction: row-reverse;
-  justify-content: flex-end;
   gap: 1px;
-  margin-top: var(--space-xs);
 }
 
 .webhook__tick {

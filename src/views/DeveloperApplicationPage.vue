@@ -295,9 +295,9 @@ watch(applicationId, (id) => void load(id), { immediate: true })
 
           <section class="surface-card application__card">
             <h2 class="card-title">Redirect URIs</h2>
-            <div v-for="uri in application.redirectUris" :key="uri" class="application__uri">
+            <div v-for="uri in application.redirectUris" :key="uri" class="application__uri reveal-host">
               <code>{{ uri }}</code>
-              <IconButton :label="`Remove ${uri}`" @click="removeUri(uri)" />
+              <IconButton class="reveal" :label="`Remove ${uri}`" @click="removeUri(uri)" />
             </div>
             <form
               v-if="application.redirectUris.length < 10"

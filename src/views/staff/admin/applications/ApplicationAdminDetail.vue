@@ -28,7 +28,7 @@ import { computed, ref, watch } from 'vue'
 const api = () => import('@/api/admin/applications')
 
 const PLAYERS_SIZE = 20
-const SCOPE_OPTIONS = EDITABLE_STAFF_SCOPES.map((value) => ({ value, title: STAFF_SCOPE_LABELS[value] }))
+const SCOPE_OPTIONS = EDITABLE_STAFF_SCOPES.map((value) => ({ value, hint: STAFF_SCOPE_LABELS[value] }))
 const PLAYER_COLUMNS: TableColumn[] = [
   { key: 'player', label: 'Player', primary: true },
   { key: 'scopes', label: 'Access', flex: true, format: (v) => scopeLabels(v as GrantScope[]) },

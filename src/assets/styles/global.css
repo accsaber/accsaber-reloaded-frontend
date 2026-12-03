@@ -199,6 +199,12 @@ h1 {
   filter: blur(2px);
 }
 
+@media (hover: hover) {
+  .reveal-host:not(:hover, :focus-within) .reveal {
+    opacity: 0;
+  }
+}
+
 .collapsible {
   display: grid;
   grid-template-rows: 1fr;

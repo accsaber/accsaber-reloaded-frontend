@@ -1,26 +1,28 @@
 <script setup lang="ts">
+import HintTooltip from '@/components/common/HintTooltip.vue'
+
 defineProps<{
   legend: string
-  options: { value: string; disabled?: boolean; title?: string }[]
+  options: { value: string; disabled?: boolean; hint?: string }[]
 }>()
 
 const picked = defineModel<string[]>({ required: true })
 </script>
 
 <template>
-  <fieldset class="code-checks">
-    <legend class="field-label">{{ legend }}</legend>
+  <TransitionGroup tag="fieldset" name="code-checks" class="code-checks">
+    <legend key="legend" class="field-label">{{ legend }}</legend>
     <label
       v-for="option in options"
       :key="option.value"
       class="code-checks__option"
       :class="{ 'code-checks__option--off': option.disabled }"
-      :title="option.title"
     >
       <input v-model="picked" type="checkbox" :value="option.value" :disabled="option.disabled" />
       <code>{{ option.value }}</code>
+      <HintTooltip v-if="option.hint" :text="option.hint" />
     </label>
-  </fieldset>
+  </TransitionGroup>
 </template>
 
 <style scoped>
@@ -62,6 +64,18 @@ const picked = defineModel<string[]>({ required: true })
 .code-checks__option--off {
   color: var(--text-tertiary);
   cursor: not-allowed;
+}
+
+.code-checks-move {
+  transition: transform var(--dur-enter) var(--ease-in-out);
+}
+
+.code-checks-enter-active {
+  transition: opacity var(--dur-enter) var(--ease-out);
+}
+
+.code-checks-enter-from {
+  opacity: 0;
 }
 
 @media (max-width: 560px) {

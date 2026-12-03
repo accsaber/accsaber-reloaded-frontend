@@ -51,7 +51,7 @@ defineProps<{
   border-radius: 8px;
   background: var(--bg-overlay);
   border: 1px solid var(--text-tertiary);
-  transition: background 120ms ease, border-color 120ms ease;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 .base-switch__thumb {
@@ -62,7 +62,19 @@ defineProps<{
   height: 10px;
   border-radius: 50%;
   background: var(--text-tertiary);
-  transition: transform 120ms ease, background 120ms ease;
+  transform-origin: left center;
+  transition:
+    transform var(--dur-enter) var(--ease-in-out),
+    scale var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.base-switch:active:not(:disabled) .base-switch__thumb {
+  scale: 1.2 1;
+}
+
+.base-switch--on .base-switch__thumb {
+  transform-origin: right center;
 }
 
 .base-switch--on .base-switch__track {
@@ -79,12 +91,5 @@ defineProps<{
   font-size: var(--text-caption);
   color: var(--text-secondary);
   user-select: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .base-switch__track,
-  .base-switch__thumb {
-    transition: none;
-  }
 }
 </style>

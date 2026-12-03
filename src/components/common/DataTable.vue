@@ -153,7 +153,7 @@ function sortIcon(col: TableColumn): string {
                 <SkeletonLoader variant="text" />
               </td>
             </tr>
-            <tr v-else class="data-table__row"
+            <tr v-else class="data-table__row reveal-host"
               :class="[{
                 'data-table__row--clickable': rowClickable || !!rowTo,
                 'data-table__row--alt': index % 2 === 1,

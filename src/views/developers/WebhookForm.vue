@@ -64,7 +64,7 @@ const eventOptions = computed(() =>
   events.value
     .map((event) => {
       const disabled = !eventAllows(event, target.value)
-      return { value: event.name, disabled, title: disabled ? offReason(event) : undefined }
+      return { value: event.name, disabled, hint: disabled ? offReason(event) : undefined }
     })
     .filter((option) => !hideDisabled.value || !option.disabled),
 )
@@ -181,37 +181,57 @@ async function submit() {
           variant="segmented"
           label="Target"
         />
-        <template v-if="target && !ownNotifications">
-          <UserPicker v-if="target === 'player'" v-model="targetId" />
-          <TargetSearch v-else :key="target" v-model="targetId" :type="target" :error="fieldErrors.targetId" />
-        </template>
-        <span v-if="target === 'player' && fieldErrors.targetId" class="error-text">
-          {{ fieldErrors.targetId }}
-        </span>
+        <Transition name="collapse">
+          <div v-if="target && !ownNotifications" class="collapsible webhook-form__fold">
+            <div class="webhook-form__group">
+              <UserPicker v-if="target === 'player'" v-model="targetId" />
+              <TargetSearch v-else :key="target" v-model="targetId" :type="target" :error="fieldErrors.targetId" />
+              <span v-if="target === 'player' && fieldErrors.targetId" class="error-text">
+                {{ fieldErrors.targetId }}
+              </span>
+            </div>
+          </div>
+        </Transition>
       </div>
 
       <CodeChecks v-model="picked" legend="Events" :options="eventOptions" />
-      <span v-if="fieldErrors.events" class="error-text">{{ fieldErrors.events }}</span>
-      <span v-if="blockedNote" class="caption">{{ blockedNote }}</span>
+      <Transition name="collapse">
+        <div v-if="fieldErrors.events" class="collapsible webhook-form__fold">
+          <span class="error-text">{{ fieldErrors.events }}</span>
+        </div>
+      </Transition>
+      <Transition name="collapse">
+        <div v-if="blockedNote" class="collapsible webhook-form__fold">
+          <span class="caption">{{ blockedNote }}</span>
+        </div>
+      </Transition>
 
-      <div v-if="neededScopes.length > 0" class="webhook-form__group">
-        <BaseSelect
-          v-model="userId"
-          :options="playerOptions"
-          label="Player who authorized the application"
-          placeholder="Pick a player"
-          searchable
-        />
-        <span v-if="fieldErrors.userId" class="error-text">{{ fieldErrors.userId }}</span>
-        <span v-else-if="players && playerOptions.length === 0" class="caption">
-          No player has given the application {{ neededScopes.join(' and ') }} yet
-        </span>
-        <span v-if="chatEvents" class="caption webhook-form__warning">
-          Chat events stay silent unless that player leads the clan or owns the campaign
-        </span>
-      </div>
+      <Transition name="collapse">
+        <div v-if="neededScopes.length > 0" class="collapsible webhook-form__fold">
+          <div class="webhook-form__group">
+            <BaseSelect
+              v-model="userId"
+              :options="playerOptions"
+              label="Player who authorized the application"
+              placeholder="Pick a player"
+              searchable
+            />
+            <span v-if="fieldErrors.userId" class="error-text">{{ fieldErrors.userId }}</span>
+            <span v-else-if="players && playerOptions.length === 0" class="caption">
+              No player has given the application {{ neededScopes.join(' and ') }} yet
+            </span>
+            <span v-if="chatEvents" class="caption webhook-form__warning">
+              Chat events stay silent unless that player leads the clan or owns the campaign
+            </span>
+          </div>
+        </div>
+      </Transition>
 
-      <p v-if="formError" class="error-text" role="alert">{{ formError }}</p>
+      <Transition name="collapse">
+        <div v-if="formError" class="collapsible webhook-form__fold">
+          <p class="error-text" role="alert">{{ formError }}</p>
+        </div>
+      </Transition>
     </form>
     <template #footer>
       <BaseButton @click="emit('close')">Cancel</BaseButton>
@@ -223,13 +243,23 @@ async function submit() {
 <style scoped>
 .webhook-form,
 .webhook-form__group {
+  --fold-gap: var(--space-md);
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--fold-gap);
 }
 
 .webhook-form__group {
-  gap: var(--space-xs);
+  --fold-gap: var(--space-xs);
+}
+
+.webhook-form__fold {
+  --fold-space: var(--fold-gap);
+  margin-top: calc(-1 * var(--fold-space));
+}
+
+.webhook-form__fold > * {
+  padding-top: var(--fold-space);
 }
 
 .webhook-form__row {
