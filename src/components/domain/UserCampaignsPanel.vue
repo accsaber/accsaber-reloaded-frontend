@@ -13,6 +13,7 @@ import {
   USER_CAMPAIGN_SORT_OPTIONS,
   type CampaignFilterState,
   createCampaignFilterState,
+  hasCampaignFilters,
 } from '@/utils/campaignFilters'
 import { computed, onMounted, ref } from 'vue'
 
@@ -40,6 +41,7 @@ const debouncedSearch = useDebouncedRef(
 const filters = computed<CampaignFilterState>(() => ({
   ...controls.value,
   search: debouncedSearch.value.trim(),
+  favorite: controls.value.favorite && auth.isLoggedIn,
 }))
 
 const { tags, load: loadTags } = useCampaignTags()
@@ -49,12 +51,13 @@ const { runs, loading, error, page, totalPages } = useUserCampaigns(
   filters,
 )
 
-const filtered = computed(() => {
-  const { search, official, curated, loved, tagIds, progressStatus } = controls.value
-  return !!search || official || curated || loved || tagIds.length > 0 || progressStatus.length > 0
-})
+const filtered = computed(() => !!controls.value.search || hasCampaignFilters(filters.value))
 
-const empty = computed(() => !loading.value && !error.value && runs.value.length === 0)
+const shownRuns = computed(() =>
+  filters.value.favorite ? runs.value.filter((run) => run.campaign.favorite) : runs.value,
+)
+
+const empty = computed(() => !loading.value && !error.value && shownRuns.value.length === 0)
 
 onMounted(loadTags)
 </script>
@@ -71,7 +74,7 @@ onMounted(loadTags)
 
     <EmptyState v-if="empty" :message="filtered ? 'No campaigns match these filters' : emptyMessage" />
 
-    <CampaignGrid v-else :items="runs" :item-key="(run) => run.id" :loading="loading && runs.length === 0"
+    <CampaignGrid v-else :items="shownRuns" :item-key="(run) => run.id" :loading="loading && runs.length === 0"
       :refreshing="loading && runs.length > 0">
       <template #default="{ item, swap }">
         <CampaignRow :campaign="item.campaign" :progress="item" :viewing-user-id="viewingUserId" v-bind="swap" />

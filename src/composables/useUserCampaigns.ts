@@ -14,6 +14,7 @@ function filterKey(state: CampaignFilterState): string {
     state.official,
     state.curated,
     state.loved,
+    state.favorite,
     [...state.tagIds].sort(),
     [...state.progressStatus].sort(),
   ])

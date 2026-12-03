@@ -14,6 +14,7 @@ export interface CampaignFilterState {
   official: boolean
   curated: boolean
   loved: boolean
+  favorite: boolean
   tagIds: string[]
   progressStatus: CampaignProgressFilter[]
 }
@@ -44,9 +45,15 @@ export function createCampaignFilterState(): CampaignFilterState {
     official: false,
     curated: false,
     loved: false,
+    favorite: false,
     tagIds: [],
     progressStatus: [],
   }
+}
+
+export function hasCampaignFilters(state: CampaignFilterState): boolean {
+  const { official, curated, loved, favorite, tagIds, progressStatus } = state
+  return official || curated || loved || favorite || tagIds.length > 0 || progressStatus.length > 0
 }
 
 export function toUserCampaignParams(state: CampaignFilterState): UserCampaignListParams {
@@ -55,6 +62,7 @@ export function toUserCampaignParams(state: CampaignFilterState): UserCampaignLi
     tagIds: state.tagIds.length > 0 ? state.tagIds : undefined,
     official: state.official || undefined,
     loved: state.loved || undefined,
+    favorite: state.favorite || undefined,
     status: state.curated ? ['CURATED'] : undefined,
     progressStatus: state.progressStatus.length > 0 ? state.progressStatus : undefined,
     sort: `${state.sort},${state.order}`,

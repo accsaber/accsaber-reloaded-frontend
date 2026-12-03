@@ -15,9 +15,10 @@ const props = withDefaults(
 
 const loginOpen = ref(false)
 
-const { up, down, myVote, error, votable, needsLogin, restricted, toggle } = useCampaignVote(
-  () => props.campaign,
-)
+const { up, down, myVote, error, votable, needsLogin, restricted, toggle, favorite, toggleFavorite } =
+  useCampaignVote(() => props.campaign)
+
+const favoriteTouched = ref(false)
 
 const totalVotes = computed(() => up.value + down.value)
 const scorePct = computed(() => Math.round((props.campaign.voteScore ?? 0) * 100))
@@ -31,6 +32,13 @@ function onVote(event: MouseEvent, direction: CampaignVoteDirection) {
     return
   }
   void toggle(direction)
+}
+
+function onFavorite(event: MouseEvent) {
+  event.preventDefault()
+  event.stopPropagation()
+  favoriteTouched.value = true
+  void toggleFavorite()
 }
 </script>
 
@@ -97,6 +105,31 @@ function onVote(event: MouseEvent, direction: CampaignVoteDirection) {
       >
         {{ totalVotes > 0 ? `${scorePct}%` : '-' }}
       </span>
+      <template v-if="!needsLogin">
+        <span class="vote__divider" aria-hidden="true" />
+        <button
+          type="button"
+          class="vote__btn vote__btn--favorite"
+          :class="{ 'vote__btn--active': favorite, confirm: favorite && favoriteTouched }"
+          :aria-pressed="favorite"
+          :aria-label="favorite ? 'Remove from favorites' : 'Add to favorites'"
+          :title="favorite ? 'Favorited' : 'Favorite'"
+          @click="onFavorite"
+        >
+          <svg
+            class="vote__icon"
+            viewBox="0 0 24 24"
+            :fill="favorite ? 'currentColor' : 'none'"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+        </button>
+      </template>
     </div>
 
     <Transition name="vote-error">
@@ -160,6 +193,11 @@ function onVote(event: MouseEvent, direction: CampaignVoteDirection) {
 .vote__btn--active.vote__btn--down {
   color: var(--error);
   background: color-mix(in srgb, var(--error) 12%, transparent);
+}
+
+.vote__btn--active.vote__btn--favorite {
+  color: var(--page-accent, var(--accent));
+  background: color-mix(in srgb, var(--page-accent, var(--accent)) 12%, transparent);
 }
 
 .vote__btn:disabled {

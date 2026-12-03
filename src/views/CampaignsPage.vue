@@ -69,6 +69,7 @@ const filterablePane = computed(() => pane.value === 'all' || pane.value === 're
 const curatedOnly = computed(() => route.query.curated === '1')
 const officialOnly = computed(() => route.query.official === '1')
 const lovedOnly = computed(() => route.query.loved === '1')
+const favoriteOnly = computed(() => auth.isLoggedIn && route.query.favorite === '1')
 
 const searchTerm = computed(() => {
   const raw = route.query.q
@@ -138,6 +139,7 @@ const browseFilters = computed<CampaignFilterState>(() => ({
   official: officialOnly.value,
   curated: curatedOnly.value,
   loved: lovedOnly.value,
+  favorite: favoriteOnly.value,
   tagIds: selectedTagIds.value,
   progressStatus: [],
 }))
@@ -166,6 +168,7 @@ function applyBrowseFilters(next: CampaignFilterState) {
   setQueryFlag(query, 'official', next.official)
   setQueryFlag(query, 'curated', next.curated)
   setQueryFlag(query, 'loved', next.loved)
+  setQueryFlag(query, 'favorite', next.favorite)
   if (next.tagIds.length > 0) query.tags = next.tagIds.join(',')
   else delete query.tags
   delete query.page
@@ -173,6 +176,10 @@ function applyBrowseFilters(next: CampaignFilterState) {
 }
 
 const firstLoad = computed(() => loading.value && items.value.length === 0)
+
+const shownItems = computed(() =>
+  favoriteOnly.value && filterablePane.value ? items.value.filter((c) => c.favorite) : items.value,
+)
 
 function listParams(): CampaignListParams | null {
   const paging = { page: paginationParams.value.page, size: paginationParams.value.size }
@@ -193,6 +200,7 @@ function listParams(): CampaignListParams | null {
         search,
         official: officialOnly.value || undefined,
         loved: lovedOnly.value || undefined,
+        favorite: favoriteOnly.value || undefined,
       }
     default:
       return null
@@ -357,8 +365,8 @@ watch(() => pane.value === 'invites', (open) => { if (open) loadInvites() })
     </template>
 
     <template v-else>
-      <EmptyState v-if="!loading && items.length === 0" :message="emptyMessage" />
-      <CampaignGrid v-else :items="items" :item-key="(campaign) => campaign.id" :loading="firstLoad"
+      <EmptyState v-if="!loading && shownItems.length === 0" :message="emptyMessage" />
+      <CampaignGrid v-else :items="shownItems" :item-key="(campaign) => campaign.id" :loading="firstLoad"
         :refreshing="loading && !firstLoad">
         <template #default="{ item, swap }">
           <CampaignRow :campaign="item" :collab="pane === 'mine' && item.creatorId !== auth.userId"

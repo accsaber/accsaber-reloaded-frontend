@@ -68,6 +68,7 @@ export interface CampaignResponse {
   totalDownvotes: number
   voteScore: number
   myVote?: CampaignVoteDirection
+  favorite?: boolean
   myProgressStatus?: UserCampaignStatus | null
   myCompletedDifficulties?: number | null
   totalXp: number | null
@@ -282,6 +283,7 @@ export interface CampaignListParams extends PaginationParams {
   search?: string
   official?: boolean
   loved?: boolean
+  favorite?: boolean
 }
 
 export type CampaignProgressFilter = Exclude<UserCampaignStatus, 'ABANDONED'>

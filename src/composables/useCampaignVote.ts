@@ -12,6 +12,8 @@ export function useCampaignVote(source: MaybeRefOrGetter<CampaignResponse | null
   const myVote = ref<CampaignVoteDirection | null>(null)
   const pending = ref(false)
   const error = ref<string | null>(null)
+  const favorite = ref(false)
+  const favoriteBusy = ref(false)
   let errorTimer: number | null = null
 
   watch(
@@ -25,6 +27,14 @@ export function useCampaignVote(source: MaybeRefOrGetter<CampaignResponse | null
       up.value = c?.totalUpvotes ?? 0
       down.value = c?.totalDownvotes ?? 0
       myVote.value = c?.myVote ?? null
+    },
+    { immediate: true },
+  )
+
+  watch(
+    () => toValue(source)?.favorite,
+    (value) => {
+      if (!favoriteBusy.value) favorite.value = !!value
     },
     { immediate: true },
   )
@@ -97,9 +107,39 @@ export function useCampaignVote(source: MaybeRefOrGetter<CampaignResponse | null
     }
   }
 
+  async function toggleFavorite() {
+    const campaign = toValue(source)
+    if (!campaign || favoriteBusy.value || needsLogin.value) return
+    const next = !favorite.value
+    favorite.value = next
+    favoriteBusy.value = true
+    try {
+      const { setCampaignFavorite } = await import('@/api/campaigns')
+      await setCampaignFavorite(campaign.id, next)
+      campaign.favorite = next
+    } catch (err) {
+      favorite.value = !next
+      showError(parseApiError(err, 'Could not update the favorite').message)
+    } finally {
+      favoriteBusy.value = false
+    }
+  }
+
   onUnmounted(() => {
     if (errorTimer != null) window.clearTimeout(errorTimer)
   })
 
-  return { up, down, myVote, pending, error, votable, needsLogin, restricted, toggle }
+  return {
+    up,
+    down,
+    myVote,
+    pending,
+    error,
+    votable,
+    needsLogin,
+    restricted,
+    toggle,
+    favorite,
+    toggleFavorite,
+  }
 }

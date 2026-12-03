@@ -126,6 +126,11 @@ export function clearCampaignVote(campaignId: string): Promise<CampaignVoteRespo
   return del<CampaignVoteResponse>(`/campaigns/${campaignId}/vote`)
 }
 
+export function setCampaignFavorite(campaignId: string, favorite: boolean): Promise<void> {
+  const path = `/campaigns/${campaignId}/favorite`
+  return favorite ? put<void>(path) : del<void>(path)
+}
+
 export function startCampaign(campaignId: string): Promise<void> {
   return post<void>(`/campaigns/${campaignId}/start`)
 }

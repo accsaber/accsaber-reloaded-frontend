@@ -2,9 +2,11 @@
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import FilterButton from '@/components/common/FilterButton.vue'
 import FilterPopover from '@/components/common/FilterPopover.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useCategoryStore } from '@/stores/categories'
 import type { CampaignProgressFilter, CampaignTagResponse } from '@/types/api/campaigns'
 import type { CampaignFilterState, CampaignSortOption } from '@/utils/campaignFilters'
+import { hasCampaignFilters } from '@/utils/campaignFilters'
 import { computed, ref } from 'vue'
 
 const props = defineProps<{
@@ -17,6 +19,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [CampaignFilterState] }>()
 
+const auth = useAuthStore()
 const categoryStore = useCategoryStore()
 const open = ref(false)
 
@@ -38,6 +41,7 @@ const flags = computed(() => [
   { key: 'official' as const, label: 'Official', show: true },
   { key: 'curated' as const, label: 'Curated', show: props.showCurated },
   { key: 'loved' as const, label: 'Loved', show: true },
+  { key: 'favorite' as const, label: 'Favorites', show: auth.isLoggedIn },
 ].filter((flag) => flag.show))
 
 const tagGroups = computed(() =>
@@ -45,10 +49,7 @@ const tagGroups = computed(() =>
     .filter((group) => group.tags.length > 0),
 )
 
-const active = computed(() => {
-  const { official, curated, loved, tagIds, progressStatus } = props.modelValue
-  return official || curated || loved || tagIds.length > 0 || progressStatus.length > 0
-})
+const active = computed(() => hasCampaignFilters(props.modelValue))
 
 function patch(changes: Partial<CampaignFilterState>) {
   emit('update:modelValue', { ...props.modelValue, ...changes })
