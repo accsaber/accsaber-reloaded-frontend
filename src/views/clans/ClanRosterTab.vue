@@ -273,8 +273,9 @@ function asPlayer(row: Record<string, unknown>): PlayerRef {
 
 .roster__who {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 0 var(--space-sm);
   min-width: 0;
 }
 
