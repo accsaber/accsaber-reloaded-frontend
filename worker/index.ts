@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 
-const OG_PATH_PATTERN = /^\/og\/(players|maps|campaigns)\/([^/]+)$/
+const OG_PATH_PATTERN = /^\/og\/(players|maps|campaigns|ranked-queue)\/([^/]+)$/
 
 const OG_CACHE_SECONDS = 300
 
@@ -44,7 +44,7 @@ async function renderOpenGraph(url: URL): Promise<Response | null> {
 
   const [, resource, id] = match
   const upstream = new URL(`og/${resource}/${id}`, apiBase())
-  if (resource === 'maps') upstream.search = url.search
+  upstream.search = url.search
 
   const headers = new Headers()
   applyGate(headers, true)
