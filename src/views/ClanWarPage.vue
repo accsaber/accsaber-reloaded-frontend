@@ -84,6 +84,7 @@ const retreatError = ref<string | null>(null)
 
 const war = computed(() => detail.value?.war ?? null)
 const ended = computed(() => war.value?.status === 'ended')
+const hitTotal = computed(() => detail.value?.timeline.reduce((sum, point) => sum + point.hits, 0) ?? 0)
 const rosterOpen = computed(() => !!war.value && isWarRosterOpen(war.value))
 const rosterShown = computed(() => rosterOpen.value || ended.value)
 const ownClanId = computed(() => own.clan.value?.id ?? null)
@@ -434,7 +435,7 @@ watch([warId, () => auth.userId], loadParticipants, { immediate: true })
           </template>
           <template v-else-if="activeTab === 'log'">
             <ClanWarTimeline :war="war" :points="detail.timeline" />
-            <ClanWarHits :war="war" :participants="participants" :incoming="lastHit" :now="now" :total="detail.timeline.length" />
+            <ClanWarHits :war="war" :participants="participants" :incoming="lastHit" :now="now" :total="hitTotal" />
           </template>
           <ClanWarRewards
             v-else-if="activeTab === 'rewards'"
