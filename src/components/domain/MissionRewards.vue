@@ -23,7 +23,7 @@ const lines = computed(() =>
   [
     plus(props.clanXpReward, 'clan XP'),
     plus(props.standingReward, 'Standing'),
-    plus(props.xpReward, props.perContributor ? 'XP per contributor' : 'XP'),
+    plus(props.xpReward, props.perContributor ? 'XP for each contributor' : 'XP'),
   ].filter((line): line is string => line !== null),
 )
 </script>
