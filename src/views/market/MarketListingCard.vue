@@ -4,6 +4,7 @@ import { formatRelativeDate } from '@/utils/formatters'
 import { displayItemName, rarityClass } from '@/utils/items'
 import { isAuction, listingKind, listingPrice, MARKET_STATUS_LABEL } from '@/utils/market'
 import { computed } from 'vue'
+import { useModifierColor } from '@/composables/useModifierColor'
 import EssenceAmount from '@/components/domain/EssenceAmount.vue'
 import ListingCountdown from './ListingCountdown.vue'
 import MarketItemTile from './MarketItemTile.vue'
@@ -19,15 +20,14 @@ const props = defineProps<{
   tag?: ListingCardTag | null
 }>()
 
-const itemName = computed(() =>
-  displayItemName(props.listing.item.modifiers ?? [], props.listing.item.item.name),
-)
+const modifiers = computed(() => props.listing.item.modifiers ?? [])
+const { accent } = useModifierColor(modifiers)
+const itemName = computed(() => displayItemName(modifiers.value, props.listing.item.item.name))
 
 const active = computed(() => props.listing.status === 'active')
 const price = computed(() => listingPrice(props.listing))
 const kind = computed(() => listingKind(props.listing))
 const auction = computed(() => isAuction(props.listing))
-const renamed = computed(() => itemName.value.trim().toLowerCase() !== props.listing.title.trim().toLowerCase())
 const settledLabel = computed(() => {
   const label = MARKET_STATUS_LABEL[props.listing.status]
   const when = props.listing.settledAt ? ` ${formatRelativeDate(props.listing.settledAt)}` : ''
@@ -42,6 +42,7 @@ const settledLabel = computed(() => {
       'market-card--settled': !active,
       'market-card--alert': tag?.tone === 'error',
     }"
+    :style="accent ? { '--card-accent': accent } : undefined"
     :to="{ name: 'market-listing', params: { listingId: listing.id } }"
   >
     <div class="market-card__art">
@@ -57,7 +58,7 @@ const settledLabel = computed(() => {
         <span class="rarity-text" :class="rarityClass(listing.item.item.rarity)">
           {{ listing.item.item.rarity }}
         </span>
-        <template v-if="renamed">{{ ` ${itemName}` }}</template>
+        {{ ` ${itemName}` }}
       </span>
 
       <div class="market-card__row market-card__price">
@@ -88,7 +89,7 @@ const settledLabel = computed(() => {
   display: flex;
   flex-direction: column;
   background: var(--bg-surface);
-  border: 1px solid var(--bg-overlay);
+  border: 1px solid var(--card-accent, var(--bg-overlay));
   border-radius: var(--radius-card);
   overflow: hidden;
   text-decoration: none;
@@ -99,7 +100,7 @@ const settledLabel = computed(() => {
 }
 
 .market-card:hover {
-  border-color: var(--text-tertiary);
+  border-color: var(--card-accent, var(--text-tertiary));
 }
 
 .market-card:focus-visible {
@@ -171,7 +172,6 @@ const settledLabel = computed(() => {
   font-size: var(--text-caption);
   color: var(--text-secondary);
 }
-
 
 .market-card__row {
   display: flex;
