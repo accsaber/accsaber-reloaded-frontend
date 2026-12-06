@@ -10,7 +10,7 @@ export function createSceneLayer(ctx: CanvasRenderingContext2D): HTMLCanvasEleme
   const lctx = layer.getContext('2d')
   if (lctx) {
     const tr = ctx.getTransform()
-    lctx.setTransform(tr.a, tr.b, tr.c, tr.d, 0, 0)
+    lctx.setTransform(tr)
   }
   return layer
 }

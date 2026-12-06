@@ -6,6 +6,7 @@ import { observeSize, observeVisible } from '@/utils/observe'
 export interface CanvasScene {
   animated?: boolean
   game?: boolean
+  fps?: number
   init?: (w: number, h: number, nowMs: number, scale: number) => void
   resize?: (w: number, h: number, nowMs: number, scale: number) => void
   draw: (
@@ -18,6 +19,15 @@ export interface CanvasScene {
 }
 
 const OVERSCAN_BUDGET = 2
+const LANDSCAPE_RATIO = 3 / 2
+const FRAME_SLACK_MS = 1
+
+interface SceneBox {
+  w: number
+  h: number
+  scale: number
+  x?: number
+}
 
 function deviceScale(): number {
   return Math.min(window.devicePixelRatio, 2)
@@ -35,7 +45,7 @@ function inlineZoom(host: HTMLElement): number {
 function useSceneCanvas(
   canvasRef: Ref<HTMLCanvasElement | null>,
   scene: CanvasScene,
-  measure: (canvas: HTMLCanvasElement) => { w: number; h: number; scale: number },
+  measure: (canvas: HTMLCanvasElement) => SceneBox,
 ): void {
   const reduced = scene.game ? useReducedMotion() : useStillItems()
   const stops: Array<() => void> = []
@@ -44,6 +54,8 @@ function useSceneCanvas(
   let logicalW = 0
   let logicalH = 0
   let logicalScale = 0
+  let logicalX = 0
+  let lastFrame = 0
   let initialized = false
   let pendingLayout = 0
   let onScreen = true
@@ -56,21 +68,28 @@ function useSceneCanvas(
     if (ctx && logicalW > 0 && logicalH > 0) scene.draw(ctx, logicalW, logicalH, now, isStatic())
   }
 
-  const loop = useRenderLoop(render, () => onScreen && scene.animated !== false && !isStatic())
+  const frameGap = scene.fps ? 1000 / scene.fps - FRAME_SLACK_MS : 0
+
+  const loop = useRenderLoop((now) => {
+    if (now - lastFrame < frameGap) return
+    lastFrame = now
+    render(now)
+  }, () => onScreen && scene.animated !== false && !isStatic())
 
   function layout() {
     const canvas = canvasRef.value
     if (!canvas) return
-    const { w, h, scale } = measure(canvas)
+    const { w, h, scale, x = 0 } = measure(canvas)
     if (w <= 0 || h <= 0) return
-    if (w === logicalW && h === logicalH && scale === logicalScale) return
-    canvas.width = w * scale
+    if (w === logicalW && h === logicalH && scale === logicalScale && x === logicalX) return
+    canvas.width = (w - x * 2) * scale
     canvas.height = h * scale
     ctx = canvas.getContext('2d')
-    ctx?.setTransform(scale, 0, 0, scale, 0, 0)
+    ctx?.setTransform(scale, 0, 0, scale, -x * scale, 0)
     logicalW = w
     logicalH = h
     logicalScale = scale
+    logicalX = x
     const now = performance.now()
     if (initialized) (scene.resize ?? scene.init)?.(w, h, now, scale)
     else scene.init?.(w, h, now, scale)
@@ -128,10 +147,16 @@ export function useBackdropCanvas(
         scale: deviceScale() / zoom,
       }
     }
-    const w = canvas.clientWidth
+    const view = canvas.clientWidth
     const h = canvas.clientHeight
+    const w = canvas.closest('[data-fx-landscape]') ? Math.max(view, h * LANDSCAPE_RATIO) : view
     const overscan = (w * h) / (window.innerWidth * window.innerHeight)
-    return { w, h, scale: deviceScale() * Math.min(1, Math.sqrt(OVERSCAN_BUDGET / overscan)) }
+    return {
+      w,
+      h,
+      scale: deviceScale() * Math.min(1, Math.sqrt(OVERSCAN_BUDGET / overscan)),
+      x: (w - view) / 2,
+    }
   })
 }
 

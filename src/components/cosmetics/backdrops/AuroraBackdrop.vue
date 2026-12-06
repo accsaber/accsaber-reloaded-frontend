@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useBackdropCanvas } from '@/composables/useCanvasScene'
+import { PHONE_MEDIA_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { drawAuroraLayer } from '@/utils/cosmetics/aurora'
 import { sceneUnit } from '@/utils/cosmetics/canvasShapes'
 import { drawStarField, offscreenLayer, paintRidge, paintSky, skyStars, type FieldStar } from '@/utils/cosmetics/sceneLayer'
@@ -12,6 +13,7 @@ const STATIC_T = 5
 const SPEED = 0.4
 const CURTAIN_SCALE = 0.2
 const RIDGE = 0.9
+const PHONE_FPS = 60
 
 let unit = 1
 let base: HTMLCanvasElement | null = null
@@ -34,6 +36,7 @@ function layout(w: number, h: number, scale: number): void {
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas')
 
 useBackdropCanvas(canvasRef, {
+  fps: useMediaQuery(PHONE_MEDIA_QUERY).value ? PHONE_FPS : undefined,
   init(w, h, _now, scale) {
     layout(w, h, scale)
   },

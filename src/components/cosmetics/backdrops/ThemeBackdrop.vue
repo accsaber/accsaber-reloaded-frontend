@@ -23,7 +23,7 @@ const configKey = computed(() => (config.value ? JSON.stringify(config.value) : 
   <div
     v-if="config"
     class="theme-backdrop"
-    :class="{ 'theme-backdrop--landscape': LANDSCAPE_BACKDROPS.has(config.type) }"
+    :data-fx-landscape="LANDSCAPE_BACKDROPS.has(config.type) ? '' : undefined"
   >
     <component :is="BACKDROP_RENDERERS[config.type]" :key="configKey" :config="config" />
   </div>
@@ -55,15 +55,6 @@ const configKey = computed(() => (config.value ? JSON.stringify(config.value) : 
   height: 100%;
   max-width: none;
   max-height: none;
-}
-
-.theme-backdrop--landscape :deep(canvas) {
-  right: auto;
-  left: 50%;
-  width: auto;
-  min-width: 100%;
-  aspect-ratio: 3 / 2;
-  transform: translateX(-50%);
 }
 
 .backdrop-effects {
