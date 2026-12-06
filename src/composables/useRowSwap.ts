@@ -113,7 +113,7 @@ export function useRowSwap<T extends object>(source: () => T[], options: RowSwap
     const slides = options.slides ?? true
     const replaced = slides ? kept * 2 < next.length || moved > MAX_SLIDING_ROWS : !sameRows(prev, next)
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const restart = options.restart?.() ?? false
+    const restart = (options.restart?.() ?? false) && !prev.some(isPlaceholder)
     if (restart || !replaced || still || !prev.length || !next.length) {
       if (restart) batch++
       stamp(next)
