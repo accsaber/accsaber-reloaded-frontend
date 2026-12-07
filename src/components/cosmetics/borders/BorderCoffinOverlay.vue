@@ -14,7 +14,9 @@ const props = defineProps<BorderOverlayHost & { overlay: BorderCoffinOverlaySpec
 
 const LID_OUTSET = 1.5
 const SOIL_TOP = 88
-const SOIL_BASE = 116
+const SOIL_BASE = 103
+const SOIL_LEFT = -5
+const SOIL_RIGHT = 105
 const SHUT_S = 0.5
 const RISE_S = 0.5
 const CREAK_S = 0.9
@@ -439,13 +441,13 @@ function drawFingers(ctx: Ctx, fr: Frame): void {
 
 function buildMound(): Path2D {
   const p = new Path2D()
-  p.moveTo(-10, SOIL_BASE)
+  p.moveTo(SOIL_LEFT, SOIL_BASE)
   for (let i = 0; i <= 24; i++) {
     const u = i / 24
     const dome = Math.pow(Math.sin(u * Math.PI), 0.3)
-    p.lineTo(-10 + u * 120, SOIL_BASE - (SOIL_BASE - SOIL_TOP) * dome + Math.sin(i * 1.9) * 1.2 + Math.sin(i * 0.7))
+    p.lineTo(SOIL_LEFT + u * (SOIL_RIGHT - SOIL_LEFT), SOIL_BASE - (SOIL_BASE - SOIL_TOP) * dome + Math.sin(i * 1.9) * 1.2 + Math.sin(i * 0.7))
   }
-  p.lineTo(110, SOIL_BASE)
+  p.lineTo(SOIL_RIGHT, SOIL_BASE)
   p.closePath()
   return p
 }
