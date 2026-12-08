@@ -305,7 +305,15 @@ export interface TitleGraffitiAuraSpec extends Pigments<'color'> {
   enabled: boolean
 }
 
+export interface TitleLivesAuraSpec extends Pigments<'color' | 'shade'> {
+  type: 'lives'
+  enabled: boolean
+  count: number
+  everyS?: number
+}
+
 export type TitleAuraSpec =
+  | TitleLivesAuraSpec
   | TitleWishAuraSpec
   | TitleConstellationAuraSpec
   | TitleGraffitiAuraSpec

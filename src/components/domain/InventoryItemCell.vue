@@ -78,7 +78,6 @@ onMounted(() => {
           'inventory-cell--highlighted': highlighted,
           'inventory-cell--equipped': equipped,
           confirm: confirmed,
-          'inventory-cell--deprecated': item.deprecated,
           'inventory-cell--locked': locked,
           'inventory-cell--title-fx': isTitleItem(item.typeKey),
           'inventory-cell--checked': selectMode && checked,
@@ -283,10 +282,6 @@ onMounted(() => {
   .inventory-cell--highlighted {
     animation: none;
   }
-}
-
-.inventory-cell--deprecated {
-  opacity: 0.55;
 }
 
 .inventory-cell--locked {

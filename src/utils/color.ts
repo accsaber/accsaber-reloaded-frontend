@@ -84,8 +84,11 @@ export function lerpHex(a: string, b: string, t: number, keepAlpha = false): str
   return toHex([mix(0), mix(1), mix(2)])
 }
 
+export function rgbLuminance(r: number, g: number, b: number): number {
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255
+}
+
 export function luminance(hex: string): number {
   const rgb = parseHex(hex)
-  if (!rgb) return 0.5
-  return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255
+  return rgb ? rgbLuminance(rgb[0], rgb[1], rgb[2]) : 0.5
 }

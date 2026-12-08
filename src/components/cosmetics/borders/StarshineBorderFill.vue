@@ -8,6 +8,7 @@ import { createRadialSprite } from '@/utils/cosmetics/sceneLayer'
 import { bandToCanvas, shapeBand, type ShapeBand } from '@/utils/cosmetics/shapeBand'
 import type { ShapeTrace } from '@/utils/cosmetics/shapeTrace'
 import { drawGlint, glintPhase, makeGlints } from '@/utils/cosmetics/starshine'
+import { mod } from '@/utils/math'
 import { hash01, randBetween as rand } from '@/utils/random'
 import { useTemplateRef, watch } from 'vue'
 
@@ -68,7 +69,7 @@ function sprites(): { light: HTMLCanvasElement; pool: HTMLCanvasElement } {
 }
 
 function wrap(v: number): number {
-  return ((v % SPAN) + SPAN) % SPAN
+  return mod(v, SPAN)
 }
 
 function placed(f: Faller, t: number): { x: number; y: number; fade: number } {

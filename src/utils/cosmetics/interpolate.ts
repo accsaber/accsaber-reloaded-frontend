@@ -98,6 +98,10 @@ export function fillToCss(fill: BorderColorFill): string {
   if (fill.type === 'hazard') {
     return `repeating-linear-gradient(45deg, ${fill.a} 0px, ${fill.a} 10px, ${fill.b} 10px, ${fill.b} 20px)`
   }
+  if (fill.type === 'retro') {
+    const step = 100 / fill.tones.length
+    return `linear-gradient(180deg, ${fill.tones.map((c, i) => `${c} ${i * step}% ${(i + 1) * step}%`).join(', ')})`
+  }
   if (fill.type === 'warp') {
     return `radial-gradient(circle at 50% 50%, ${fill.core} 0%, ${fill.space} 55%)`
   }
@@ -149,7 +153,7 @@ function interpolateGradient(a: Gradient, b: Gradient, t: number): Gradient {
 const CANVAS_FILL_LIST = [
   'cosmic', 'toon', 'prism', 'grove', 'regalia', 'colossus', 'stolenflame', 'dominion', 'eclipse', 'candle', 'wood', 'knit', 'brew',
   'starshine', 'lights',
-  'confetti', 'jewel', 'laser', 'chart', 'hazard', 'warp',
+  'confetti', 'jewel', 'laser', 'chart', 'hazard', 'warp', 'retro',
 ] as const
 
 const CANVAS_FILL_TYPES: ReadonlySet<string> = new Set(CANVAS_FILL_LIST)

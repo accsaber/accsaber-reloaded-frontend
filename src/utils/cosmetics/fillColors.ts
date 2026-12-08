@@ -43,6 +43,7 @@ export function fillTriple(fill: BorderColorFill): MetalTriple | null {
     case 'chart': return [fill.ink, fill.route, fill.paper]
     case 'hazard': return tripleFromColors([fill.a, fill.b])
     case 'warp': return [fill.space, fill.streak, fill.core]
+    case 'retro': return tripleFromColors(fill.tones)
     default: {
       const unhandled: never = fill
       return unhandled

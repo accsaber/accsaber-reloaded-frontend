@@ -17,6 +17,7 @@ const LaserBorderFill = defineAsyncComponent(() => import('@/components/cosmetic
 const LightsBorderFill = defineAsyncComponent(() => import('@/components/cosmetics/borders/LightsBorderFill.vue'))
 const PrismBorderFill = defineAsyncComponent(() => import('@/components/cosmetics/borders/PrismBorderFill.vue'))
 const RegaliaBorderFill = defineAsyncComponent(() => import('@/components/cosmetics/borders/RegaliaBorderFill.vue'))
+const RetroBorderFill = defineAsyncComponent(() => import('@/components/cosmetics/borders/RetroBorderFill.vue'))
 const StarshineAura = defineAsyncComponent(() => import('@/components/cosmetics/borders/StarshineAura.vue'))
 const StarshineBorderFill = defineAsyncComponent(() => import('@/components/cosmetics/borders/StarshineBorderFill.vue'))
 const StolenFlameBorderFill = defineAsyncComponent(() => import('@/components/cosmetics/borders/StolenFlameBorderFill.vue'))
@@ -35,7 +36,8 @@ interface FillRenderer<F extends CanvasFill> {
   margin: boolean
   aura?: Component
   trace?: 'shape' | 'wall'
-  rim: (fill: F) => RimStyle
+  raster?: boolean
+  rim?: (fill: F) => RimStyle
 }
 
 type FillRegistry = { [K in CanvasFill['type']]: FillRenderer<Extract<CanvasFill, { type: K }>> }
@@ -61,6 +63,7 @@ export const FILL_RENDERERS: FillRegistry = {
   laser: { component: LaserBorderFill, margin: false, trace: 'shape', rim: (f) => ({ stroke: f.core, width: 0.9, opacity: 0.55 }) },
   chart: { component: ChartBorderFill, margin: false, rim: (f) => ({ stroke: f.ink, width: 1, opacity: 0.7 }) },
   hazard: { component: HazardBorderFill, margin: false, rim: (f) => ({ stroke: f.a, width: 0.9, opacity: 0.6 }) },
+  retro: { component: RetroBorderFill, margin: true, raster: true },
   warp: { component: WarpBorderFill, margin: false, rim: (f) => ({ stroke: f.streak, width: 0.8, opacity: 0.45 }) },
 }
 

@@ -607,7 +607,16 @@ export interface WarpFill {
   speed?: number
 }
 
+export interface RetroFill {
+  type: 'retro'
+  tones: string[]
+  outline: string
+  motion: 'drift' | 'scan' | 'shimmer'
+  spark?: string
+}
+
 export type BorderColorFill =
+  | RetroFill
   | { type: 'solid'; hex: string }
   | ConfettiFill
   | JewelFill

@@ -1,5 +1,6 @@
 import type { KnitFill } from '@/types/cosmetics/border'
 import type { Ctx } from '@/utils/cosmetics/canvasShapes'
+import { mod } from '@/utils/math'
 
 export interface KnitArea {
   x0: number
@@ -32,17 +33,13 @@ const MOTIF = [
 ]
 const DEFAULT_STITCH = 2.5
 
-function wrap(i: number, n: number): number {
-  return ((i % n) + n) % n
-}
-
 function stitches(ctx: Ctx, size: number, area: KnitArea, motif: boolean): void {
   ctx.beginPath()
   for (let row = Math.floor(area.y0 / size); row * size < area.y1; row++) {
-    const cells = MOTIF[wrap(row, MOTIF.length)]
+    const cells = MOTIF[mod(row, MOTIF.length)]
     const y = row * size
     for (let col = Math.floor(area.x0 / size); col * size < area.x1; col++) {
-      if ((cells[wrap(col, cells.length)] === 'x') !== motif) continue
+      if ((cells[mod(col, cells.length)] === 'x') !== motif) continue
       const x = col * size
       ctx.moveTo(x + size * 0.14, y + size * 0.1)
       ctx.lineTo(x + size * 0.5, y + size * 0.9)

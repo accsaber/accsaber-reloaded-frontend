@@ -342,6 +342,10 @@ export function easeOut(x: number): number {
   return 1 - Math.pow(1 - clamp01(x), 3)
 }
 
+export function easeOutQuart(x: number): number {
+  return 1 - Math.pow(1 - clamp01(x), 4)
+}
+
 export function easeIn(x: number): number {
   const c = clamp01(x)
   return c * c * c

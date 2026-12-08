@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { fillTriple } from '@/utils/cosmetics/fillColors'
+import { easeOutQuart } from '@/utils/cosmetics/effects'
 import { useStillItems } from '@/composables/useReducedMotion'
 import { useTimeline } from '@/composables/useTimeline'
 import type {
@@ -130,7 +131,6 @@ const ramp = computed<MetalRamp | null>(() => {
 
 const motif = computed(() => props.shape.motif ?? 'heart_climb')
 const sparkleSpec = computed(() => props.shape.sparkles)
-const glistenSpec = computed(() => props.shape.glisten)
 
 const frameSpec = computed(() => props.shape.frame)
 
@@ -276,10 +276,6 @@ function tick(t: number) {
 
 watchEffect(() => tick(tMs.value))
 
-function easeOutQuart(t: number): number {
-  return 1 - Math.pow(1 - t, 4)
-}
-
 function heartProgress(p: Heart): number {
   const dt = tMs.value - p.bornMs
   if (dt < 0) return 0
@@ -332,28 +328,6 @@ function sparkleLife(s: Sparkle): { x: number; y: number; opacity: number; scale
     scale: 1 + (1 - t) * 0.8,
   }
 }
-
-const glistenStyle = computed<Record<string, string>>(() => {
-  const spec = glistenSpec.value
-  const r = ramp.value
-  const base: Record<string, string> = {
-    background: 'transparent',
-    opacity: '0',
-    mixBlendMode: 'screen',
-  }
-  if (!spec?.enabled || reducedMotion.value || !r) return base
-  const interval = spec.intervalMs ?? 5000
-  const duration = spec.durationMs ?? 800
-  const bandPct = spec.bandPctOfDiagonal ?? 30
-  const cyclePos = tMs.value % interval
-  if (cyclePos > duration) return base
-  const progress = cyclePos / duration
-  const center = -bandPct + (100 + bandPct) * progress
-  const half = bandPct / 2
-  base.background = `linear-gradient(135deg, transparent ${center - half}%, ${r.highlight} ${center}%, transparent ${center + half}%)`
-  base.opacity = '0.55'
-  return base
-})
 
 const sparkleSizePx = computed(() => Math.max(4, Math.round(frameThicknessPx.value * 0.4)))
 
@@ -506,7 +480,6 @@ const rootStyle = computed<Record<string, string> | undefined>(() => {
       }"
     ></div>
 
-    <div v-if="ramp" class="pixel-border__glisten" :style="glistenStyle"></div>
   </div>
 </template>
 
@@ -537,7 +510,7 @@ const rootStyle = computed<Record<string, string> | undefined>(() => {
   position: absolute;
   top: 0;
   background: var(--pb-highlight);
-  box-shadow: 0 0 0 1px var(--pb-outline), 0 0 10px var(--pb-highlight);
+  box-shadow: 0 0 0 1px var(--pb-outline);
   border-radius: 1px;
   z-index: 6;
 }
@@ -552,18 +525,8 @@ const rootStyle = computed<Record<string, string> | undefined>(() => {
   transform: translate(calc(50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(var(--ss, 1));
 }
 
-.pixel-border__glisten {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--pb-radius);
-  pointer-events: none;
-  z-index: 4;
-  overflow: hidden;
-}
-
 :root[data-still-items] .pixel-border__hearts,
-:root[data-still-items] .pixel-border__sparkle,
-:root[data-still-items] .pixel-border__glisten {
+:root[data-still-items] .pixel-border__sparkle {
   display: none;
 }
 </style>

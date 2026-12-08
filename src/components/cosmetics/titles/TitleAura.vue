@@ -19,6 +19,7 @@ const TitleIceAura = defineAsyncComponent(() => import('@/components/cosmetics/t
 const TitleInfernoAura = defineAsyncComponent(() => import('@/components/cosmetics/titles/TitleInfernoAura.vue'))
 const TitleLanternAura = defineAsyncComponent(() => import('@/components/cosmetics/titles/TitleLanternAura.vue'))
 const TitleLayerHost = defineAsyncComponent(() => import('@/components/cosmetics/titles/TitleLayerHost.vue'))
+const TitleLivesAura = defineAsyncComponent(() => import('@/components/cosmetics/titles/TitleLivesAura.vue'))
 const TitleLightAura = defineAsyncComponent(() => import('@/components/cosmetics/titles/TitleLightAura.vue'))
 const TitleRunesAura = defineAsyncComponent(() => import('@/components/cosmetics/titles/TitleRunesAura.vue'))
 const TitleSigilAura = defineAsyncComponent(() => import('@/components/cosmetics/titles/TitleSigilAura.vue'))
@@ -74,6 +75,7 @@ const AURA_RENDERERS: Record<TitleAuraType, Component> = {
   constellation: TitleConstellationAura,
   graffiti: TitleGraffitiAura,
   wish: TitleWishAura,
+  lives: TitleLivesAura,
 }
 
 const LINKED: Partial<Record<TitleAuraType, keyof TitleAuraLinks>> = {

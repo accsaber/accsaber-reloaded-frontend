@@ -153,7 +153,7 @@ const typeName = computed(() => {
 })
 
 const equippable = computed(() => !!item.value && isEquippableTypeKey(item.value.typeKey))
-const showEquipActions = computed(() => !props.locked && props.canManage && equippable.value && item.value?.active && !item.value.deprecated)
+const showEquipActions = computed(() => !props.locked && props.canManage && equippable.value && item.value?.active)
 const showDownload = computed(() => !props.locked && props.canManage && !!item.value?.downloadable && item.value.active && !item.value.deprecated)
 
 const untradeable = computed(() => !item.value?.tradeable)
@@ -441,7 +441,7 @@ const sourceLabel = computed(() => {
       Not in your inventory
     </div>
 
-    <p v-if="!locked && item.deprecated" class="inv-detail__notice">This item has been deprecated</p>
+    <p v-if="!locked && item.deprecated" class="inv-detail__notice">This item is no longer given out</p>
 
     <div v-if="showActions" class="inv-detail__actions">
       <div class="inv-detail__actions-row">

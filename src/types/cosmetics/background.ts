@@ -160,7 +160,49 @@ export interface FrozenLakeScene {
   skater: string
 }
 
+export interface CoinSlotScene {
+  type: 'coin_slot'
+  base?: 'light' | 'dark'
+  wall: string
+  deep: string
+  panel: string
+  trim: string
+  slot: string
+  lit: string
+  coin: string
+  heart: string
+  heartShade: string
+}
+
+export interface BonusStageScene {
+  type: 'bonus_stage'
+  base?: 'light' | 'dark'
+  sky: string
+  glow: string[]
+  tones: string[]
+  spark: string
+}
+
+export interface AttractModeScene {
+  type: 'attract_mode'
+  base?: 'light' | 'dark'
+  sky: string[]
+  far: string
+  near: string
+  turf: string
+  turfShade: string
+  dirt: string
+  dirtShade: string
+  runner: string
+  heart: string
+  heartShade: string
+  spark: string
+}
+
 export type ThumbnailScene =
+  | CoinSlotScene
+  | BonusStageScene
+  | AttractModeScene
   | FrozenLakeScene
   | BorealisScene
   | HallwayScene

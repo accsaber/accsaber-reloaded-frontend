@@ -20,7 +20,7 @@ import {
 import { shapeTracks, trackPathD } from '@/utils/cosmetics/shapeMorph'
 import { DEFAULT_AVATAR_MASK } from '@/utils/avatarBox'
 import { easeInOut, ringFrom, ringPathD } from '@/utils/cosmetics/effects'
-import { outerWall, shapeFrameBounds, shapeFrameMargin, shapeRing, type FrameBounds } from '@/utils/shapeSilhouette'
+import { isThemedRef, outerWall, shapeFrameBounds, shapeFrameMargin, shapeRing, type FrameBounds } from '@/utils/shapeSilhouette'
 import { computed, useTemplateRef } from 'vue'
 import DominionEcho from '@/components/cosmetics/borders/DominionEcho.vue'
 import PixelBorderRenderer from '@/components/cosmetics/borders/PixelBorderRenderer.vue'
@@ -66,6 +66,10 @@ const fillView = computed(() => {
   if (renderer.margin) attrs.margin = fillMargin.value
   if (fill.type === 'cosmic') attrs.sink = cosmicSink.value
   if (renderer.trace) attrs.trace = fillTrace.value
+  if (renderer.raster) {
+    attrs.paths = rasterPaths.value
+    attrs.viewBox = cosmicViewBox.value
+  }
   return { component: renderer.component, attrs, key: `${JSON.stringify(fill)}:${renderer.margin ? fillMargin.value : 0}` }
 })
 
@@ -75,7 +79,9 @@ const fillAura = computed(() => {
   return view && aura ? { component: aura, attrs: view.attrs, key: `aura:${view.key}` } : null
 })
 
-const rimStyle = computed(() => (canvasFill.value ? fillRenderer(canvasFill.value).rim(canvasFill.value) : null))
+const rasterFill = computed(() => !!canvasFill.value && !!fillRenderer(canvasFill.value).raster)
+
+const rimStyle = computed(() => (canvasFill.value ? (fillRenderer(canvasFill.value).rim?.(canvasFill.value) ?? null) : null))
 
 const cosmicSink = computed<{ x: number; y: number; r: number } | null>(() => {
   const overlay = shape.value?.overlay
@@ -286,7 +292,7 @@ const svgColor = computed(() => solidColor.value ?? fallbackColor)
 function pathStrokeRef(p: BorderShapePathValue): string | undefined {
   const stroke = p.stroke
   if (!stroke) return undefined
-  if (colorIsSvgGradient.value && (stroke === 'currentColor' || stroke === 'inherit')) {
+  if (colorIsSvgGradient.value && isThemedRef(stroke)) {
     return `url(#${gradientId})`
   }
   return stroke
@@ -295,7 +301,7 @@ function pathStrokeRef(p: BorderShapePathValue): string | undefined {
 function pathFillRef(p: BorderShapePathValue): string | undefined {
   const fill = p.fill
   if (!fill) return 'none'
-  if (colorIsSvgGradient.value && (fill === 'currentColor' || fill === 'inherit')) {
+  if (colorIsSvgGradient.value && isThemedRef(fill)) {
     return `url(#${gradientId})`
   }
   return fill
@@ -311,12 +317,14 @@ interface MaskPathEntry {
   transform?: string
 }
 
-function isThemedRef(ref: string | undefined): boolean {
-  return ref === 'currentColor' || ref === 'inherit'
-}
+const rasterPaths = computed<BorderShapePathValue[]>(() => {
+  if (!shape.value || basePaths.value.length === 0) return DEFAULT_RING_SHAPE.states[0].paths ?? []
+  const lerped = lerpedPaths.value
+  return basePaths.value.map((p, i) => ({ ...p, d: lerped?.[i] ?? p.d }))
+})
 
 const decorationPaths = computed(() => {
-  if (!shape.value) return []
+  if (!shape.value || rasterFill.value) return []
   const lerped = lerpedPaths.value
   return basePaths.value
     .map((p, i) => ({ path: p, d: lerped?.[i] ?? p.d }))
@@ -407,6 +415,7 @@ const cosmicMaskTransform = computed(() => {
 
 const cosmicMaskStyle = computed<Record<string, string> | undefined>(() => {
   if (!canvasFillActive.value) return undefined
+  if (rasterFill.value) return cosmicHostStyle.value
   return {
     ...cosmicHostStyle.value,
     mask: `url(#${cosmicMaskId})`,

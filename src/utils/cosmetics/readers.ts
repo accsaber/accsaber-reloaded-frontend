@@ -117,6 +117,12 @@ function isThumbnailScene(v: unknown): boolean {
     return isString(v.skyTop) && isString(v.skyBottom) && isString(v.star) && isString(v.ridge)
       && Array.isArray(v.colors) && v.colors.every(isString)
   }
+  if (v.type === 'coin_slot') return [v.wall, v.deep, v.panel, v.trim, v.slot, v.lit, v.coin, v.heart, v.heartShade].every(isString)
+  if (v.type === 'bonus_stage') return isString(v.sky) && isString(v.spark) && [v.glow, v.tones].every((list) => Array.isArray(list) && list.length > 0 && list.every(isString))
+  if (v.type === 'attract_mode') {
+    return [v.far, v.near, v.turf, v.turfShade, v.dirt, v.dirtShade, v.runner, v.heart, v.heartShade, v.spark].every(isString)
+      && Array.isArray(v.sky) && v.sky.length > 0 && v.sky.every(isString)
+  }
   if (v.type === 'frozen_lake') return [v.iceTop, v.iceBottom, v.crack, v.shore, v.trail, v.skater].every(isString)
   if (v.type === 'full_moon') return isString(v.skyTop) && isString(v.skyBottom) && isString(v.moon) && isString(v.crater) && isString(v.cloud) && isString(v.bat)
   return false
@@ -143,6 +149,9 @@ function thumbnailSceneInk(scene: ThumbnailScene): string {
     case 'full_moon': return scene.skyTop
     case 'borealis': return scene.skyTop
     case 'frozen_lake': return scene.iceBottom
+    case 'coin_slot': return scene.wall
+    case 'bonus_stage': return scene.sky
+    case 'attract_mode': return scene.sky[0]
   }
 }
 

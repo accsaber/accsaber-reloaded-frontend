@@ -2,6 +2,9 @@
 import type { ThumbnailScene } from '@/types/cosmetics/background'
 import { defineAsyncComponent, type Component } from 'vue'
 
+const CoinSlotScene = defineAsyncComponent(() => import('@/components/cosmetics/thumbnails/CoinSlotScene.vue'))
+const BonusStageScene = defineAsyncComponent(() => import('@/components/cosmetics/thumbnails/BonusStageScene.vue'))
+const AttractModeScene = defineAsyncComponent(() => import('@/components/cosmetics/thumbnails/AttractModeScene.vue'))
 const TorchlitScene = defineAsyncComponent(() => import('@/components/cosmetics/thumbnails/TorchlitScene.vue'))
 const HallwayScene = defineAsyncComponent(() => import('@/components/cosmetics/thumbnails/HallwayScene.vue'))
 const GraveyardScene = defineAsyncComponent(() => import('@/components/cosmetics/thumbnails/GraveyardScene.vue'))
@@ -28,6 +31,9 @@ const SCENE_RENDERERS: Record<ThumbnailScene['type'], Component> = {
   full_moon: FullMoonScene,
   borealis: BorealisScene,
   frozen_lake: FrozenLakeScene,
+  coin_slot: CoinSlotScene,
+  bonus_stage: BonusStageScene,
+  attract_mode: AttractModeScene,
 }
 
 defineProps<{ scene: ThumbnailScene }>()

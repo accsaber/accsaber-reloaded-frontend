@@ -16,7 +16,7 @@ export interface ShapeMask {
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const boundsCache = new Map<string, FrameBounds>()
 
-function isThemed(ref: string | undefined): boolean {
+export function isThemedRef(ref: string | undefined): boolean {
   return ref === 'currentColor' || ref === 'inherit'
 }
 
@@ -97,7 +97,7 @@ function pickBase(list: FrameBounds[], viewBox: FrameBounds): number {
 
 function themedPool(shape: BorderShapeValue): BorderShapePathValue[] {
   const paths = shapePaths(shape)
-  const themed = paths.filter((p) => isThemed(p.fill) || isThemed(p.stroke))
+  const themed = paths.filter((p) => isThemedRef(p.fill) || isThemedRef(p.stroke))
   return themed.length > 0 ? themed : paths
 }
 

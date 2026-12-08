@@ -1,3 +1,5 @@
+import { mod } from '@/utils/math'
+
 export const SQRT3 = Math.sqrt(3)
 
 export interface ContentRect {
@@ -45,10 +47,6 @@ export function unionRect(a: ContentRect, b: ContentRect): ContentRect {
 export interface GridProjection {
   toContent(positionX: number, positionY: number, unit: number): { cx: number; cy: number }
   toGrid(cx: number, cy: number, unit: number, snap: boolean): GridPoint
-}
-
-function mod(value: number, modulus: number): number {
-  return ((value % modulus) + modulus) % modulus
 }
 
 function hexRowOffset(positionX: number, unit: number): number {
