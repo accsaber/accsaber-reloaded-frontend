@@ -30,7 +30,7 @@ interface SceneBox {
   pixel?: boolean
 }
 
-function deviceScale(): number {
+export function deviceScale(): number {
   return Math.min(window.devicePixelRatio, 2)
 }
 

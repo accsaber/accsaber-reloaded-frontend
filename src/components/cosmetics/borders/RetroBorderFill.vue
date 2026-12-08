@@ -2,6 +2,7 @@
 import { useElementCanvas } from '@/composables/useCanvasScene'
 import type { BorderShapePathValue, RetroFill } from '@/types/cosmetics/border'
 import { parseHex, rgbLuminance, type RGB } from '@/utils/color'
+import { paintShapePaths } from '@/utils/cosmetics/canvasShapes'
 import { bayer4 } from '@/utils/cosmetics/pixelScene'
 import { offscreenLayer } from '@/utils/cosmetics/sceneLayer'
 import { traceBox } from '@/utils/cosmetics/shapeTrace'
@@ -44,15 +45,6 @@ let edges: number[] = []
 let solid: number[] = []
 let lit: number[] = []
 
-function applyTransform(g: CanvasRenderingContext2D, transform: string | undefined): void {
-  if (!transform) return
-  for (const m of transform.matchAll(/(translate|scale)\(([^)]*)\)/g)) {
-    const [a, b] = m[2].trim().split(/[\s,]+/).map(Number)
-    if (m[1] === 'translate') g.translate(a, b ?? 0)
-    else g.scale(a, b ?? a)
-  }
-}
-
 function paint(ref: string | undefined, decor: boolean): string | null {
   if (!ref || ref === 'none') return null
   if (!decor) return '#fff'
@@ -64,28 +56,7 @@ function rasterize(g: CanvasRenderingContext2D, decor: boolean): Uint8ClampedArr
   g.setTransform(1, 0, 0, 1, 0, 0)
   g.clearRect(0, 0, cols, rows)
   g.setTransform(cols / vb.w, 0, 0, rows / vb.h, (-vb.x * cols) / vb.w, (-vb.y * rows) / vb.h)
-  for (const p of props.paths) {
-    const fill = paint(p.fill, decor)
-    const stroke = paint(p.stroke, decor)
-    if (!fill && !stroke) continue
-    const path = new Path2D(p.d)
-    g.save()
-    applyTransform(g, p.transform)
-    if (fill) {
-      g.globalAlpha = decor ? (p.fillOpacity ?? 1) : 1
-      g.fillStyle = fill
-      g.fill(path)
-    }
-    if (stroke) {
-      g.globalAlpha = decor ? (p.strokeOpacity ?? 1) : 1
-      g.strokeStyle = stroke
-      g.lineWidth = p.strokeWidth ?? 1
-      g.lineCap = p.strokeLinecap ?? 'butt'
-      g.lineJoin = p.strokeLinejoin ?? 'miter'
-      g.stroke(path)
-    }
-    g.restore()
-  }
+  paintShapePaths(g, props.paths, (ref) => paint(ref, decor), decor)
   return g.getImageData(0, 0, cols, rows).data
 }
 

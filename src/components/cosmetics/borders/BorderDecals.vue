@@ -1,9 +1,38 @@
 <script setup lang="ts">
+import { deviceScale } from '@/composables/useCanvasScene'
 import type { BorderDecal } from '@/types/cosmetics/border'
+import { paintShapePaths } from '@/utils/cosmetics/canvasShapes'
+import { PIXEL_STACK_CELLS } from '@/utils/cosmetics/overlayCanvas'
+import { traceBox } from '@/utils/cosmetics/shapeTrace'
 
 defineProps<{
   decals: BorderDecal[]
+  pixel?: boolean
 }>()
+
+function itemStyle(decal: BorderDecal): Record<string, string | number> {
+  return {
+    left: `${decal.xPct}%`,
+    top: `${decal.yPct}%`,
+    width: `${decal.sizePct}%`,
+    opacity: decal.opacity ?? 1,
+    transform: `translate(-50%, -50%) rotate(${decal.rotateDeg ?? 0}deg)`,
+  }
+}
+
+function paintPixels(canvas: HTMLCanvasElement | null, decal: BorderDecal): void {
+  const g = canvas?.getContext('2d')
+  if (!canvas || !g) return
+  const widthPx = canvas.clientWidth * deviceScale()
+  const cell = Math.max(1, Math.round(widthPx / ((PIXEL_STACK_CELLS * decal.sizePct) / 100)))
+  const n = Math.max(1, Math.round(widthPx / cell) || Math.round((PIXEL_STACK_CELLS * decal.sizePct) / 100))
+  canvas.width = n
+  canvas.height = n
+  const vb = traceBox(decal.viewBox)
+  const k = n / Math.max(vb.w, vb.h)
+  g.setTransform(k, 0, 0, k, (n - vb.w * k) / 2 - vb.x * k, (n - vb.h * k) / 2 - vb.y * k)
+  paintShapePaths(g, decal.paths, (ref) => (!ref || ref.toLowerCase() === 'none' ? null : ref), true, 1 / k)
+}
 
 function pulseVars(decal: BorderDecal): Record<string, string> | undefined {
   if (!decal.pulse) return undefined
@@ -23,19 +52,25 @@ function swingVars(decal: BorderDecal): Record<string, string> | undefined {
 </script>
 
 <template>
-  <span class="border-decals" aria-hidden="true">
+  <span v-if="pixel" class="border-decals" aria-hidden="true">
+    <span v-for="(decal, i) in decals" :key="i" class="border-decals__item" :style="itemStyle(decal)">
+      <span class="border-decals__layer" :class="{ 'border-decals__swing': !!decal.swing }" :style="swingVars(decal)">
+        <span class="border-decals__layer" :class="{ 'border-decals__pulse': !!decal.pulse }" :style="pulseVars(decal)">
+          <canvas
+            :ref="(el) => paintPixels(el as HTMLCanvasElement | null, decal)"
+            class="border-decals__layer border-decals__pixels"
+          />
+        </span>
+      </span>
+    </span>
+  </span>
+  <span v-else class="border-decals" aria-hidden="true">
     <svg
       v-for="(decal, i) in decals"
       :key="i"
       class="border-decals__item"
       :viewBox="decal.viewBox"
-      :style="{
-        left: `${decal.xPct}%`,
-        top: `${decal.yPct}%`,
-        width: `${decal.sizePct}%`,
-        opacity: decal.opacity ?? 1,
-        transform: `translate(-50%, -50%) rotate(${decal.rotateDeg ?? 0}deg)`,
-      }"
+      :style="itemStyle(decal)"
     >
       <g
         :class="{ 'border-decals__swing': !!decal.swing }"
@@ -77,6 +112,16 @@ function swingVars(decal: BorderDecal): Record<string, string> | undefined {
   aspect-ratio: 1 / 1;
   height: auto;
   overflow: visible;
+}
+
+.border-decals__layer {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.border-decals__pixels {
+  image-rendering: pixelated;
 }
 
 .border-decals__pulse {

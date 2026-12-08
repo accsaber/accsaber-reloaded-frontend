@@ -3,6 +3,7 @@ import type { BorderColorFill } from '@/types/cosmetics/border'
 import { luminance, parseHex } from '@/utils/color'
 
 export const OVERLAY_MARGIN = 20
+export const PIXEL_STACK_CELLS = 60
 
 export interface OverlaySpace {
   sx: number

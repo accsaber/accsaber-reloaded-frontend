@@ -5,6 +5,7 @@ import type {
   BorderOverlayType,
 } from '@/types/cosmetics/border'
 import { isRasterFill } from '@/components/cosmetics/borders/fillRenderers'
+import { OVERLAY_MARGIN, PIXEL_STACK_CELLS } from '@/utils/cosmetics/overlayCanvas'
 import { computed, defineAsyncComponent, type Component } from 'vue'
 
 const BorderArcadeOverlay = defineAsyncComponent(() => import('@/components/cosmetics/borders/BorderArcadeOverlay.vue'))
@@ -39,7 +40,7 @@ const OVERLAY_RENDERERS: Record<BorderOverlayType, Component> = {
   pond: BorderPondOverlay,
 }
 
-const PIXEL_CELLS = 84
+const PIXEL_CELLS = (PIXEL_STACK_CELLS * (100 + OVERLAY_MARGIN * 2)) / 100
 
 const props = defineProps<BorderOverlayHost & { overlay: BorderOverlaySpec }>()
 

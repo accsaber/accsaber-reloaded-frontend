@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isRasterFill } from '@/components/cosmetics/borders/fillRenderers'
 import BorderDecals from '@/components/cosmetics/borders/BorderDecals.vue'
 import BorderOverlay from '@/components/cosmetics/borders/BorderOverlay.vue'
 import ContentEffects from '@/components/cosmetics/effects/ContentEffects.vue'
@@ -32,6 +33,8 @@ const overlay = computed(() => (props.shape?.overlay?.enabled ? props.shape.over
 const avatarMaskPath = computed(() => props.shape?.avatarMask ?? DEFAULT_AVATAR_MASK)
 const avatarImageBox = computed(() => resolveAvatarImageBox(props.shape))
 const avatarClipId = `bc-avatar-clip-${Math.random().toString(36).slice(2, 9)}`
+
+const pixel = computed(() => isRasterFill(props.color?.states?.[0]?.fill))
 
 const fxLayers = computed(() => annotateEffectLayerStacks(props.effects))
 const isUnder = (layer: EffectLayer) =>
@@ -79,7 +82,7 @@ const fxHost = computed<EffectHostContext>(() => ({
         />
       </slot>
     </ContentEffects>
-    <BorderDecals v-if="decals.length" class="border-composition__decals" :decals="decals" />
+    <BorderDecals v-if="decals.length" class="border-composition__decals" :decals="decals" :pixel="pixel" />
     <BorderOverlay
       v-if="overlay"
       class="border-composition__overlay"
