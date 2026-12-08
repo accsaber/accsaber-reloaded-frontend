@@ -42,7 +42,9 @@ const configKey = computed(() => (config.value ? JSON.stringify(config.value) : 
 <style scoped>
 .theme-backdrop {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;

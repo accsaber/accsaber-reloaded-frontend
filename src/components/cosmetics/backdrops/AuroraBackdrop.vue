@@ -13,7 +13,7 @@ const STATIC_T = 5
 const SPEED = 0.4
 const CURTAIN_SCALE = 0.2
 const RIDGE = 0.9
-const PHONE_FPS = 60
+const PHONE_FPS = 30
 
 let unit = 1
 let base: HTMLCanvasElement | null = null
