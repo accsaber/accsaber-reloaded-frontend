@@ -42,6 +42,7 @@ const emit = defineEmits<{
   max-width: 340px;
   padding: 0 var(--space-sm);
   border-radius: var(--radius-btn);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   text-decoration: none;
   font-size: var(--text-body);
   white-space: nowrap;
@@ -49,7 +50,7 @@ const emit = defineEmits<{
 }
 
 .event-link:hover {
-  background: color-mix(in srgb, var(--navbar-text-strong) 10%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .event-link__title {
@@ -75,10 +76,6 @@ const emit = defineEmits<{
   height: 44px;
   max-width: none;
   padding: 0 var(--space-md);
-}
-
-.event-link--drawer:hover {
-  background: var(--bg-surface);
 }
 
 .event-link--drawer .event-link__title {
