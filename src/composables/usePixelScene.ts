@@ -34,9 +34,13 @@ export function usePixelScene(
       grid.globalAlpha = 1
       paint(grid, cols, reduced ? staticT : now / 1000)
       ctx.imageSmoothingEnabled = false
+      const sceneW = cols * cell
       const sceneH = PIXEL_SCENE_ROWS * cell
-      ctx.drawImage(layer, 0, 0, cols * cell, sceneH)
-      if (sceneH < h) ctx.drawImage(layer, 0, PIXEL_SCENE_ROWS - 1, cols, 1, 0, sceneH, cols * cell, h - sceneH)
+      const top = Math.round((h - sceneH) / 2)
+      ctx.drawImage(layer, 0, top, sceneW, sceneH)
+      if (top <= 0) return
+      ctx.drawImage(layer, 0, 0, cols, 1, 0, 0, sceneW, top)
+      ctx.drawImage(layer, 0, PIXEL_SCENE_ROWS - 1, cols, 1, 0, top + sceneH, sceneW, h - top - sceneH)
     },
   })
 }
