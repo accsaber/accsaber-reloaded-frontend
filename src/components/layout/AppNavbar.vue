@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
-import EventNavPill from '@/components/layout/EventNavPill.vue'
+import EventNavLink from '@/components/layout/EventNavLink.vue'
 import MissionsDropdown from '@/components/domain/MissionsDropdown.vue'
 import NotificationsDropdown from '@/components/domain/NotificationsDropdown.vue'
 import NavbarMoreMenu from '@/components/layout/NavbarMoreMenu.vue'
@@ -238,7 +238,7 @@ onUnmounted(() => {
       </nav>
 
       <div class="navbar__actions">
-        <EventNavPill
+        <EventNavLink
           v-if="showNewsAction && eventVisible && currentEvent"
           :event="currentEvent"
           :verb="eventVerb"
@@ -305,7 +305,7 @@ onUnmounted(() => {
 
   <div class="navbar__drawer" :class="{ 'navbar__drawer--open': mobileDrawerOpen }">
     <section v-if="showNewsAction && eventVisible && currentEvent" class="navbar__drawer-section">
-      <EventNavPill
+      <EventNavLink
         :event="currentEvent"
         :verb="eventVerb"
         :countdown="eventCountdown"
