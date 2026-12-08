@@ -18,16 +18,18 @@ import {
   isAnimated,
   pickInterpolatedState,
 } from '@/utils/cosmetics/interpolate'
-import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useId, watchEffect } from 'vue'
 import { observeSize, observeVisible } from '@/utils/observe'
 import { clamp, clamp01 } from '@/utils/math'
 
 const props = defineProps<{
   shape: BorderShapeValue
   color: BorderColorValue | null
+  frameless?: boolean
 }>()
 
 const reducedMotion = useStillItems()
+const gradId = useId()
 
 const visible = ref(true)
 const rootEl = ref<HTMLDivElement | null>(null)
@@ -409,10 +411,11 @@ const rootStyle = computed<Record<string, string> | undefined>(() => {
   <div
     ref="rootEl"
     class="pixel-border"
+    :class="{ 'pixel-border--framed': !frameless }"
     aria-hidden="true"
     :style="rootStyle"
   >
-    <div v-if="ramp" class="pixel-border__frame" :style="frameStyle"></div>
+    <div v-if="ramp && !frameless" class="pixel-border__frame" :style="frameStyle"></div>
 
     <svg
       v-if="ramp && motif === 'heart_climb' && hearts.length > 0"
@@ -427,7 +430,7 @@ const rootStyle = computed<Record<string, string> | undefined>(() => {
         <linearGradient
           v-for="p in hearts"
           :key="`grad-${p.id}`"
-          :id="`pb-heart-grad-${p.id}`"
+          :id="`${gradId}-${p.id}`"
           x1="0" y1="0" x2="1" y2="1"
         >
           <stop offset="0" :stop-color="heartFillColors(p).lit" />
@@ -444,7 +447,7 @@ const rootStyle = computed<Record<string, string> | undefined>(() => {
       >
         <g :transform="`translate(${-heartSizePx / 2}, ${-heartSizePx / 2}) scale(${heartSizePx / 7})`">
           <g
-            :fill="`url(#pb-heart-grad-${p.id})`"
+            :fill="`url(#${gradId}-${p.id})`"
             :stroke="ramp?.outline"
             stroke-width="0.45"
             paint-order="stroke fill"
@@ -513,6 +516,10 @@ const rootStyle = computed<Record<string, string> | undefined>(() => {
   box-shadow: 0 0 0 1px var(--pb-outline);
   border-radius: 1px;
   z-index: 6;
+}
+
+.pixel-border--framed .pixel-border__sparkle {
+  box-shadow: 0 0 0 1px var(--pb-outline), 0 0 10px var(--pb-highlight);
 }
 
 .pixel-border__sparkle--left {

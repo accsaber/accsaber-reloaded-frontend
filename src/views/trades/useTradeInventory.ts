@@ -25,6 +25,7 @@ export function useTradeInventory(owner: Ref<string | null>, cache: Map<string, 
         size: TRADE_INVENTORY_PAGE_SIZE,
         sort: 'awardedAt,desc',
         tradeable: true,
+        deprecated: false,
         search: debouncedSearch.value.trim() || undefined,
       })
       if (id !== request) return

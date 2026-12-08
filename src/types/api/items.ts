@@ -245,6 +245,7 @@ export interface InventoryListParams extends PaginationParams {
   modifierKey?: string | string[]
   crateItemId?: string | string[]
   tradeable?: boolean
+  deprecated?: boolean
   duplicates?: boolean
   equipped?: boolean
   search?: string

@@ -1,4 +1,5 @@
-import type { CanvasFill } from '@/utils/cosmetics/interpolate'
+import type { BorderColorFill } from '@/types/cosmetics/border'
+import { isCanvasFill, type CanvasFill } from '@/utils/cosmetics/interpolate'
 import { defineAsyncComponent, type Component } from 'vue'
 
 const BrewBorderFill = defineAsyncComponent(() => import('@/components/cosmetics/borders/BrewBorderFill.vue'))
@@ -69,4 +70,8 @@ export const FILL_RENDERERS: FillRegistry = {
 
 export function fillRenderer<F extends CanvasFill>(fill: F): FillRenderer<F> {
   return FILL_RENDERERS[fill.type] as unknown as FillRenderer<F>
+}
+
+export function isRasterFill(fill: BorderColorFill | null | undefined): boolean {
+  return !!fill && isCanvasFill(fill) && !!FILL_RENDERERS[fill.type].raster
 }

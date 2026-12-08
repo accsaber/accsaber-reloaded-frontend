@@ -27,10 +27,32 @@ interface SceneBox {
   h: number
   scale: number
   x?: number
+  pixel?: boolean
 }
 
 function deviceScale(): number {
   return Math.min(window.devicePixelRatio, 2)
+}
+
+function elementBox(canvas: HTMLCanvasElement): SceneBox {
+  const box = { w: canvas.clientWidth, h: canvas.clientHeight, scale: deviceScale() }
+  const cells = parseFloat(canvas.closest('[data-fx-pixel]')?.getAttribute('data-fx-pixel') ?? '')
+  if (!(cells > 0)) return box
+  const cell = Math.max(1, Math.round((box.w * box.scale) / cells))
+  return { ...box, scale: box.scale / cell, pixel: true }
+}
+
+function keepLinesWhole(ctx: CanvasRenderingContext2D): void {
+  const native = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'lineWidth')
+  if (!native?.set || Object.prototype.hasOwnProperty.call(ctx, 'lineWidth')) return
+  const write = native.set
+  Object.defineProperty(ctx, 'lineWidth', {
+    get: native.get,
+    set(this: CanvasRenderingContext2D, width: number) {
+      const m = this.getTransform()
+      write.call(this, Math.max(width, 1 / Math.sqrt(Math.abs(m.a * m.d - m.b * m.c))))
+    },
+  })
 }
 
 function inlineHost(canvas: HTMLCanvasElement): HTMLElement | null {
@@ -79,12 +101,13 @@ function useSceneCanvas(
   function layout() {
     const canvas = canvasRef.value
     if (!canvas) return
-    const { w, h, scale, x = 0 } = measure(canvas)
+    const { w, h, scale, x = 0, pixel } = measure(canvas)
     if (w <= 0 || h <= 0) return
     if (w === logicalW && h === logicalH && scale === logicalScale && x === logicalX) return
     canvas.width = (w - x * 2) * scale
     canvas.height = h * scale
     ctx = canvas.getContext('2d')
+    if (ctx && pixel) keepLinesWhole(ctx)
     ctx?.setTransform(scale, 0, 0, scale, -x * scale, 0)
     logicalW = w
     logicalH = h
@@ -164,5 +187,5 @@ export function useElementCanvas(
   canvasRef: Ref<HTMLCanvasElement | null>,
   scene: CanvasScene,
 ): void {
-  useSceneCanvas(canvasRef, scene, (canvas) => ({ w: canvas.clientWidth, h: canvas.clientHeight, scale: deviceScale() }))
+  useSceneCanvas(canvasRef, scene, elementBox)
 }

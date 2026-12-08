@@ -4,7 +4,8 @@ import type {
   BorderOverlaySpec,
   BorderOverlayType,
 } from '@/types/cosmetics/border'
-import { defineAsyncComponent, type Component } from 'vue'
+import { isRasterFill } from '@/components/cosmetics/borders/fillRenderers'
+import { computed, defineAsyncComponent, type Component } from 'vue'
 
 const BorderArcadeOverlay = defineAsyncComponent(() => import('@/components/cosmetics/borders/BorderArcadeOverlay.vue'))
 const BorderBlackHoleOverlay = defineAsyncComponent(() => import('@/components/cosmetics/borders/BorderBlackHoleOverlay.vue'))
@@ -38,14 +39,20 @@ const OVERLAY_RENDERERS: Record<BorderOverlayType, Component> = {
   pond: BorderPondOverlay,
 }
 
-defineProps<BorderOverlayHost & { overlay: BorderOverlaySpec }>()
+const PIXEL_CELLS = 84
+
+const props = defineProps<BorderOverlayHost & { overlay: BorderOverlaySpec }>()
+
+const pixel = computed(() => isRasterFill(props.color?.states?.[0]?.fill))
 </script>
 
 <template>
   <component
     :is="OVERLAY_RENDERERS[overlay.type]"
     v-if="OVERLAY_RENDERERS[overlay.type]"
+    :key="pixel ? 'pixel' : 'smooth'"
     class="border-overlay"
+    :data-fx-pixel="pixel ? PIXEL_CELLS : undefined"
     :overlay="overlay"
     :avatar-url="avatarUrl"
     :avatar-mask="avatarMask"
@@ -62,5 +69,10 @@ defineProps<BorderOverlayHost & { overlay: BorderOverlaySpec }>()
   max-width: none;
   max-height: none;
   pointer-events: none;
+}
+
+.border-overlay[data-fx-pixel],
+.border-overlay[data-fx-pixel] :deep(canvas) {
+  image-rendering: pixelated;
 }
 </style>

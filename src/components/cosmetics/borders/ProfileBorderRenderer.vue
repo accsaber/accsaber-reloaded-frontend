@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useStillItems } from '@/composables/useReducedMotion'
 import { useTimeline } from '@/composables/useTimeline'
-import { fillRenderer } from '@/components/cosmetics/borders/fillRenderers'
+import { fillRenderer, isRasterFill } from '@/components/cosmetics/borders/fillRenderers'
 import type { ShapeTrace } from '@/utils/cosmetics/shapeTrace'
 import type {
   BorderColorStateValue,
@@ -79,7 +79,7 @@ const fillAura = computed(() => {
   return view && aura ? { component: aura, attrs: view.attrs, key: `aura:${view.key}` } : null
 })
 
-const rasterFill = computed(() => !!canvasFill.value && !!fillRenderer(canvasFill.value).raster)
+const rasterFill = computed(() => isRasterFill(canvasFill.value))
 
 const rimStyle = computed(() => (canvasFill.value ? (fillRenderer(canvasFill.value).rim?.(canvasFill.value) ?? null) : null))
 
@@ -616,6 +616,7 @@ const echoUnit = computed(() => Math.max(vbBounds.value.w, vbBounds.value.h) / 1
       />
     </g>
   </svg>
+  <PixelBorderRenderer v-if="shape?.motif && !isPixelShape" :shape="shape" :color="color" frameless />
 </template>
 
 <style scoped>

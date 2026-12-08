@@ -49,12 +49,10 @@ const faceStyle = computed(() => ({
 
 <template>
   <span ref="root" class="title-verdict">
-    <template v-if="spinning">
-      <span v-for="(face, k) in faces" :key="k" class="title-verdict__face" :style="k === reel.face ? faceStyle : HIDDEN">
-        <TitleRenderer :value="face" />
-      </span>
-    </template>
-    <TitleRenderer v-else class="title-verdict__result" :value="outcome" />
+    <span v-for="(face, k) in faces" :key="k" class="title-verdict__face" :style="spinning && k === reel.face ? faceStyle : HIDDEN">
+      <TitleRenderer :value="face" />
+    </span>
+    <TitleRenderer v-if="!spinning" class="title-verdict__result" :value="outcome" />
   </span>
 </template>
 
@@ -68,6 +66,8 @@ const faceStyle = computed(() => ({
 }
 
 .title-verdict__result {
+  grid-area: 1 / 1;
+  justify-self: start;
   animation: verdict-pop var(--dur-enter) var(--ease-out);
 }
 

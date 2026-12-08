@@ -16,6 +16,8 @@ const BURST_S = 0.6
 const COIN_WIDTHS = [5, 3, 1, 3]
 const SPARKS = 5
 const LIVES = 3
+const NARROW_COLS = 90
+const NARROW_OX = -12
 const CHEVRON = ['a...a', '.a.a.', '..a..']
 
 function paintPlate(g: Ctx, ox: number, lit: boolean, t: number): void {
@@ -65,7 +67,7 @@ function paintHeart(g: Ctx, ox: number, u: number): void {
 
 usePixelScene(2.2, (g, cols, t) => {
   const u = t % CYCLE_S
-  const ox = Math.round(cols * 0.42) - 22
+  const ox = cols < NARROW_COLS ? NARROW_OX : Math.round(cols * 0.42) - 22
   block(g, 0, 0, cols, PIXEL_SCENE_ROWS, props.scene.wall)
   paintPlate(g, ox, u > DROP_S - 0.05 && u < LIT_UNTIL_S, t)
   paintCoin(g, ox, u, t)

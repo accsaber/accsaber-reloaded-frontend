@@ -127,6 +127,7 @@ async function fetchPickerItems() {
     const { getUserInventory } = await import('@/api/items')
     const page = await getUserInventory(userId, {
       tradeable: true,
+      deprecated: false,
       search: pickerSearch.value.trim() || undefined,
       page: pickerPage.value - 1,
       size: 24,
