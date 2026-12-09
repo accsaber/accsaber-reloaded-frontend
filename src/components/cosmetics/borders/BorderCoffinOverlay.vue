@@ -14,7 +14,7 @@ const props = defineProps<BorderOverlayHost & { overlay: BorderCoffinOverlaySpec
 
 const LID_OUTSET = 1.5
 const SOIL_TOP = 88
-const SOIL_BASE = 103
+const SOIL_BASE = 108
 const SOIL_LEFT = -5
 const SOIL_RIGHT = 105
 const SHUT_S = 0.5
