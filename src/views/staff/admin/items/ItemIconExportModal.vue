@@ -24,7 +24,7 @@ const emit = defineEmits<{
 
 const itemTypeStore = useItemTypeStore()
 
-const IMAGE_BACKED_TYPES = ['badge', 'profile_background', 'profile_thumbnail_background']
+const IMAGE_BACKED_TYPES = ['badge', 'profile_thumbnail_background']
 
 function isImageBacked(item: ItemResponse): boolean {
   if (!IMAGE_BACKED_TYPES.includes(item.typeKey)) return false

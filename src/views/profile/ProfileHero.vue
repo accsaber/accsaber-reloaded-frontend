@@ -24,6 +24,7 @@ import { computed, reactive, ref, watch } from 'vue'
 const props = defineProps<{
   user: UserResponse
   userId: string
+  userRef: UserRefDisplay
   avatarUrl: string
   level: LevelResponse | null
   equipped: EquippedItemsResponse
@@ -60,15 +61,6 @@ const {
 
 const thumbValue = computed(() => (hideReloadedProfileFeatures.value ? null : thumbnailValue.value))
 
-const heroUser = computed<UserRefDisplay>(() => ({
-  id: props.userId,
-  name: props.user.name,
-  avatarUrl: props.user.avatarUrl ?? null,
-  cdnAvatarUrl: props.user.cdnAvatarUrl ?? null,
-  country: props.user.country ?? null,
-  clan: props.user.clan ?? null,
-}))
-
 const nameSync = reactive(useSyncSetting('sync.name'))
 const avatarSync = reactive(useSyncSetting('sync.avatar'))
 const syncs = [
@@ -96,7 +88,7 @@ watch(() => props.editing, (editing) => {
   <div class="profile-hero">
     <ThumbnailBackdrop class="profile-hero__thumb" :value="thumbValue" :effects="thumbnailEffects" />
     <div class="profile-hero__level-col" :class="{ 'profile-hero__level-col--pending': !level }">
-      <PlayerTooltipTrigger class="profile-hero__badge-hover" :user="heroUser">
+      <PlayerTooltipTrigger class="profile-hero__badge-hover" :user="userRef">
         <LevelBadge :level="level?.level ?? 0" :current-xp="level?.xpForCurrentLevel ?? 0"
           :required-xp="level?.xpForNextLevel ?? 1" :avatar-url="avatarUrl"
           :plain="hideReloadedProfileFeatures" shared-target
@@ -130,7 +122,7 @@ watch(() => props.editing, (editing) => {
             </template>
           </template>
           <template v-else>
-            <UserChip :user="heroUser" hide-avatar name-tag="h1" clan-effects class="profile-hero__name">
+            <UserChip :user="userRef" hide-avatar name-tag="h1" clan-effects class="profile-hero__name">
               <NameHistoryPopover :user-id="userId" :current-name="user.name" />
             </UserChip>
             <p v-if="user.playerInactive && !user.banned" class="profile-hero__meta">Inactive</p>

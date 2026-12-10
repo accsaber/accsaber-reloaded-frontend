@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import BaseBanner from '@/components/common/BaseBanner.vue'
 import BaseButton from '@/components/common/BaseButton.vue'
+import BaseTabs from '@/components/common/BaseTabs.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import SwapList from '@/components/common/SwapList.vue'
 import PaginationControls from '@/components/common/PaginationControls.vue'
 import CrateOpeningOverlay from '@/views/profile/CrateOpeningOverlay.vue'
 import DisintegrateDialog from '@/views/profile/DisintegrateDialog.vue'
@@ -10,12 +12,12 @@ import InventoryDetailPanel from '@/components/domain/InventoryDetailPanel.vue'
 import InventoryItemCell from '@/components/domain/InventoryItemCell.vue'
 import InventoryLayout, { INVENTORY_NARROW_QUERY } from '@/components/domain/InventoryLayout.vue'
 import CratePoolPreview from '@/components/domain/CratePoolPreview.vue'
+import PlayerTooltipCard from '@/components/domain/PlayerTooltipCard.vue'
 import { useCrateContents } from '@/composables/useCrateContents'
 import { useCrateModifiers } from '@/composables/useCrateModifiers'
 import { useCrateUnusualEffects } from '@/composables/useCrateUnusualEffects'
-import { useEquippedRenderProps } from '@/composables/useEquippedRenderProps'
 import { useItemDownload } from '@/composables/useItemDownload'
-import { useMediaQuery } from '@/composables/useMediaQuery'
+import { PHONE_MEDIA_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { useOwnedItemIds } from '@/composables/useOwnedItemIds'
 import { usePageableRoute } from '@/composables/usePageableRoute'
 import { useQueryParams } from '@/composables/useQueryParams'
@@ -34,6 +36,7 @@ import { useThemeStore } from '@/stores/theme'
 import type {
   CrateOpenResponse,
   DisintegrateEntryRequest,
+  EquippedItemsResponse,
   InventoryEntry,
   ItemRarity,
   ItemResponse,
@@ -41,17 +44,20 @@ import type {
   UserItemResponse,
 } from '@/types/api/items'
 import type { ItemVariant } from '@/types/cosmetics/common'
+import type { UserRefDisplay } from '@/types/display'
 import type { Page } from '@/types/pagination'
 import { ESSENCE_GLYPH, formatEssence, formatEssenceAmount } from '@/utils/essence'
 import { buildEffectLayers } from '@/utils/cosmetics/effectLayers'
 import { readThemeValue } from '@/utils/cosmetics/readers'
 import { resolveItemVariant } from '@/utils/items'
+import { ALL_SLOT, INVENTORY_SLOTS, LOOK_TYPES, slotForType } from '@/views/profile/inventorySlots'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const props = defineProps<{
   userId: string
-  avatarUrl?: string | null
+  userRef: UserRefDisplay
+  equippedItems: EquippedItemsResponse
 }>()
 
 const authStore = useAuthStore()
@@ -64,6 +70,7 @@ const route = useRoute()
 const { queryRef } = useQueryParams()
 const reducedMotion = useReducedMotion()
 const narrow = useMediaQuery(INVENTORY_NARROW_QUERY)
+const phone = useMediaQuery(PHONE_MEDIA_QUERY)
 
 const isOwnProfile = computed(() => authStore.isLoggedIn && authStore.userId === props.userId)
 const canOfferTrade = computed(() => authStore.isLoggedIn && !!authStore.userId && authStore.userId !== props.userId)
@@ -76,6 +83,14 @@ const duplicates = ref(false)
 const equipped = ref(false)
 const search = ref('')
 
+const slotParam = queryRef('slot')
+const slot = computed(() => INVENTORY_SLOTS.find((s) => s.key === slotParam.value) ?? INVENTORY_SLOTS[0]!)
+const slotIcons = Object.fromEntries(INVENTORY_SLOTS.map((s) => [s.key, s.icon]))
+
+function setSlot(key: string) {
+  slotParam.value = key === ALL_SLOT ? '' : key
+}
+
 const unownedParam = queryRef<'1'>('unowned')
 const showUnowned = computed<boolean>({
   get: () => unownedParam.value === '1',
@@ -84,10 +99,12 @@ const showUnowned = computed<boolean>({
   },
 })
 
+const PAGE_SIZE = 32
+
 const { currentPage, sortState, paginationParams, setPage, setSort, resetPage } = usePageableRoute({
   defaultSort: 'date',
   defaultOrder: 'desc',
-  defaultSize: 20,
+  defaultSize: PAGE_SIZE,
   sortFieldMap: {
     date: 'awardedAt',
     name: 'item.name',
@@ -194,23 +211,30 @@ const isSelectedEquipped = computed(() => !!selectedItem.value && isEquipped(sel
 const selectedEquippedVariantKey = computed<string | null>(() => {
   const it = selectedItem.value?.item
   if (!isSelectedEquipped.value || !it) return null
-  return inventoryStore.equipped[it.typeKey]?.variantKey ?? null
+  return props.equippedItems[it.typeKey]?.variantKey ?? null
 })
 
-const { borderShapeValue: equippedBorderShape, borderColorValue: equippedBorderColor }
-  = useEquippedRenderProps(() => inventoryStore.equipped)
+const previewVariantKey = ref<string | null>(null)
+
+const selectedOnCard = computed(
+  () => !!selectedItem.value && LOOK_TYPES.has(selectedItem.value.item.typeKey),
+)
+
+const look = computed<EquippedItemsResponse>(() => {
+  const picked = selectedItem.value
+  if (!picked || !selectedOnCard.value || isEquipped(picked)) return props.equippedItems
+  return { ...props.equippedItems, [picked.item.typeKey]: { ...picked, variantKey: previewVariantKey.value } }
+})
 
 function isEquipped(userItem: UserItemResponse): boolean {
-  if (!isOwnProfile.value || isUnowned(userItem)) return false
-  const slot = inventoryStore.equipped[userItem.item.typeKey]
-  return !!slot && slot.linkId === userItem.linkId
+  if (isUnowned(userItem)) return false
+  return props.equippedItems[userItem.item.typeKey]?.linkId === userItem.linkId
 }
 
 function applyPendingHighlight() {
   const linkId = pendingHighlightId.value
-  if (!linkId) return
+  if (!linkId || !items.value.some((u) => u.linkId === linkId)) return
   pendingHighlightId.value = null
-  if (!items.value.some((u) => u.linkId === linkId)) return
   selectedLinkId.value = linkId
   flashLinkId.value = linkId
   void nextTick(() => {
@@ -228,7 +252,9 @@ const request = computed(() => ({
   userId: props.userId,
   params: {
     ...paginationParams.value,
-    typeKey: typeKeys.value.length > 0 ? (typeKeys.value as ItemTypeKey[]) : undefined,
+    typeKey: slot.value.types.length > 0
+      ? slot.value.types
+      : typeKeys.value.length > 0 ? (typeKeys.value as ItemTypeKey[]) : undefined,
     rarity: rarities.value.length > 0 ? rarities.value : undefined,
     modifierKey: modifierKeys.value.length > 0 ? modifierKeys.value : undefined,
     crateItemId: collectionIds.value.length > 0 ? collectionIds.value : undefined,
@@ -240,6 +266,7 @@ const request = computed(() => ({
 }))
 
 let requestId = 0
+const gridWide = ref(!!slot.value.wide)
 
 async function fetchInventory(silent = false) {
   const id = ++requestId
@@ -249,8 +276,9 @@ async function fetchInventory(silent = false) {
     const page = await getUserInventory(userId, params)
     if (id !== requestId) return
     data.value = page
+    gridWide.value = !!slot.value.wide
     if (!items.value.some((u) => u.linkId === selectedLinkId.value)) {
-      selectedLinkId.value = items.value[0]?.linkId ?? null
+      selectedLinkId.value = items.value.find(isEquipped)?.linkId ?? null
     }
     applyPendingHighlight()
   } catch {
@@ -395,9 +423,7 @@ function mutateLink(linkId: string, nextQuantity: number | null) {
     }
   }
 
-  if (nextQuantity === null && selectedLinkId.value === linkId) {
-    selectedLinkId.value = items.value[0]?.linkId ?? null
-  }
+  if (nextQuantity === null && selectedLinkId.value === linkId) selectedLinkId.value = null
 }
 
 function openDisintegrateDialog(targets: UserItemResponse[]) {
@@ -492,11 +518,14 @@ function handleCrateOpened() {
 }
 
 function handleCrateOverlayClose() {
-  const rewardLinkId = crateOpening.value?.result?.reward.linkId ?? null
+  const reward = crateOpening.value?.result?.reward ?? null
   const refreshed = crateRefreshed.value
   crateOpening.value = null
   crateRefreshed.value = false
-  if (rewardLinkId) selectedLinkId.value = rewardLinkId
+  if (reward) {
+    pendingHighlightId.value = reward.linkId
+    setSlot(slotForType(reward.item.typeKey))
+  }
   if (!refreshed) fetchInventory()
 }
 
@@ -530,6 +559,10 @@ watch([typeKeys, rarities, modifierKeys, collectionIds, duplicates, equipped, se
 
 watch(() => JSON.stringify(request.value), () => fetchInventory(), { immediate: true })
 
+watch(slot, () => {
+  typeKeys.value = []
+})
+
 watch(showUnowned, () => {
   selectMode.value = false
   selection.value = []
@@ -538,10 +571,7 @@ watch(showUnowned, () => {
 watch(() => props.userId, (id) => {
   if (!id) return
   fetchCollections()
-  if (isOwnProfile.value) {
-    inventoryStore.fetchEquipped(id)
-    essenceStore.fetchBalance(true)
-  }
+  if (isOwnProfile.value) essenceStore.fetchBalance(true)
 }, { immediate: true })
 
 watch([totalPages, currentPage], () => {
@@ -563,54 +593,72 @@ onUnmounted(() => {
       {{ feedback.message }}
     </BaseBanner>
 
-    <InventoryToolbar
-      v-model:search="search"
-      v-model:show-unowned="showUnowned"
-      v-model:type-keys="typeKeys"
-      v-model:rarities="rarities"
-      v-model:modifier-keys="modifierKeys"
-      v-model:collection-ids="collectionIds"
-      v-model:duplicates="duplicates"
-      v-model:equipped="equipped"
-      :user-id="userId"
-      :sort-state="sortState"
-      :collections="collections"
-      :is-own-profile="isOwnProfile"
-      :can-offer-trade="canOfferTrade"
-      :select-mode="selectMode"
-      :balance="essenceStore.balance"
-      @sort="setSort"
-      @toggle-select="toggleSelectMode"
-    >
-      <template #selection>
-        <div class="inv-tab__selection">
-          <span class="inv-tab__selection-count">{{ selection.length }} selected</span>
-          <span class="inv-tab__selection-essence">
-            <span class="inv-tab__glyph" aria-hidden="true">{{ ESSENCE_GLYPH }}</span>
-            {{ formatEssenceAmount(selectionEssence) }}
-          </span>
-          <BaseButton size="sm" @click="selectPage">Select Page</BaseButton>
-          <BaseButton size="sm" :disabled="selection.length === 0" @click="selection = []">Clear</BaseButton>
-          <BaseButton variant="destructive" size="sm" :disabled="selection.length === 0"
-            @click="openDisintegrateDialog([...selection])">
-            Disintegrate
-          </BaseButton>
-        </div>
-      </template>
-    </InventoryToolbar>
-
     <InventoryLayout
+      :wide="gridWide"
       :detail-open="mobileDetailOpen"
       :detail-title="selectedItem?.item.name"
       @close-detail="mobileDetailOpen = false"
     >
-      <template v-if="loading">
-        <div v-for="i in 20" :key="i" class="inv-tab__skeleton" />
+      <template #tabs>
+        <BaseTabs :tabs="INVENTORY_SLOTS" :model-value="slot.key" variant="folder" label="Item type"
+          :columns="phone ? INVENTORY_SLOTS.length : undefined" @update:model-value="setSlot">
+          <template #tab="{ tab }">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path :d="slotIcons[tab.key]" />
+            </svg>
+            <span class="inv-tab__slot-label">{{ tab.label }}</span>
+          </template>
+        </BaseTabs>
       </template>
-      <template v-else>
+
+      <template #toolbar>
+        <InventoryToolbar
+          v-model:search="search"
+          v-model:show-unowned="showUnowned"
+          v-model:type-keys="typeKeys"
+          v-model:rarities="rarities"
+          v-model:modifier-keys="modifierKeys"
+          v-model:collection-ids="collectionIds"
+          v-model:duplicates="duplicates"
+          v-model:equipped="equipped"
+          :user-id="userId"
+          :sort-state="sortState"
+          :collections="collections"
+          :is-own-profile="isOwnProfile"
+          :can-offer-trade="canOfferTrade"
+          :select-mode="selectMode"
+          :type-filter="slot.key === ALL_SLOT"
+          :balance="essenceStore.balance"
+          @sort="setSort"
+          @toggle-select="toggleSelectMode"
+        >
+          <template #selection>
+            <div class="inv-tab__selection">
+              <span class="inv-tab__selection-count">{{ selection.length }} selected</span>
+              <span class="inv-tab__selection-essence">
+                <span class="inv-tab__glyph" aria-hidden="true">{{ ESSENCE_GLYPH }}</span>
+                {{ formatEssenceAmount(selectionEssence) }}
+              </span>
+              <BaseButton size="sm" @click="selectPage">Select Page</BaseButton>
+              <BaseButton size="sm" :disabled="selection.length === 0" @click="selection = []">Clear</BaseButton>
+              <BaseButton variant="destructive" size="sm" :disabled="selection.length === 0"
+                @click="openDisintegrateDialog([...selection])">
+                Disintegrate
+              </BaseButton>
+            </div>
+          </template>
+        </InventoryToolbar>
+      </template>
+
+      <SwapList :key="String(gridWide)" class="inv-tab__swap" :items="items" :item-key="(userItem) => userItem.linkId"
+        :loading="loading && !data" :refreshing="loading && !!data" :placeholders="PAGE_SIZE" quick>
+        <template #placeholder>
+          <div class="inv-tab__skeleton placeholder" aria-hidden="true" />
+        </template>
+        <template #default="{ item: userItem, swap }">
         <InventoryItemCell
-          v-for="userItem in items"
-          :key="userItem.linkId"
+          v-bind="swap"
           :data-link-id="userItem.linkId"
           :user-item="userItem"
           :selected="userItem.linkId === selectedLinkId"
@@ -623,7 +671,8 @@ onUnmounted(() => {
           @select="selectItem"
           @toggle="toggleSelection"
         />
-      </template>
+        </template>
+      </SwapList>
 
       <template v-if="!loading && items.length === 0" #empty>
         <EmptyState message="No items found." />
@@ -639,14 +688,14 @@ onUnmounted(() => {
       </template>
 
       <template #detail>
+        <PlayerTooltipCard class="inv-tab__look" :user="userRef" :equipped="look" look-only />
         <InventoryDetailPanel
           :user-item="selectedItem"
           :can-manage="isOwnProfile"
           :equipped="isSelectedEquipped"
           :equipped-variant-key="selectedEquippedVariantKey"
-          :equipped-border-shape="equippedBorderShape"
-          :equipped-border-color="equippedBorderColor"
-          :avatar-url="avatarUrl"
+          v-model:preview-variant-key="previewVariantKey"
+          :hide-art="selectedOnCard"
           :busy="actionBusy"
           :locked="isSelectedLocked"
           :downloading="downloadingLinkId === selectedLinkId"
@@ -713,10 +762,31 @@ onUnmounted(() => {
   gap: var(--space-lg);
 }
 
+.inv-tab .inv-tab__look {
+  --tooltip-avatar: 144px;
+  --tooltip-avatar-room: var(--space-xl) var(--space-xl) var(--space-lg);
+  width: 100%;
+  margin-bottom: var(--space-md);
+}
+
+.inv-tab__swap {
+  display: contents;
+}
+
 .inv-tab__skeleton {
-  aspect-ratio: 1 / 1;
-  background: var(--bg-surface);
+  aspect-ratio: var(--cell-aspect, 1 / 1);
+  background: var(--bg-base);
   border-radius: var(--radius-card);
+}
+
+@media (max-width: 767px) {
+  .inv-tab__slot-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .inv-tab__glyph {

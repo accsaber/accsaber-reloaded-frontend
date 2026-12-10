@@ -9,14 +9,15 @@ interface RowSwapOptions<T> {
   loading?: () => boolean | undefined
   placeholders?: () => number
   slides?: boolean
+  quick?: boolean
 }
 
 function token(name: string): number {
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name))
 }
 
-function swapStep(count: number): number {
-  return Math.min(token('--stagger'), token('--stagger-total') / count)
+function swapStep(count: number, quick?: boolean): number {
+  return Math.min(token('--stagger'), token(quick ? '--dur-fast' : '--stagger-total') / count)
 }
 
 export function useRowSwap<T extends object>(source: () => T[], options: RowSwapOptions<T>) {
@@ -76,7 +77,7 @@ export function useRowSwap<T extends object>(source: () => T[], options: RowSwap
   }
 
   function swapRows(next: T[]) {
-    step = swapStep(next.length)
+    step = swapStep(next.length, options.quick)
     cursor = 0
     cascade.value = false
     batch++

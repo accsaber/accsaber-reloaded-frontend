@@ -163,7 +163,7 @@ onMounted(() => {
 .inventory-cell-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: var(--cell-aspect, 1 / 1);
   container-type: inline-size;
   container-name: inv-cell;
 }
@@ -208,7 +208,7 @@ onMounted(() => {
   min-height: 0;
   padding: 0;
   box-sizing: border-box;
-  background: var(--bg-surface);
+  background: var(--cell-bg, var(--bg-surface));
   border: 1px solid var(--cell-accent, var(--rarity-color, var(--text-tertiary)));
   border-radius: var(--radius-card);
   cursor: pointer;
@@ -222,8 +222,12 @@ onMounted(() => {
   border-color: transparent;
 }
 
+.inventory-cell--equipped,
 .inventory-cell:hover {
   background: var(--bg-elevated);
+}
+
+.inventory-cell:hover {
   transform: scale(1.02);
 }
 

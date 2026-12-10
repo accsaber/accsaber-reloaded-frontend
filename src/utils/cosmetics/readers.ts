@@ -1,4 +1,4 @@
-import type { ProfileBackgroundValue, ProfileThumbnailBackgroundValue, ThumbnailScene } from '@/types/cosmetics/background'
+import type { ProfileThumbnailBackgroundValue, ThumbnailScene } from '@/types/cosmetics/background'
 import type { BorderColorValue, BorderShapeValue } from '@/types/cosmetics/border'
 import type { ClanTagCardValue, ClanTitleEffectValue } from '@/types/cosmetics/clan'
 import type { AssetSet } from '@/types/cosmetics/common'
@@ -80,12 +80,6 @@ export function readBadgeValue(value: unknown): BadgeValue | null {
   const asset = value.asset
   if (!isObj(asset) || !isString(asset.altText)) return null
   return value as unknown as BadgeValue
-}
-
-export function readBackgroundValue(value: unknown): ProfileBackgroundValue | null {
-  if (!isObj(value)) return null
-  if (!isObj(value.asset)) return null
-  return value as unknown as ProfileBackgroundValue
 }
 
 function isThumbnailScene(v: unknown): boolean {
@@ -198,10 +192,4 @@ export function pickAssetUrl(asset: AssetSet | null | undefined): string | null 
     }
   }
   return null
-}
-
-export function pickVideoOrAssetUrl(asset: AssetSet | null | undefined): string | null {
-  if (!asset) return null
-  if (asset.video) return asset.video
-  return pickAssetUrl(asset)
 }

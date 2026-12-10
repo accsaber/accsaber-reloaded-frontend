@@ -1,7 +1,6 @@
 import type { PaginationParams } from '../pagination'
 import type { PlayerRef } from './common'
 import type {
-  ProfileBackgroundValue,
   ProfileThumbnailBackgroundValue,
 } from '@/types/cosmetics/background'
 import type { BorderColorValue, BorderShapeValue } from '@/types/cosmetics/border'
@@ -9,8 +8,6 @@ import type { ModifierEffectSpec } from '@/types/cosmetics/effects'
 import type {
   BadgeValue,
   DownloadableFileValue,
-  PerkValue,
-  StatisticValue,
 } from '@/types/cosmetics/misc'
 import type { ThemeValue } from '@/types/cosmetics/theme'
 import type { TitleValue } from '@/types/cosmetics/title'
@@ -35,10 +32,7 @@ export type KnownItemTypeKey =
   | 'profile_border_color'
   | 'theme'
   | 'profile_visual'
-  | 'profile_background'
   | 'profile_thumbnail_background'
-  | 'statistic'
-  | 'perk'
   | 'saber'
   | 'item_pedestal'
   | 'clan_title_effect'
@@ -93,11 +87,8 @@ export type ItemValue =
   | BorderShapeValue
   | BorderColorValue
   | BadgeValue
-  | ProfileBackgroundValue
   | ProfileThumbnailBackgroundValue
   | ThemeValue
-  | StatisticValue
-  | PerkValue
   | DownloadableFileValue
 
 export interface ItemResponse {

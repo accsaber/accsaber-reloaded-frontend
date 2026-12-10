@@ -89,7 +89,7 @@ onMounted(async () => {
     <WikiHeading id="slots">Slots</WikiHeading>
     <p>
       You equip one item per slot. A title, a border shape, a border color, a theme, a badge and
-      both backgrounds can all be on at once.
+      a thumbnail background can all be on at once.
     </p>
     <table>
       <thead>
@@ -109,6 +109,11 @@ onMounted(async () => {
       Swapping is free. Some items have variants (alternate looks of the same item) and you pick one
       when you equip it. Sabers and pedestals don't use a slot because they're
       files you install into Beat Saber by hand.
+    </p>
+    <p>
+      Click a title, a border or a thumbnail background in the Inventory tab and the player card next
+      to the grid puts it on before you equip anything. It works on other players' profiles and on
+      items you don't own, variants included.
     </p>
     <p>You can preview themes you don't own from your settings.</p>
 

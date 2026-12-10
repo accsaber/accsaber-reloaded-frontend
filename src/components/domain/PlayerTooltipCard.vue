@@ -9,6 +9,7 @@ import ThumbnailBackdrop from '@/components/cosmetics/thumbnails/ThumbnailBackdr
 import { pickAvatarFallback, pickAvatarUrl } from '@/utils/media';
 import { useEquippedRenderProps } from '@/composables/useEquippedRenderProps';
 import { useMiniProfile } from '@/composables/useMiniProfile';
+import type { EquippedItemsResponse } from '@/types/api/items';
 import type { UserRefDisplay } from '@/types/display';
 import { fillToCss } from '@/utils/cosmetics/interpolate'
 import { formatFixed } from '@/utils/formatters'
@@ -17,6 +18,8 @@ import { computed } from 'vue';
 
 const props = defineProps<{
   user: UserRefDisplay
+  equipped?: EquippedItemsResponse
+  lookOnly?: boolean
 }>()
 
 const { profile, loading } = useMiniProfile(() => props.user.id)
@@ -36,7 +39,7 @@ const {
   borderEffects: equippedBorderEffects,
   thumbnailValue: equippedThumbnail,
   thumbnailEffects: equippedThumbnailEffects,
-} = useEquippedRenderProps(() => profile.value?.equipped, { previewable: true })
+} = useEquippedRenderProps(() => props.equipped ?? profile.value?.equipped, { previewable: true })
 
 const thumbAttrs = computed(() => thumbnailHostAttrs(equippedThumbnail.value))
 
@@ -69,7 +72,7 @@ const cardBorder = computed(() => {
     <ThumbnailBackdrop :value="equippedThumbnail" :effects="equippedThumbnailEffects" />
     <div class="player-tooltip__content">
       <div v-if="loading" class="player-tooltip__badge player-tooltip__badge--loading" aria-hidden="true">
-        <SkeletonLoader width="96px" height="96px" />
+        <SkeletonLoader width="var(--tooltip-avatar, 96px)" height="var(--tooltip-avatar, 96px)" />
         <SkeletonLoader width="104px" height="21px" />
       </div>
       <div v-else class="player-tooltip__badge">
@@ -89,7 +92,7 @@ const cardBorder = computed(() => {
         />
       </div>
 
-      <div class="player-tooltip__info">
+      <div v-if="!lookOnly" class="player-tooltip__info">
         <div class="player-tooltip__identity">
           <span class="player-tooltip__name">{{ user.name }}</span>
           <CountryFlag :country="user.country" />
@@ -106,6 +109,7 @@ const cardBorder = computed(() => {
       </div>
 
       <RelationActions
+        v-if="!lookOnly"
         :target-user-id="user.id"
         :target-name="user.name"
         show-snipe
@@ -150,8 +154,9 @@ const cardBorder = computed(() => {
 }
 
 .player-tooltip__badge :deep(.level-badge__stack) {
-  width: 96px;
-  height: 96px;
+  width: var(--tooltip-avatar, 96px);
+  height: var(--tooltip-avatar, 96px);
+  margin: var(--tooltip-avatar-room, 0);
 }
 
 .player-tooltip__badge :deep(.level-badge__title-line) {

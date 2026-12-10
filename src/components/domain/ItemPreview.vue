@@ -14,7 +14,6 @@ import type { TitleValue } from '@/types/cosmetics/title'
 import { SUPPORTER_TIER_PALETTE } from '@/types/api/supporters'
 import {
   pickAssetUrl,
-  readBackgroundValue,
   readBadgeValue,
   readBorderColorValue,
   readBorderShapeValue,
@@ -109,24 +108,16 @@ const pedestalBeamId = `ip-beam-${Math.random().toString(36).slice(2, 9)}`
 
 const isBadge = computed(() => typeKey.value === 'badge')
 const isTitle = computed(() => isTitleItem(typeKey.value))
-const isBackground = computed(() => typeKey.value === 'profile_background')
 
 const badgeValue = computed(() => (isBadge.value ? readBadgeValue(props.item.value) : null))
 const badgeUrl = computed(() => pickAssetUrl(badgeValue.value?.asset) ?? props.item.iconUrl)
 const badgeAlt = computed(() => badgeValue.value?.asset.altText ?? props.item.name)
 
-const backgroundValue = computed(() =>
-  isBackground.value || typeKey.value === 'profile_thumbnail_background'
-    ? readBackgroundValue(props.item.value)
-    : null,
+const thumbValue = computed(() =>
+  typeKey.value === 'profile_thumbnail_background' ? readThumbnailBackgroundValue(props.item.value) : null,
 )
-const backgroundUrl = computed(() => pickAssetUrl(backgroundValue.value?.asset) ?? props.item.iconUrl)
-
-const thumbScene = computed(() =>
-  typeKey.value === 'profile_thumbnail_background'
-    ? (readThumbnailBackgroundValue(props.item.value)?.scene ?? null)
-    : null,
-)
+const thumbUrl = computed(() => pickAssetUrl(thumbValue.value?.asset) ?? props.item.iconUrl)
+const thumbScene = computed(() => thumbValue.value?.scene ?? null)
 
 const themeValue = computed<ThemeValue | null>(() =>
   typeKey.value === 'theme' ? readThemeValue(props.item.value) : null,
@@ -152,21 +143,6 @@ const titleFitStyle = computed(() => (titleScale.value < 1 ? { transform: `scale
 const titleAuraStyle = computed(() => ({
   '--title-aura-x': titleValue.value?.aura?.enabled ? `${TITLE_AURA_PAD.x}em` : '0em',
 }))
-
-const PERK_RE = /^([+-]\d+)/
-const perkAmount = computed<string | null>(() => {
-  if (typeKey.value !== 'perk') return null
-  const fromName = props.item.name.match(PERK_RE)
-  if (fromName) return fromName[1]
-  const fromDesc = props.item.description?.match(PERK_RE)
-  return fromDesc ? fromDesc[1] : null
-})
-
-const isPinnedPerk = computed(() => {
-  if (typeKey.value !== 'perk') return false
-  const haystack = `${props.item.name} ${props.item.description ?? ''}`.toLowerCase()
-  return haystack.includes('pinned')
-})
 
 const iconMode = computed(
   () =>
@@ -245,57 +221,6 @@ const fallbackInitial = computed(() => props.item.name.charAt(0).toUpperCase())
       <span class="item-preview__theme-accent" />
     </span>
 
-    <svg
-      v-else-if="typeKey === 'perk' && isPinnedPerk && perkAmount"
-      class="item-preview__pin"
-      viewBox="0 0 50 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <line x1="12" y1="17" x2="12" y2="22" />
-      <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" />
-      <text
-        x="28"
-        y="14"
-        font-size="11"
-        font-weight="700"
-        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-        fill="currentColor"
-        stroke="none"
-        text-anchor="start"
-        dominant-baseline="middle"
-      >{{ perkAmount }}</text>
-    </svg>
-
-    <span
-      v-else-if="typeKey === 'perk' && perkAmount"
-      class="item-preview__medal"
-    >
-      <span class="item-preview__medal-text">{{ perkAmount }}</span>
-    </span>
-
-    <svg
-      v-else-if="typeKey === 'statistic'"
-      class="item-preview__stat-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <line x1="4" y1="20" x2="4" y2="12" />
-      <line x1="10" y1="20" x2="10" y2="6" />
-      <line x1="16" y1="20" x2="16" y2="14" />
-      <line x1="22" y1="20" x2="22" y2="9" />
-      <line x1="2" y1="22" x2="22" y2="22" />
-    </svg>
-
     <span v-else-if="typeKey === 'profile_thumbnail_background'" class="item-preview__thumb">
       <ThumbnailSceneRenderer
         v-if="thumbScene"
@@ -303,23 +228,14 @@ const fallbackInitial = computed(() => props.item.name.charAt(0).toUpperCase())
         :scene="thumbScene"
       />
       <img
-        v-else-if="backgroundUrl"
+        v-else-if="thumbUrl"
         class="item-preview__thumb-layer item-preview__thumb-img"
-        :src="backgroundUrl"
+        :src="thumbUrl"
         :alt="item.name"
         loading="lazy"
         decoding="async"
       />
     </span>
-
-    <img
-      v-else-if="isBackground && backgroundUrl"
-      class="item-preview__img item-preview__img--cover"
-      :src="backgroundUrl"
-      :alt="item.name"
-      loading="lazy"
-      decoding="async"
-    />
 
     <CrateIcon v-else-if="typeKey === 'crate'" class="item-preview__crate" :value="crateValue" />
 
@@ -403,14 +319,6 @@ const fallbackInitial = computed(() => props.item.name.charAt(0).toUpperCase())
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-.item-preview__img--cover {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  object-fit: cover;
 }
 
 .item-preview__thumb {
@@ -516,45 +424,6 @@ const fallbackInitial = computed(() => props.item.name.charAt(0).toUpperCase())
 .item-preview__theme-bg { background: var(--color-surface, var(--bg-surface)); width: 100%; }
 .item-preview__theme-surface { background: var(--color-elevated, var(--bg-elevated)); width: 70%; }
 .item-preview__theme-accent { background: var(--color-accent, var(--accent-overall)); width: 40%; }
-
-.item-preview__pin {
-  width: 80%;
-  aspect-ratio: 50 / 24;
-  color: var(--cell-accent, var(--tier-gold));
-  overflow: visible;
-}
-
-.item-preview__medal {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 70%;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 30% 30%,
-    color-mix(in srgb, var(--cell-accent, var(--tier-gold)) 100%, transparent),
-    color-mix(in srgb, var(--cell-accent, var(--tier-gold)) 60%, var(--bg-base)) 70%
-  );
-  border: 2px solid color-mix(in srgb, var(--cell-accent, var(--tier-gold)) 80%, var(--bg-overlay));
-  box-shadow:
-    inset 0 -2px 4px rgba(0, 0, 0, 0.3),
-    inset 0 2px 4px rgba(255, 255, 255, 0.2);
-}
-
-.item-preview__medal-text {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--bg-base);
-  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
-}
-
-.item-preview__stat-icon {
-  width: 60%;
-  aspect-ratio: 1 / 1;
-  color: var(--cell-accent, var(--info));
-}
 
 .item-preview__crate {
   width: 66%;

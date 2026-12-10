@@ -9,6 +9,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery'
 defineProps<{
   detailOpen: boolean
   detailTitle?: string
+  wide?: boolean
 }>()
 
 defineEmits<{ closeDetail: [] }>()
@@ -18,12 +19,18 @@ const narrow = useMediaQuery(INVENTORY_NARROW_QUERY)
 
 <template>
   <div class="inv-layout">
-    <div class="inv-layout__main">
-      <slot v-if="$slots.empty" name="empty" />
-      <div v-else class="inv-layout__grid">
-        <slot />
+    <div class="inv-layout__main" :class="{ 'inv-layout__main--folder': $slots.tabs }">
+      <slot name="tabs" />
+      <div class="inv-layout__panel" :class="{ 'inv-layout__panel--folder': $slots.tabs }">
+        <slot name="toolbar" />
+        <div class="inv-layout__body">
+          <slot v-if="$slots.empty" name="empty" />
+          <div v-else class="inv-layout__grid" :class="{ 'inv-layout__grid--wide': wide }">
+            <slot />
+          </div>
+        </div>
+        <slot name="footer" />
       </div>
-      <slot name="footer" />
     </div>
 
     <BaseModal v-if="narrow" :open="detailOpen" :title="detailTitle" @close="$emit('closeDetail')">
@@ -48,13 +55,53 @@ const narrow = useMediaQuery(INVENTORY_NARROW_QUERY)
 .inv-layout__main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
   min-width: 0;
+}
+
+.inv-layout__main--folder {
+  min-height: calc(100vh - var(--navbar-height) - var(--space-md) * 2);
+}
+
+.inv-layout__panel {
+  --inv-cols: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.inv-layout__panel--folder {
+  padding: var(--space-md);
+  background: var(--bg-surface);
+  border-radius: 0 var(--radius-card) var(--radius-card) var(--radius-card);
+  --cell-bg: var(--bg-base);
+  --inv-cols: 8;
+  --inv-rows: 4;
+  --inv-wide-cols: 4;
+  --inv-wide-rows: 8;
+  --inv-height: calc(
+    (100cqw - (var(--inv-cols) - 1) * var(--space-md)) / var(--inv-cols) * var(--inv-rows)
+      + (var(--inv-rows) - 1) * var(--space-md)
+  );
+  flex: 1;
+  container-type: inline-size;
+}
+
+.inv-layout__panel--folder .inv-layout__body {
+  min-height: var(--inv-height);
+}
+
+.inv-layout__panel--folder .inv-layout__grid--wide {
+  --cell-aspect: auto;
+  grid-template-columns: repeat(var(--inv-wide-cols), 1fr);
+  grid-auto-rows: calc(
+    (var(--inv-height) - (var(--inv-wide-rows) - 1) * var(--space-sm)) / var(--inv-wide-rows)
+  );
+  gap: var(--space-sm);
 }
 
 .inv-layout__grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(var(--inv-cols), 1fr);
   gap: var(--space-md);
 }
 
@@ -65,7 +112,9 @@ const narrow = useMediaQuery(INVENTORY_NARROW_QUERY)
 
 .inv-layout__detail {
   position: sticky;
-  top: calc(var(--navbar-height, 64px) + var(--space-md));
+  top: calc(var(--navbar-height) + var(--space-md));
+  max-height: calc(100vh - var(--navbar-height) - var(--space-md) * 2);
+  overflow-y: auto;
 }
 
 @media (max-width: 1023px) {
@@ -73,14 +122,32 @@ const narrow = useMediaQuery(INVENTORY_NARROW_QUERY)
     grid-template-columns: 1fr;
   }
 
-  .inv-layout__grid {
-    grid-template-columns: repeat(4, 1fr);
+  .inv-layout__panel {
+    --inv-cols: 4;
+  }
+
+  .inv-layout__main--folder {
+    min-height: 0;
+  }
+
+  .inv-layout__panel--folder {
+    --inv-cols: 6;
+    --inv-rows: 6;
+    --inv-wide-cols: 3;
+    --inv-wide-rows: 11;
   }
 }
 
 @media (max-width: 639px) {
-  .inv-layout__grid {
-    grid-template-columns: repeat(3, 1fr);
+  .inv-layout__panel {
+    --inv-cols: 3;
+  }
+
+  .inv-layout__panel--folder {
+    --inv-cols: 4;
+    --inv-rows: 8;
+    --inv-wide-cols: 2;
+    --inv-wide-rows: 16;
   }
 }
 </style>

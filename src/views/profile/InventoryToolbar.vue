@@ -21,6 +21,7 @@ const props = defineProps<{
   isOwnProfile: boolean
   canOfferTrade: boolean
   selectMode: boolean
+  typeFilter: boolean
   balance: number | null
 }>()
 
@@ -101,7 +102,7 @@ function clearFilters() {
         </template>
         <ItemFilterPanel v-model:rarities="rarities" v-model:type-keys="typeKeys"
           v-model:modifier-keys="modifierKeys" v-model:collection-ids="collectionIds" v-model:duplicates="duplicates"
-          v-model:equipped="equipped" show-held :type-groups="typeGroups"
+          v-model:equipped="equipped" show-held :type-groups="typeFilter ? typeGroups : []"
           :modifier-options="modifierOptions" :collection-options="collectionOptions"
           :has-active-filters="hasActiveFilters" @clear="clearFilters" />
       </FilterPopover>

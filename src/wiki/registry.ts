@@ -972,7 +972,6 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'border color',
           'badge',
           'theme',
-          'profile background',
           'thumbnail background',
           'variant',
           'variants',

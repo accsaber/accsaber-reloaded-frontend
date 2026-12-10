@@ -5,7 +5,6 @@ import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import CategoryTabs from '@/components/domain/CategoryTabs.vue'
 import UserCampaignsPanel from '@/components/domain/UserCampaignsPanel.vue'
 import { useAppearance } from '@/composables/useAppearance'
-import { useEquippedRenderProps } from '@/composables/useEquippedRenderProps'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useQueryParams } from '@/composables/useQueryParams'
 import { useSupporter } from '@/composables/useSupporter'
@@ -15,7 +14,7 @@ import { useInventoryStore } from '@/stores/inventory'
 import { useRelationsStore } from '@/stores/relations'
 import type { EquippedItemsResponse, UserItemResponse } from '@/types/api/items'
 import type { LevelResponse, StatsDiffResponse, UserAllStatisticsResponse, UserCategoryStatisticsResponse, UserResponse, UserScoresParams } from '@/types/api/users'
-import type { CategoryCode } from '@/types/display'
+import type { CategoryCode, UserRefDisplay } from '@/types/display'
 import { STANDARD_PIN_SLOTS, SUPPORTER_PIN_SLOTS } from '@/utils/constants'
 import { pickAvatarUrl } from '@/utils/media'
 import { tableNaturalWidth } from '@/utils/tableLayout'
@@ -51,6 +50,14 @@ const isBlockedByMe = computed(() => relationsStore.hasRelation(userId.value, 'b
 
 const user = ref<UserResponse | null>(null)
 const userAvatarUrl = computed(() => pickAvatarUrl(user.value))
+const userRef = computed<UserRefDisplay>(() => ({
+  id: userId.value,
+  name: user.value?.name ?? '',
+  avatarUrl: user.value?.avatarUrl ?? null,
+  cdnAvatarUrl: user.value?.cdnAvatarUrl ?? null,
+  country: user.value?.country ?? null,
+  clan: user.value?.clan ?? null,
+}))
 const level = ref<LevelResponse | null>(null)
 const stats = ref<UserCategoryStatisticsResponse[]>([])
 const xpStats = ref<UserAllStatisticsResponse | null>(null)
@@ -82,19 +89,7 @@ const equipped = computed<EquippedItemsResponse>(() => {
   return localEquipped.value
 })
 
-const {
-  backgroundValue: equippedBackgroundValue,
-  backgroundUrl: equippedBackgroundUrl,
-  backgroundIsVideo: equippedBackgroundIsVideo,
-  backgroundImageUrl: equippedBackgroundImageUrl,
-  backgroundStyle: equippedBackgroundStyle,
-} = useEquippedRenderProps(equipped, { previewable: true })
-
 const scorePlayer = computed(() => ({ user: user.value, level: level.value, equipped: equipped.value }))
-
-const equippedBackgroundFitClass = computed(() =>
-  equippedBackgroundValue.value?.fit ? `profile-page__bg-equipped--${equippedBackgroundValue.value.fit}` : '',
-)
 
 const { setQuery, queryRef } = useQueryParams()
 
@@ -119,6 +114,7 @@ function setTab(tab: string) {
     sort: undefined,
     order: undefined,
     unowned: undefined,
+    slot: undefined,
     inventoryHighlight: undefined,
   })
 }
@@ -316,27 +312,10 @@ watch(activeCategory, () => {
 
     <template v-else>
       <div class="profile-page__bg">
-        <video
-          v-if="equippedBackgroundIsVideo && equippedBackgroundUrl"
-          class="profile-page__bg-equipped"
-          :class="equippedBackgroundFitClass"
-          :src="equippedBackgroundUrl"
-          :style="equippedBackgroundStyle"
-          autoplay
-          loop
-          muted
-          playsinline
-        />
-        <div
-          v-else-if="equippedBackgroundImageUrl"
-          class="profile-page__bg-equipped"
-          :class="equippedBackgroundFitClass"
-          :style="{ ...equippedBackgroundStyle, backgroundImage: `url(${equippedBackgroundImageUrl})` }"
-        />
-        <div v-else class="profile-page__bg-image" :style="{ backgroundImage: `url(${userAvatarUrl})` }" />
+        <div class="profile-page__bg-image" :style="{ backgroundImage: `url(${userAvatarUrl})` }" />
       </div>
 
-      <ProfileHero v-model:name-draft="edit.name" :user="user" :user-id="userId" :avatar-url="userAvatarUrl"
+      <ProfileHero v-model:name-draft="edit.name" :user="user" :user-id="userId" :user-ref="userRef" :avatar-url="userAvatarUrl"
         :level="level" :equipped="equipped" :stats-diff="statsDiff" :badges="ownedBadges"
         :supporter-state="supporterState" :is-self-profile="isSelfProfile" :is-blocked-by-me="isBlockedByMe"
         :editing="edit.editing && isSelfProfile" :saving="edit.saving" :edit-error="edit.error"
@@ -385,7 +364,7 @@ watch(activeCategory, () => {
             :is-self-profile="isSelfProfile" :pinned-ids="pinnedMilestoneIds"
             :can-pin-more="canPinMoreMilestones" :pin-pending="milestonePinPending"
             @pin-toggle="onMilestonePinToggle" />
-          <ProfileInventoryTab v-if="activeTab === 'inventory'" :user-id="userId" :avatar-url="userAvatarUrl" />
+          <ProfileInventoryTab v-if="activeTab === 'inventory'" :user-id="userId" :user-ref="userRef" :equipped-items="equipped" />
           <UserCampaignsPanel v-if="activeTab === 'campaigns'" :user-id="userId" />
         </div>
 
@@ -495,38 +474,6 @@ watch(activeCategory, () => {
   opacity: 0.7;
   -webkit-mask-image: radial-gradient(ellipse 65% 70% at 50% 35%, transparent 0%, rgba(0, 0, 0, 0.4) 55%, black 90%);
   mask-image: radial-gradient(ellipse 65% 70% at 50% 35%, transparent 0%, rgba(0, 0, 0, 0.4) 55%, black 90%);
-}
-
-.profile-page__bg-equipped {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  object-fit: cover;
-}
-
-.profile-page__bg-equipped--cover {
-  background-size: cover;
-  object-fit: cover;
-}
-
-.profile-page__bg-equipped--contain {
-  background-size: contain;
-  object-fit: contain;
-}
-
-.profile-page__bg-equipped--tile {
-  background-size: auto;
-  background-repeat: repeat;
-}
-
-.profile-page__bg-equipped--center {
-  background-size: auto;
-  background-position: center;
-  object-fit: none;
 }
 
 @media (max-width: 767px) {

@@ -1,23 +1,6 @@
-import type { AssetSet, ItemVariant, VisualEffect } from './common'
-import type { ModifierEffectSpec } from './effects'
+import type { AssetSet, ItemVariant } from './common'
 
 export type BackgroundFit = 'cover' | 'contain' | 'tile' | 'center'
-
-export type BackgroundBlendMode =
-  | 'normal' | 'multiply' | 'screen' | 'overlay' | 'darken' | 'lighten'
-  | 'color-dodge' | 'color-burn' | 'hard-light' | 'soft-light'
-  | 'difference' | 'exclusion' | 'hue' | 'saturation' | 'color' | 'luminosity'
-
-export interface ProfileBackgroundValue {
-  asset: AssetSet
-  fit?: BackgroundFit
-  opacity?: number
-  blendMode?: BackgroundBlendMode
-  filters?: VisualEffect[]
-  parallax?: { depth?: number; [k: string]: unknown }
-  fx?: ModifierEffectSpec
-  variants?: ItemVariant[]
-}
 
 export interface FacetVaultScene {
   type: 'facet_vault'

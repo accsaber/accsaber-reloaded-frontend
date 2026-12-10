@@ -8,6 +8,7 @@ const props = withDefaults(defineProps<{
   loading?: boolean
   refreshing?: boolean
   placeholders?: number
+  quick?: boolean
   as?: string
 }>(), {
   placeholders: 3,
@@ -25,11 +26,12 @@ const { shown, cascade, isStale, isPlaceholder, renderKey } = useRowSwap(() => p
   refreshing: () => props.refreshing,
   placeholders: () => props.placeholders,
   slides: false,
+  quick: props.quick,
 })
 </script>
 
 <template>
-  <component :is="as" class="stagger" :style="{ '--n': shown.length }" :aria-busy="loading">
+  <component :is="as" class="stagger" :style="{ '--n': shown.length, '--stagger-total': quick ? 'var(--dur-fast)' : undefined }" :aria-busy="loading">
     <template v-for="(item, i) in shown" :key="renderKey(item, i)">
       <slot v-if="isPlaceholder(item)" name="placeholder" :index="i" />
       <slot v-else :item="item" :index="i"

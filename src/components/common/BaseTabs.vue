@@ -5,7 +5,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 const props = withDefaults(defineProps<{
   tabs: Tab[]
   modelValue: string
-  variant?: 'underline' | 'segmented'
+  variant?: 'underline' | 'segmented' | 'folder'
   columns?: number
   label?: string
   idPrefix?: string
@@ -198,6 +198,35 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 .base-tabs--segmented .base-tabs__tab--active {
+  color: var(--text-primary);
+}
+
+.base-tabs--folder {
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.base-tabs--folder .base-tabs__indicator {
+  height: var(--tab-h);
+  background: var(--bg-surface);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.base-tabs--folder .base-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  min-height: calc(var(--control-h) + var(--space-sm));
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.base-tabs--folder .base-tabs__tab--active {
   color: var(--text-primary);
 }
 

@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import BaseButton from '@/components/common/BaseButton.vue'
-import BorderComposition from '@/components/domain/BorderComposition.vue'
-import CrateContentsList from '@/components/domain/CrateContentsList.vue'
-import CrateModifierList from '@/components/domain/CrateModifierList.vue'
 import CratePreviewModal from '@/components/domain/CratePreviewModal.vue'
 import FragmentedItem from '@/components/cosmetics/effects/FragmentedItem.vue'
 import ItemPreview from '@/components/domain/ItemPreview.vue'
-import ModifierChip from '@/components/domain/ModifierChip.vue'
+import HintTooltip from '@/components/common/HintTooltip.vue'
 import ModifierCompositions from '@/components/cosmetics/effects/ModifierCompositions.vue'
 import { useItemEffects } from '@/composables/useItemEffects'
 import { useItemTypeStore } from '@/stores/itemTypes'
 import { useThemeStore } from '@/stores/theme'
-import type { BorderColorValue, BorderShapeValue } from '@/types/cosmetics/border'
 import type {
   CrateContentResponse,
   CrateModifierResponse,
@@ -23,12 +19,8 @@ import type { ItemVariant } from '@/types/cosmetics/common'
 import { formatEssence } from '@/utils/essence'
 import { formatRelativeDate } from '@/utils/formatters'
 import { displayItemName, isEquippableTypeKey, isTitleItem, obtainableUntilSentence, rarityClass, readItemVariants, readTrait, resolveItemVariant } from '@/utils/items'
-import {
-  readBorderColorValue,
-  readBorderShapeValue,
-  readThemeValue,
-} from '@/utils/cosmetics/readers'
-import { computed, ref } from 'vue'
+import { readThemeValue } from '@/utils/cosmetics/readers'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps<{
   userItem: UserItemResponse | null
@@ -47,9 +39,7 @@ const props = defineProps<{
   crateEffects?: UnusualEffectResponse[]
   crateEffectsLoading?: boolean
   ownedItemIds?: Set<string>
-  equippedBorderShape?: BorderShapeValue | null
-  equippedBorderColor?: BorderColorValue | null
-  avatarUrl?: string | null
+  hideArt?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -90,11 +80,18 @@ const activeThemeMode = computed<boolean | null>(() => {
   if (active === JSON.stringify(tv.tokens)) return false
   return null
 })
+const previewVariantKey = defineModel<string | null>('previewVariantKey', { default: null })
+
+watch(() => props.userItem?.linkId, () => {
+  previewVariantKey.value = null
+})
+
 const itemVariants = computed<ItemVariant[] | null>(() =>
   item.value ? readItemVariants(item.value.value) : null,
 )
 const activeVariantKey = computed<string | null>(() => {
-  if (!itemVariants.value || !props.equipped) return null
+  if (!itemVariants.value) return null
+  if (!props.equipped) return previewVariantKey.value
   return props.equippedVariantKey ?? itemVariants.value[0]?.key ?? null
 })
 const previewItem = computed<ItemResponse | null>(() => {
@@ -108,28 +105,7 @@ const previewItem = computed<ItemResponse | null>(() => {
   }
 })
 
-const isBorderShapeItem = computed(() => item.value?.typeKey === 'profile_border_shape')
-const isBorderColorItem = computed(() => item.value?.typeKey === 'profile_border_color')
-
-const selectedShapeValue = computed<BorderShapeValue | null>(() =>
-  isBorderShapeItem.value && previewItem.value ? readBorderShapeValue(previewItem.value.value) : null,
-)
-const selectedColorValue = computed<BorderColorValue | null>(() =>
-  isBorderColorItem.value && previewItem.value ? readBorderColorValue(previewItem.value.value) : null,
-)
-
-const compositionShape = computed<BorderShapeValue | null>(() =>
-  isBorderShapeItem.value ? selectedShapeValue.value : (props.equippedBorderShape ?? null),
-)
-const compositionColor = computed<BorderColorValue | null>(() =>
-  isBorderColorItem.value ? selectedColorValue.value : (props.equippedBorderColor ?? null),
-)
-
-const showComposition = computed(() =>
-  props.canManage && (isBorderShapeItem.value || isBorderColorItem.value),
-)
-
-const { modifiers, effectLayers, fragmentSpec, overlayLayers, tokenCtx, accent } = useItemEffects(
+const { effectLayers, fragmentSpec, overlayLayers, tokenCtx, accent } = useItemEffects(
   () => props.userItem,
 )
 const unusualEffect = computed(() => props.userItem?.unusualEffect ?? null)
@@ -187,20 +163,23 @@ interface ChoiceGroup {
 
 const choiceGroups = computed<ChoiceGroup[]>(() => {
   const linkId = props.userItem?.linkId
-  if (!linkId || props.locked) return []
+  if (!linkId) return []
   const groups: ChoiceGroup[] = []
-  if (itemVariants.value && showEquipActions.value) {
+  if (itemVariants.value) {
     groups.push({
       label: 'Variant',
       options: itemVariants.value.map((variant) => ({
         key: variant.key,
         label: variant.label,
         active: activeVariantKey.value === variant.key,
-        pick: () => emit('selectVariant', linkId, variant.key),
+        pick: () => {
+          if (showEquipActions.value) emit('selectVariant', linkId, variant.key)
+          else previewVariantKey.value = variant.key
+        },
       })),
     })
   }
-  if (themeModes.value) {
+  if (themeModes.value && !props.locked) {
     groups.push({
       label: 'Theme mode',
       options: themeModes.value.map((mode) => ({
@@ -213,28 +192,30 @@ const choiceGroups = computed<ChoiceGroup[]>(() => {
   }
   return groups
 })
-const showActions = computed(() => showEquipActions.value || showDownload.value || showDisintegrate.value)
+const showActions = computed(() => isCrate.value || showEquipActions.value || showDownload.value || showDisintegrate.value)
 const obtainableSentence = computed(() =>
   item.value ? obtainableUntilSentence(item.value) : null,
 )
 const hasMetaRows = computed(() => {
-  if (!props.locked) return true
-  return (
-    item.value?.unlockLevel != null || !!item.value?.requirement || !!obtainableSentence.value
-  )
+  if (props.locked) return item.value?.unlockLevel != null || !!item.value?.requirement
+  return pbCount.value != null || !!unusualEffect.value || quantity.value > 1 || !!props.userItem?.crate
 })
 
 const sourceLabel = computed(() => {
   if (!props.userItem) return ''
   if (props.sourceLabel) return props.sourceLabel
   switch (props.userItem.source) {
-    case 'milestone': return 'Milestone reward'
-    case 'milestone_set': return 'Milestone set reward'
-    case 'campaign_milestone': return 'Campaign reward'
-    case 'level': return `Level ${props.userItem.sourceId ?? '?'} reward`
-    case 'trade': return 'Acquired via trade'
+    case 'milestone': return 'Earned from a milestone'
+    case 'milestone_set': return 'Earned from a milestone set'
+    case 'campaign_milestone':
+    case 'campaign_difficulty':
+    case 'campaign_completion': return 'Earned in a campaign'
+    case 'level': return `Unlocked at level ${props.userItem.sourceId ?? '?'}`
+    case 'trade': return 'Got in a trade'
     case 'manual': return 'Awarded by staff'
-    default: return props.userItem.source
+    case 'crate_drop': return 'Opened from a crate'
+    case 'supporter_tier': return 'Given for supporting'
+    default: return 'Awarded'
   }
 })
 
@@ -243,18 +224,11 @@ const sourceLabel = computed(() => {
 <template>
   <div v-if="userItem && item" class="inv-detail">
     <div
+      v-if="!hideArt"
       class="inv-detail__art"
       :class="[rarityClass(item.rarity), { 'inv-detail__art--title-fx': isTitleItem(item.typeKey) }]"
     >
-      <BorderComposition
-        v-if="showComposition"
-        :shape="compositionShape"
-        :color="compositionColor"
-        :avatar-url="avatarUrl"
-        :effects="effectLayers"
-        :context="tokenCtx"
-      />
-      <FragmentedItem v-else-if="fragmentSpec" :item="previewItem ?? item" :spec="fragmentSpec" :selected="true" />
+      <FragmentedItem v-if="fragmentSpec" :item="previewItem ?? item" :spec="fragmentSpec" :selected="true" />
       <ItemPreview v-else :item="previewItem ?? item" :effects="effectLayers" :context="tokenCtx" :selected="true" />
       <ModifierCompositions
         v-for="layer in overlayLayers"
@@ -267,55 +241,102 @@ const sourceLabel = computed(() => {
     </div>
 
     <div class="inv-detail__head">
-      <h3 class="section-title" :style="itemNameStyle">
-        <span v-if="locked" class="inv-detail__name-lock" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="5" y="11" width="14" height="10" rx="2" ry="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
+      <div class="inv-detail__title-row">
+        <h3 class="section-title" :style="itemNameStyle">
+          {{ fullItemName }}
+        </h3>
+        <span v-if="!locked && userItem.serialNumber != null" class="inv-detail__serial">
+          #{{ userItem.serialNumber }}
         </span>
-        {{ fullItemName }}
-      </h3>
+      </div>
       <span class="inv-detail__kind">
         <span class="rarity-text" :class="rarityClass(item.rarity)">{{ item.rarity }}</span>
         {{ typeName }}
+        <HintTooltip v-if="locked" variant="bare" as="span" text="Not in your inventory">
+          <template #trigger>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" ry="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </template>
+        </HintTooltip>
+        <HintTooltip v-else-if="untradeable" variant="bare" as="span" text="Can't be traded or sold">
+          <template #trigger>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 7h11l-3-3M16 17H5l3 3M4 4l16 16" />
+            </svg>
+          </template>
+        </HintTooltip>
       </span>
+    </div>
+
+    <div v-if="showActions" class="inv-detail__actions">
+      <div class="inv-detail__actions-row">
+        <BaseButton
+          v-if="showOpenCrate"
+          variant="primary"
+          size="md"
+          :loading="busy"
+          :disabled="!crateReady"
+          @click="$emit('openCrate', userItem.linkId)"
+        >
+          Open crate
+        </BaseButton>
+        <BaseButton v-if="isCrate" size="md" @click="openPreview">Preview</BaseButton>
+
+        <BaseButton
+          v-if="showDownload"
+          variant="primary"
+          size="md"
+          :loading="downloading"
+          @click="$emit('download', userItem.linkId)"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download
+        </BaseButton>
+
+        <BaseButton
+          v-if="showEquipActions && !equipped"
+          variant="primary"
+          size="md"
+          :loading="busy"
+          @click="$emit('equip', userItem.linkId)"
+        >
+          Equip
+        </BaseButton>
+        <BaseButton
+          v-else-if="showEquipActions && canUnequip"
+          size="md"
+          :loading="busy"
+          @click="$emit('unequip', item.typeKey)"
+        >
+          Unequip
+        </BaseButton>
+        <BaseButton v-else-if="showEquipActions" size="md" disabled>Equipped</BaseButton>
+
+        <BaseButton
+          v-if="showDisintegrate"
+          variant="destructive"
+          size="md"
+          :disabled="equipped || busy"
+          @click="$emit('disintegrate', userItem.linkId)"
+        >
+          Disintegrate
+          <span class="inv-detail__essence-yield">· +{{ formatEssence(disintegrateEssence) }}</span>
+        </BaseButton>
+      </div>
+      <p v-if="showCrateEmptyNote" class="caption">Crates without revealed content cannot be opened.</p>
     </div>
 
     <p v-if="item.description" class="inv-detail__description">{{ item.description }}</p>
     <p v-for="trait in traits" :key="trait" class="caption">{{ trait }}</p>
-
-    <div v-if="isCrate" class="inv-detail__crate-open-row">
-      <BaseButton
-        v-if="showOpenCrate"
-        variant="primary"
-        size="md"
-        :loading="busy"
-        :disabled="!crateReady"
-        @click="$emit('openCrate', userItem.linkId)"
-      >
-        Open crate
-      </BaseButton>
-
-      <BaseButton size="md" @click="openPreview">Preview</BaseButton>
-    </div>
-
-    <p v-if="showCrateEmptyNote" class="inv-detail__crate-open-note">Crates without revealed content cannot be opened.</p>
-
-    <CrateContentsList
-      v-if="isCrate"
-      :contents="crateContents ?? []"
-      :loading="crateContentsLoading"
-      :owned-item-ids="ownedItemIds"
-    />
-
-    <CrateModifierList
-      v-if="isCrate && item"
-      :modifiers="crateModifiers ?? []"
-      :crate-id="item.id"
-      :loading="crateModifiersLoading"
-    />
 
     <CratePreviewModal
       v-if="isCrate"
@@ -363,15 +384,6 @@ const sourceLabel = computed(() => {
         </div>
       </template>
       <template v-else>
-        <div class="inv-detail__row">
-          <dt>{{ modifiers.length > 1 ? 'Modifiers' : 'Modifier' }}</dt>
-          <dd>
-            <div v-if="modifiers.length" class="inv-detail__chips">
-              <ModifierChip v-for="m in modifiers" :key="m.id" :modifier="m" />
-            </div>
-            <span v-else>-</span>
-          </dd>
-        </div>
         <div v-if="pbCount != null" class="inv-detail__row">
           <dt>PB Counter</dt>
           <dd class="inv-detail__mono">{{ pbCount }}</dd>
@@ -383,18 +395,6 @@ const sourceLabel = computed(() => {
         <div v-if="quantity > 1" class="inv-detail__row">
           <dt>Quantity</dt>
           <dd class="inv-detail__mono">x{{ quantity }}</dd>
-        </div>
-        <div v-if="userItem.serialNumber != null" class="inv-detail__row">
-          <dt>Serial</dt>
-          <dd class="inv-detail__mono">#{{ userItem.serialNumber }}</dd>
-        </div>
-        <div v-if="untradeable" class="inv-detail__row">
-          <dt>Source</dt>
-          <dd>{{ sourceLabel }}</dd>
-        </div>
-        <div v-if="untradeable" class="inv-detail__row">
-          <dt>Trading</dt>
-          <dd>Untradeable</dd>
         </div>
         <div v-if="userItem.crate" class="inv-detail__row">
           <dt>Collection</dt>
@@ -417,81 +417,13 @@ const sourceLabel = computed(() => {
             </button>
           </dd>
         </div>
-        <div class="inv-detail__row">
-          <dt>Awarded</dt>
-          <dd>{{ formatRelativeDate(userItem.awardedAt) }}</dd>
-        </div>
-        <div v-if="userItem.reason" class="inv-detail__row">
-          <dt>Reason</dt>
-          <dd>{{ userItem.reason }}</dd>
-        </div>
       </template>
-      <div v-if="obtainableSentence" class="inv-detail__row">
-        <dt>Availability</dt>
-        <dd>{{ obtainableSentence }}</dd>
-      </div>
     </dl>
-
-    <div v-if="locked" class="inv-detail__state">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="5" y="11" width="14" height="10" rx="2" ry="2" />
-        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-      </svg>
-      Not in your inventory
-    </div>
 
     <p v-if="!locked && item.deprecated" class="inv-detail__notice">This item is no longer given out</p>
 
-    <div v-if="showActions" class="inv-detail__actions">
-      <div class="inv-detail__actions-row">
-        <BaseButton
-          v-if="showDownload"
-          variant="primary"
-          size="md"
-          :loading="downloading"
-          @click="$emit('download', userItem.linkId)"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          Download
-        </BaseButton>
-
-        <BaseButton
-          v-if="showEquipActions && !equipped"
-          variant="primary"
-          size="md"
-          :loading="busy"
-          @click="$emit('equip', userItem.linkId)"
-        >
-          Equip
-        </BaseButton>
-        <BaseButton
-          v-else-if="showEquipActions && canUnequip"
-          size="md"
-          :loading="busy"
-          @click="$emit('unequip', item.typeKey)"
-        >
-          Unequip
-        </BaseButton>
-        <BaseButton v-else-if="showEquipActions" size="md" disabled>Equipped</BaseButton>
-
-        <BaseButton
-          v-if="showDisintegrate"
-          variant="destructive"
-          size="md"
-          :disabled="equipped || busy"
-          @click="$emit('disintegrate', userItem.linkId)"
-        >
-          Disintegrate
-          <span class="inv-detail__essence-yield">· +{{ formatEssence(disintegrateEssence) }}</span>
-        </BaseButton>
-      </div>
-    </div>
+    <p v-if="obtainableSentence" class="caption">{{ obtainableSentence }}</p>
+    <p v-if="!locked" class="caption">{{ userItem.reason || sourceLabel }} {{ formatRelativeDate(userItem.awardedAt) }}</p>
   </div>
 
   <div v-else class="inv-detail inv-detail--empty">
@@ -548,7 +480,24 @@ const sourceLabel = computed(() => {
   gap: var(--space-xs);
 }
 
+.inv-detail__title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.inv-detail__serial {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  color: var(--text-secondary);
+}
+
 .inv-detail__kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
   font-size: var(--text-caption);
   color: var(--text-secondary);
 }
@@ -615,13 +564,6 @@ const sourceLabel = computed(() => {
   font-family: var(--font-mono);
 }
 
-.inv-detail__chips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  justify-content: flex-end;
-}
-
 .inv-detail__choices {
   display: flex;
   flex-wrap: wrap;
@@ -679,37 +621,7 @@ const sourceLabel = computed(() => {
   flex-wrap: wrap;
 }
 
-.inv-detail__crate-open-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-}
-
-.inv-detail__crate-open-note {
-  margin-top: var(--space-xs);
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
-}
-
 .inv-detail__essence-yield {
   font-variant-numeric: tabular-nums;
-}
-
-.inv-detail__name-lock {
-  display: inline-flex;
-  align-items: center;
-  margin-right: var(--space-xs);
-  color: var(--text-secondary);
-  vertical-align: -2px;
-}
-
-.inv-detail__state {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: var(--space-xs);
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
 }
 </style>

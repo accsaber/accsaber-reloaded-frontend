@@ -2,9 +2,6 @@ import { usePreviewStore } from '@/stores/preview'
 import type { EquippedItemsResponse } from '@/types/api/items'
 import { buildEffectLayers } from '@/utils/cosmetics/effectLayers'
 import {
-  pickAssetUrl,
-  pickVideoOrAssetUrl,
-  readBackgroundValue,
   readBorderColorValue,
   readBorderShapeValue,
   readThumbnailBackgroundValue,
@@ -64,21 +61,6 @@ export function useEquippedRenderProps(
     ),
   )
 
-  const backgroundValue = computed(() =>
-    readBackgroundValue(equipped.value.profile_background?.item.value),
-  )
-  const backgroundUrl = computed(() => pickVideoOrAssetUrl(backgroundValue.value?.asset))
-  const backgroundIsVideo = computed(() => !!backgroundValue.value?.asset.video)
-  const backgroundImageUrl = computed(() => pickAssetUrl(backgroundValue.value?.asset))
-  const backgroundStyle = computed<Record<string, string> | undefined>(() => {
-    const bg = backgroundValue.value
-    if (!bg) return undefined
-    const style: Record<string, string> = {}
-    if (bg.opacity != null) style.opacity = String(bg.opacity)
-    if (bg.blendMode) style.mixBlendMode = bg.blendMode
-    return style
-  })
-
   return {
     equipped,
     titleValue,
@@ -88,10 +70,5 @@ export function useEquippedRenderProps(
     borderEffects,
     thumbnailValue,
     thumbnailEffects,
-    backgroundValue,
-    backgroundUrl,
-    backgroundIsVideo,
-    backgroundImageUrl,
-    backgroundStyle,
   }
 }
