@@ -28,10 +28,10 @@ const MODIFIER_ROWS: WikiCompareRow[] = [
       it as it was. Faster Song, Ghost Notes and the others are only there for your own enjoyment.
     </p>
 
-    <WikiHeading id="the-list">Every modifier</WikiHeading>
+    <WikiHeading id="the-list">Modifier List</WikiHeading>
     <WikiCompareTable :columns="COLUMNS" :rows="MODIFIER_ROWS" />
 
-    <WikiHeading id="banned">Why four of them are banned</WikiHeading>
+    <WikiHeading id="banned">Banned Modifiers</WikiHeading>
     <p>
       No Obstacles, No Bombs, Slower Song and Small Notes either make accuracy easier than the map
       intends or change what a clean cut means. Plays with any of these get no AP and don't show on

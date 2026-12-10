@@ -107,8 +107,8 @@ onMounted(async () => {
       </tbody>
     </table>
     <p>
-      Swapping is free and instant. Some items have variants which are alternate looks of the same
-      item and you pick one when you equip it. Sabers and pedestals don't use a slot because they're
+      Swapping is free. Some items have variants (alternate looks of the same item) and you pick one
+      when you equip it. Sabers and pedestals don't use a slot because they're
       files you install into Beat Saber by hand.
     </p>
     <p>You can preview themes you don't own from your settings.</p>
@@ -147,18 +147,18 @@ onMounted(async () => {
       to ever get a title your copy is number 11 for good.
     </p>
     <p>
-      The first five copies of anything get Founder's for free and it's added automatically the
-      moment you get your serial.
+      The first five copies of anything get Founder's for free and it's added automatically when you
+      get your serial.
     </p>
     <p>
       A Strange item counts every ranked personal best you set while it's equipped. The count stays
       on that copy permanently and taking the item off freezes the number.
     </p>
 
-    <WikiHeading id="bench">Try it</WikiHeading>
+    <WikiHeading id="bench">Item Bench</WikiHeading>
     <p>
       Here's a real item from the live catalog. Switch items to see the rarities, stack modifiers on
-      and drag the serial to 5 or lower to watch Founder's get added:
+      and drag the serial to 5 or lower to see Founder's get added:
     </p>
     <WikiItemBench
       v-if="benchReady"
@@ -172,7 +172,7 @@ onMounted(async () => {
     </p>
     <SkeletonLoader v-else variant="card" />
 
-    <WikiHeading id="bound">Locked to you</WikiHeading>
+    <WikiHeading id="bound">Untradeable Items</WikiHeading>
     <p>
       Level unlocks, milestone rewards, official campaign rewards and event rewards are bound to the
       account that got them. You can't trade them, you can't list them on the market and breaking

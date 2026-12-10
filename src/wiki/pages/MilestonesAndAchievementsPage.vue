@@ -50,17 +50,16 @@ onMounted(async () => {
       ranks.
     </p>
     <p>
-      Achievements exist for fun. They ask for wacky scores or silly conditions that nobody gets by
-      accident while grinding. Pausing on an accuracy map has one and so does submitting two scores
-      on the same map in a single day.
+      Achievements are for fun. They ask for wacky scores or silly conditions like pausing on an
+      accuracy map or submitting two scores on the same map in a single day.
     </p>
     <p>
-      Both are in the same sets, both have a tier and both give XP the moment you complete them.
+      Both are in the same sets, both have a tier and both give XP when you complete them.
     </p>
 
     <p>
-      Here's the real board with live data. Pick any set and watch it complete one entry at a time
-      until the set bonus comes in after the last one. If you're logged in it counts your own
+      Here's the real board with live data. Pick any set to see it complete one by one, with the set
+      bonus at the end. If you're logged in it counts your own
       completions.
     </p>
 
@@ -84,7 +83,7 @@ onMounted(async () => {
 
     <WikiHeading id="sets">Sets and the set bonus</WikiHeading>
     <p>
-      Every milestone belongs to a set which is a themed group. Finish all of them and you get the
+      Every milestone belongs to a set (a themed group). Finish all of them and you get the
       set bonus on top of the XP you already got. It's usually worth more than any single entry in
       the set.
     </p>

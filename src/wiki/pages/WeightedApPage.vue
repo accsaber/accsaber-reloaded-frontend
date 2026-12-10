@@ -46,7 +46,7 @@ const formatWeight = (position: number) => {
       multiplied by what its spot counts for and then all of that added together.
     </p>
 
-    <WikiHeading id="sandbox">Add a play and watch your total</WikiHeading>
+    <WikiHeading id="sandbox">Sandbox</WikiHeading>
     <p>
       Here's a sample profile. Slide the raw AP of a new play and watch what happens to the
       total. A play that ends up in the middle of your list only counts for what that spot is
@@ -59,18 +59,12 @@ const formatWeight = (position: number) => {
       much raw AP one new play needs to raise your total by 1.
     </p>
 
-    <WikiHeading id="per-category">Each category has its own list</WikiHeading>
+    <WikiHeading id="per-category">Per-Category Totals</WikiHeading>
     <p>
       Your True Acc plays only compete with your other True Acc plays and it's the same for
-      Tech Acc. The same 900 raw AP play can be fifth on a stacked True Acc list and add a few
+      any other category. The same 900 raw AP play can be fifth on a stacked True Acc list and add a few
       hundred or be number one on a nearly empty Tech Acc list and add all 900. Your Overall
       total is the three category totals added together.
-    </p>
-
-    <WikiHeading id="never-down">Your total never goes down</WikiHeading>
-    <p>
-      A score that's worse than your best on a map is saved in your history and still gives XP.
-      It never replaces your better play and it can't lower your total.
     </p>
   </WikiProse>
 </template>

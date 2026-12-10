@@ -127,11 +127,6 @@ onMounted(resolveProfile)
       Missions are built around what you can do and ask for slightly more than that. You'll find
       them in the missions menu in the navbar and on the event page during a live event.
     </p>
-    <p>
-      A mission only shows you a number like "Score 812 AP on this map." Nothing tells you where 812
-      came from, why a friend at your skill got 640 on the same map or why the tag says extreme.
-    </p>
-
     <WikiHeading id="rhythm">Dailies and weeklies</WikiHeading>
     <p>
       You get two daily missions and they reset at 4am UTC. The first of the two uses templates that
@@ -147,7 +142,7 @@ onMounted(resolveProfile)
       date so logging out and back in won't change your missions.
     </p>
 
-    <WikiHeading id="forge">Watch one get built</WikiHeading>
+    <WikiHeading id="forge">Forge</WikiHeading>
     <p>
       Hit forge and it builds a mission the way the game would, one stage at a time. You can step
       through it, jump back to any stage and pick a specific mission type. It builds against your
@@ -199,7 +194,7 @@ onMounted(resolveProfile)
 
     <WikiHeading id="snipes">Snipes</WikiHeading>
     <p>
-      Snipe missions are the only ones that put another player in front of you.
+      Snipe missions are the only ones against another player.
     </p>
     <p>
       A target AP gets worked out first the same way it would for any other map mission and that
@@ -241,14 +236,13 @@ onMounted(resolveProfile)
       above.
     </p>
     <p>
-      A slot also won't give you something pointless. A target under a score you already have gets
-      thrown out and so does one that's too small or a map whose world record is far below your
-      level. Streak missions compare you against maps of similar complexity so a map in a range
+      Some targets get thrown out too: one under a score you already have, one that's too small or a
+      map whose world record is far below your level. Streak missions compare you against maps of similar complexity so a map in a range
       you've never streaked on gets rerolled. When a template fails another one gets a turn and if
       they all fail the slot stays empty, which happens extremely rarely.
     </p>
 
-    <WikiHeading id="events">Events work differently</WikiHeading>
+    <WikiHeading id="events">Event Missions</WikiHeading>
     <p>
       Missions that show up during a live event skip all of this. Their targets are fixed by whoever
       built the event and they're the same for everyone. They unlock in weeks on a schedule and

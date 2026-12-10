@@ -34,7 +34,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'what is',
         ],
         related: ['getting-your-scores-counted', 'accuracy-and-ap', 'categories'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/WhatIsAccsaberPage.vue'),
       },
       {
@@ -63,7 +63,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'troubleshooting',
         ],
         related: ['what-is-accsaber', 'accuracy-and-ap', 'modifiers', 'score-history'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/GettingYourScoresCountedPage.vue'),
       },
     ],
@@ -76,7 +76,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
       {
         slug: 'accuracy-and-ap',
         title: 'Accuracy & AP',
-        summary: "Your accuracy and the map's complexity are all it takes to get AP. Drag the curve and watch it happen.",
+        summary: "Your accuracy and the map's complexity are all it takes to get AP.",
         keywords: [
           'ap',
           'accuracy points',
@@ -92,7 +92,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'formula',
         ],
         related: ['weighted-ap', 'what-is-accsaber', 'score-history', 'complexity-and-reweights'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/AccuracyAndApPage.vue'),
       },
       {
@@ -115,7 +115,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'per category',
         ],
         related: ['accuracy-and-ap', 'leaderboards', 'score-history', 'missions'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/WeightedApPage.vue'),
       },
       {
@@ -137,7 +137,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'fine line',
         ],
         related: ['accuracy-and-ap', 'weighted-ap', 'leaderboards'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/CategoriesPage.vue'),
       },
       {
@@ -167,7 +167,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'score not counting',
         ],
         related: ['getting-your-scores-counted', 'accuracy-and-ap', 'score-history'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ModifiersPage.vue'),
       },
       {
@@ -201,7 +201,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'gaps in ranks',
         ],
         related: ['weighted-ap', 'categories', 'score-history', 'snipes'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/LeaderboardsPage.vue'),
       },
       {
@@ -248,7 +248,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'missing attempts',
         ],
         related: ['weighted-ap', 'xp-and-levels', 'accuracy-and-ap', 'snipes', 'milestones-and-achievements', 'complexity-and-reweights'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ScoreHistoryPage.vue'),
       },
       {
@@ -282,7 +282,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'biggest gap',
         ],
         related: ['leaderboards', 'score-history', 'weighted-ap'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/SnipesPage.vue'),
       },
     ],
@@ -323,7 +323,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'pipeline',
         ],
         related: ['categories', 'accuracy-and-ap', 'ranking-criteria', 'complexity-and-reweights'],
-        updated: '2026-11-19',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/HowMapsGetRankedPage.vue'),
       },
       {
@@ -406,7 +406,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'batch reweight',
         ],
         related: ['accuracy-and-ap', 'how-maps-get-ranked', 'score-history'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ComplexityAndReweightsPage.vue'),
       },
     ],
@@ -486,7 +486,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'map too hard',
         ],
         related: ['xp-and-levels', 'weighted-ap', 'score-history', 'milestones-and-achievements', 'crates', 'events', 'clan-missions'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/MissionsPage.vue'),
       },
       {
@@ -527,7 +527,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'newest batch',
         ],
         related: ['missions', 'xp-and-levels', 'crates'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/EventsPage.vue'),
       },
       {
@@ -583,7 +583,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'the map',
         ],
         related: ['xp-and-levels', 'missions', 'score-history', 'items-and-inventory'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/MilestonesAndAchievementsPage.vue'),
       },
     ],
@@ -1014,7 +1014,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'theme preview',
         ],
         related: ['xp-and-levels', 'milestones-and-achievements', 'crates', 'essence', 'modifiers-and-effects'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ItemsAndInventoryPage.vue'),
       },
       {
@@ -1062,7 +1062,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'can i still get',
         ],
         related: ['items-and-inventory', 'missions', 'essence', 'events', 'modifiers-and-effects'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/CratesPage.vue'),
       },
       {
@@ -1106,7 +1106,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'stack',
         ],
         related: ['items-and-inventory', 'crates', 'market-and-trading'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/EssencePage.vue'),
       },
       {
@@ -1151,7 +1151,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'why does my item look different',
         ],
         related: ['items-and-inventory', 'crates'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ModifiersAndEffectsPage.vue'),
       },
       {
@@ -1200,7 +1200,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'untradeable',
         ],
         related: ['essence', 'items-and-inventory'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/MarketAndTradingPage.vue'),
       },
     ],

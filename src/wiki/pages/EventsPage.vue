@@ -15,26 +15,24 @@ const WEEK_CYCLE: WikiFlowStep[] = [
 <template>
   <WikiProse>
     <p>
-      An event is a stretch of a few weeks with its own missions, its own rewards and usually its
-      own <RouterLink to="/wiki/crates">crate</RouterLink>.
+      An event lasts a few weeks and has its own missions, its own rewards and usually its own <RouterLink to="/wiki/crates">crate</RouterLink>.
     </p>
 
     <WikiHeading id="joining">Joining</WikiHeading>
     <p>
-      An event doesn't start tracking you until you press the button on its page and nothing you
-      played before that counts for it.
+      You join an event by pressing Begin Event on its page and nothing you played before that
+      counts for it.
     </p>
     <p>
-      Joining late doesn't cost you anything else because everybody starts at week one whenever they
-      join. A player who shows up three weeks in gets the first week's missions and works forward
-      from there.
+      Everybody starts at week one whenever they join so if you join three weeks in you get the
+      first week's missions first.
     </p>
 
     <WikiHeading id="weeks">Weeks</WikiHeading>
     <WikiFlowDiagram :steps="WEEK_CYCLE" />
     <p>
-      If a week's date passed while you were still stuck on the one before it that week stays locked
-      and opens the moment you clear what you had left.
+      If a week's date passed while you were still on the one before it, that week stays locked and
+      opens when you clear what you had left.
     </p>
 
     <WikiHeading id="missions">The missions</WikiHeading>
@@ -47,15 +45,14 @@ const WEEK_CYCLE: WikiFlowStep[] = [
       batch.
     </p>
     <p>
-      A repeatable mission comes right back the moment you finish it until it reaches its cap and
-      every time you finish it you get the reward again.
+      A repeatable mission comes back when you finish it until it reaches its cap and you get the
+      reward again every time.
     </p>
 
     <WikiHeading id="community">Community missions</WikiHeading>
     <p>
-      A community mission is one goal shared by everybody on the site. It fills up from every
-      contribution at once instead of tracking you on your own and when it's complete every player
-      who contributed gets the full reward.
+      A community mission is one goal shared by everybody on the site. Everyone's plays add to it
+      and when it's complete every player who contributed gets the full reward.
     </p>
 
     <WikiHeading id="finishing">Finishing it</WikiHeading>

@@ -35,8 +35,8 @@ onMounted(async () => {
 <template>
   <WikiProse>
     <p>
-      A crate is an item like any other. It stays in your inventory with everything else you own
-      until you decide to open it and that's when you find out what you got. Opening uses it up.
+      A crate is an item like any other. It stays in your inventory until you open it and opening
+      uses it up.
     </p>
 
     <WikiHeading id="sources">Where they come from</WikiHeading>
@@ -48,9 +48,8 @@ onMounted(async () => {
       reward for reporting a bug.
     </p>
     <p>
-      The Random Active Crate isn't really a crate at all. It's a placeholder that becomes a real
-      crate the moment somebody gives it to you and what you get is whatever crate is in season that
-      day.
+      The Random Active Crate is a placeholder. When you get one it becomes whatever crate is active
+      that day.
     </p>
 
     <WikiHeading id="odds">The odds</WikiHeading>
@@ -68,43 +67,29 @@ onMounted(async () => {
     </p>
     <SkeletonLoader v-else variant="card" />
     <p>
-      Every crate has its own numbers so read the table above as one crate and not as a rule. What's
-      the same for all of them is the shape where common rewards make up most of what comes out and
-      the top of the table is rare.
+      Every crate has its own numbers and the table above is only one of them. In all of them common
+      rewards are most of what comes out.
     </p>
 
-    <WikiHeading id="modifiers">Modifiers roll separately</WikiHeading>
+    <WikiHeading id="modifiers">Modifiers</WikiHeading>
     <p>
-      The reward is one roll and the modifiers are another so they don't compete with each other.
-      Each modifier a crate has gets its own independent chance which means a single open can attach
-      two of them or none at all. Rolling Strange never costs you a shot at Holographic.
+      Modifiers are a separate roll from the reward and each one has its own chance so one open can
+      give two of them or none. <RouterLink to="/wiki/modifiers-and-effects">Item Modifiers &amp;
+      Effects</RouterLink> has how they roll, seasonal modifiers and Unusual effects included.
     </p>
-    <p>
-      Seasonal modifiers ignore which crate you're opening. Around Halloween Haunted rolls on every
-      crate you open, including ones that have nothing to do with that event. Christmas does the
-      same thing with Jolly.
-    </p>
-    <p>
-      Unusual is the one modifier that comes with something else. Rolling it picks a particle effect
-      from that crate's list and each crate has its own set of effects.
-    </p>
-
     <WikiHeading id="seasonal">Seasonal crates</WikiHeading>
     <p>
-      Seasonal crates work in a cycle with two halves that happen months apart. When an event ends
-      the next crate becomes visible and obtainable and the Random Active Crate starts pointing at
-      it but its contents stay sealed. That gap is on purpose because it gives campaign authors and
-      everybody else time to build things around a crate before anyone knows what's inside it.
+      When an event ends the next crate becomes available and the Random Active Crate becomes that
+      crate but its contents stay hidden. This is intentional as it gives campaign makers time to
+      add the crate as a reward before anyone knows what's inside.
     </p>
     <p>
-      Then its own event starts, the contents get revealed and everyone opens their crates. When
-      that event ends the crate stops being given out and the next one takes over the rotation.
+      Then its own event starts, the contents get revealed and everyone opens their crates. When that event ends
+      the crate stops being given out and the next one replaces it.
     </p>
     <p>
-      A crate leaving rotation only means you can't get it as a new reward anymore. The one already
-      in your inventory doesn't change and you can open it whenever you feel like it. Permanent
-      crates that don't depend on a season or an event are planned so the cycle above won't be the
-      only way this works forever.
+      Crates you already have don't change and you can open them whenever you want. Permanent crates
+      that don't depend on an event are planned.
     </p>
   </WikiProse>
 </template>

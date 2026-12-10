@@ -137,16 +137,14 @@ onMounted(async () => {
 
     <WikiHeading id="unusual">Unusual effects</WikiHeading>
     <p>
-      Unusual is the one modifier that comes with something else. Rolling it picks a particle effect
-      from its crate's list.
+      Unusual also gives the item a particle effect, picked from its crate's list.
     </p>
     <p>
-      Every crate has its own set of effects. Some are quiet, like dust coming off the item or
-      fireflies circling it. Some aren't, like a clawed hand reaching across it or something
-      eldritch behind it.
+      Every crate has its own set of effects, from dust coming off the item or fireflies circling it
+      to a clawed hand reaching across it.
     </p>
     <p>
-      Unusual effects get the same full screen treatment on a theme.
+      Unusual effects also go full screen on a theme.
     </p>
   </WikiProse>
 </template>

@@ -20,18 +20,18 @@ const EXAMPLES = [
 <template>
   <WikiProse>
     <p>
-      Every ranked score you set gets AP which is short for Accuracy Points. Nothing about it is
+      Every ranked score you set gets AP (Accuracy Points). Nothing about it is
       random or hidden, it's just two numbers on one curve.
     </p>
 
-    <WikiHeading id="numbers">The two numbers behind your AP</WikiHeading>
+    <WikiHeading id="numbers">Accuracy & Complexity</WikiHeading>
     <p>
-      The first one is your accuracy which is your score divided by the max score the map allows.
+      Accuracy is your score divided by the max score the map allows.
     </p>
     <p>
-      The second one is the map's complexity. That's AccSaber's own measure of how hard a map is to
-      acc on and it goes from 0 to 14. A map gets it when it's ranked and it can be reweighted after
-      a month or during a global reweight.
+      Complexity is AccSaber's own measure of how hard a map is to
+      play and it goes from 0 to 14 with one decimal place. A map gets this number assigned 
+      when it's ranked and it can be reweighted after a month or during a global reweight.
     </p>
 
     <WikiHeading id="the-curve">How accuracy becomes AP</WikiHeading>
@@ -63,8 +63,7 @@ const EXAMPLES = [
 
     <WikiHeading id="two-roads">Two ways to get big AP</WikiHeading>
     <p>
-      Both numbers multiply together so a monster accuracy on a low complexity map can be worth less
-      than a good accuracy on a high complexity one. Here are real numbers from the actual curve:
+      You can both approach a map with high accuracy and low complexity or lower accuracy and higher complexity:
     </p>
     <table>
       <thead>
@@ -93,9 +92,9 @@ const EXAMPLES = [
       The AP on a score and the AP total on your profile are related but they're not the same
       number. Each score has the raw AP from everything above. Your profile total then weights all
       your scores so your best plays count for almost everything and the rest count less the further
-      down your list they are. That's why a shiny new 40th best play barely changes your total while
-      improving your number one means way more. <RouterLink to="/wiki/weighted-ap">Weighted
-      AP</RouterLink> explains how that works.
+      down your list they are. That's why a shiny new 20th best play barely changes your total while
+      improving your top ten means way more. The <RouterLink to="/wiki/weighted-ap">Weighted
+      AP</RouterLink> page explains how that works.
     </p>
   </WikiProse>
 </template>

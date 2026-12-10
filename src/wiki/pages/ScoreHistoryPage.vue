@@ -71,7 +71,7 @@ const HISTORY_LABELS = [
       gets merged into the first.
     </p>
 
-    <WikiHeading id="xp-per-play">Why the same map gives different XP</WikiHeading>
+    <WikiHeading id="xp-per-play">XP per play</WikiHeading>
     <p>
       Every completed play gives XP and there are three amounts:
     </p>
@@ -132,7 +132,7 @@ const HISTORY_LABELS = [
 
     <WikiHeading id="rank-drift">Rank when set</WikiHeading>
     <p>
-      Each play remembers the leaderboard position it had the day you set it. The score detail shows
+      Each play saves the leaderboard position it had the day you set it. The score detail shows
       that as set as #N whenever it's different from where the play is today. The two become
       different when other people set scores above yours, when scores above yours get beaten or when
       a map leaves the ranked pool.

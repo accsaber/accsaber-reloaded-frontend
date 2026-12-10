@@ -46,8 +46,8 @@ const ROWS: WikiCompareRow[] = [
       can't outbid yourself. A bid at or above the buyout price buys the item outright.
     </p>
     <p>
-      Sniping the last second doesn't work because any bid inside the final hour pushes the end to a
-      full hour from that moment.
+      Bidding at the last second doesn't work because any bid in the final hour sets the end to a
+      full hour after that bid.
     </p>
     <p>
       When it ends the winner's essence goes to the seller in full and the item goes to the winner's

@@ -55,7 +55,7 @@ const PIPELINE: WikiFlowStep[] = [
       nickname and gets a different one on every map. You may suggest new, funny nicknames in the Discord.
     </p>
     <p>
-      A difficulty qualifies automatically the moment both conditions are met. If votes change and a
+      A difficulty qualifies automatically when both conditions are met. If votes change and a
       qualified difficulty drops below the bar it goes back into the queue.
     </p>
 

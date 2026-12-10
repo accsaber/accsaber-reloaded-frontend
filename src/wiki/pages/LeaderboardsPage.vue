@@ -13,8 +13,7 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
     <WikiHeading id="how-rank-works">How a rank is decided</WikiHeading>
     <p>
       Your rank in a category is the number of ranked players above you on <RouterLink to="/wiki/weighted-ap">total
-      AP</RouterLink> plus one. When somebody below you sets a big play and passes you both ranks
-      get recalculated immediately.
+      AP</RouterLink> plus one. When somebody below you passes you both ranks update right away.
     </p>
     <p>
       If two players have exactly the same total the one who set their best score first is placed
@@ -52,17 +51,14 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
       inventories.
     </p>
     <p>
-      None of those change your rank or your AP.
-    </p>
-    <p>
-      If you want to go after one specific player instead of the whole board that's what <RouterLink to="/wiki/snipes">snipes</RouterLink>
-      are for.
+      If you want to go after one specific player, check out <RouterLink
+      to="/wiki/snipes">snipes</RouterLink>.
     </p>
 
     <WikiHeading id="inactive">Inactive players</WikiHeading>
     <p>
-      An account gets the inactive flag from the platform your profile syncs with and it clears the
-      moment you set any score here. Your AP doesn't change while you're away.
+      An account gets the inactive flag from the platform your profile syncs with and it clears when
+      you set any score here. Your AP doesn't change while you're away.
     </p>
     <p>
       Inactive players keep their rank number so hiding them leaves gaps in the numbering.

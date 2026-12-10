@@ -1,20 +1,8 @@
 <script setup lang="ts">
 import CategoryBadge from '@/components/domain/CategoryBadge.vue'
 import type { CategoryCode } from '@/types/display'
-import WikiFlowDiagram, { type WikiFlowStep } from '@/wiki/components/WikiFlowDiagram.vue'
 import WikiHeading from '@/wiki/components/WikiHeading.vue'
 import WikiProse from '@/wiki/components/WikiProse.vue'
-
-const SCORE_FLOW: WikiFlowStep[] = [
-  { label: 'Play a ranked map', detail: 'any map in the AccSaber pool counts automatically' },
-  { label: 'Your score comes in', detail: 'the score you hit against the maximum possible' },
-  { label: 'It becomes AP', detail: 'harder maps give more for the same accuracy' },
-  {
-    label: 'You climb',
-    detail: 'your best plays add up to your rank',
-    accent: 'var(--accent-overall)',
-  },
-]
 
 const CATEGORY_FEELS: { code: CategoryCode; feel: string }[] = [
   { code: 'true_acc', feel: 'slow and deliberate maps where every single cut has room to be perfect' },
@@ -38,14 +26,8 @@ const CATEGORY_FEELS: { code: CategoryCode; feel: string }[] = [
     </p>
     <p>
       AccSaber has been part of the community for years and this site is a ground-up rebuild of the
-      original project.
-    </p>
-
-    <WikiHeading id="how-it-works">From a play to the leaderboard</WikiHeading>
-    <WikiFlowDiagram :steps="SCORE_FLOW" />
-    <p>
-      AP stands for Accuracy Points. It comes from two things: how accurate your play was and how
-      hard the map is to acc. Your total is weighted so your best plays matter the most.
+      original project, introducing milestones, missions, custom campaigns and a lot of unlockables
+      to stimulate progression.
     </p>
 
     <WikiHeading id="categories">The categories</WikiHeading>
@@ -72,9 +54,8 @@ const CATEGORY_FEELS: { code: CategoryCode; feel: string }[] = [
 
     <WikiHeading id="jumping-in">Jumping in</WikiHeading>
     <p>
-      Getting set up takes a few minutes and one mod. The <RouterLink to="/getting-started">Getting
-      Started</RouterLink> page takes you through it in three steps and once you're linked every
-      ranked map you play counts automatically.
+      The <RouterLink to="/getting-started">Getting Started</RouterLink> page takes you through the process 
+      in three steps. If you want to jump straight in, you can check out the <RouterLink to="/maps">Ranked Maps</RouterLink> directly.
     </p>
   </WikiProse>
 </template>

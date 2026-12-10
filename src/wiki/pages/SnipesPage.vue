@@ -89,23 +89,22 @@ onMounted(async () => {
     </p>
     <SkeletonLoader v-else variant="card" height="320px" />
 
-    <WikiHeading id="what-it-shows">Which maps make the list</WikiHeading>
+    <WikiHeading id="what-it-shows">Which maps show up</WikiHeading>
     <p>
       You open it from any player's profile with the button next to their ScoreSaber and BeatLeader
       links. The site looks for maps where you both have a score and they're ahead of you.
     </p>
 
-    <WikiHeading id="order">How close counts as close</WikiHeading>
+    <WikiHeading id="order">Default Order</WikiHeading>
     <p>
       By default the list starts with the closest ones. It measures closeness in accuracy instead of
       raw points because 5,000 points is nothing on a long map and a lot on a short one.
     </p>
 
-    <WikiHeading id="sorting">Sorting the list</WikiHeading>
+    <WikiHeading id="sorting">Sorting</WikiHeading>
     <p>
-      Closest first is the right order for beating somebody's score. It's a bad one for planning
-      where your next AP comes from because the map where you're 0.02% away can be worth almost
-      nothing. The sort dropdown has five orders and the arrow next to it reverses any of them.
+      Closest first is good for beating somebody's score but not for gaining AP because a map where
+      you're 0.02% away can be worth almost nothing. The sort dropdown has five orders and the arrow next to it reverses any of them.
     </p>
 
     <WikiCompareTable :columns="SORT_COLUMNS" :rows="SORT_ROWS" />
@@ -113,8 +112,8 @@ onMounted(async () => {
     <p>
       Most AP to gain is the one to use when you're chasing your own total. Leaderboard gap shows
       where they're furthest ahead of you on the map's leaderboard. A handful of old scores have no
-      rank stored and those go to the bottom whichever way you sort. The sort is saved in the
-      address bar so you can share the link with the exact view you were looking at.
+      rank stored and those go to the bottom whichever way you sort. The sort is saved in the link
+      so you can share it.
     </p>
 
     <WikiHeading id="playlist">The playlist</WikiHeading>

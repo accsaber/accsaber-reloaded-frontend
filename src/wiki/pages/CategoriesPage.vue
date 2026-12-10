@@ -26,8 +26,8 @@ const COMPARISON: { code: CategoryCode; maps: string; skill: string }[] = [
 <template>
   <WikiProse>
     <p>
-      There's more than one way to gain AP and each category gives one of those ways its own fair
-      fight. Every ranked map belongs to exactly one category and every category has its own
+      There's more than one way to gain AP. 
+      Every ranked map belongs to exactly one category and every category has its own
       leaderboard. Your plays only compete against your other plays in the same category and your
       <RouterLink to="/wiki/weighted-ap">weighted totals</RouterLink> are separate per category too.
     </p>
