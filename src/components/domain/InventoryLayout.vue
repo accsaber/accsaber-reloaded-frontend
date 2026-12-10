@@ -18,9 +18,11 @@ const narrow = useMediaQuery(INVENTORY_NARROW_QUERY)
 </script>
 
 <template>
-  <div class="inv-layout">
-    <div class="inv-layout__main" :class="{ 'inv-layout__main--folder': $slots.tabs }">
-      <slot name="tabs" />
+  <div class="inv-layout" :class="{ 'inv-layout--folder': $slots.tabs }">
+    <div class="inv-layout__main">
+      <div v-if="$slots.tabs" class="inv-layout__tabs">
+        <slot name="tabs" />
+      </div>
       <div class="inv-layout__panel" :class="{ 'inv-layout__panel--folder': $slots.tabs }">
         <slot name="toolbar" />
         <div class="inv-layout__body">
@@ -53,13 +55,25 @@ const narrow = useMediaQuery(INVENTORY_NARROW_QUERY)
 }
 
 .inv-layout__main {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
 }
 
-.inv-layout__main--folder {
-  min-height: calc(100vh - var(--navbar-height) - var(--space-md) * 2);
+.inv-layout--folder {
+  gap: 0 var(--space-lg);
+}
+
+.inv-layout--folder .inv-layout__main {
+  display: contents;
+}
+
+.inv-layout__tabs,
+.inv-layout__panel--folder {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.inv-layout--folder .inv-layout__detail {
+  grid-area: 2 / 2;
 }
 
 .inv-layout__panel {
@@ -76,13 +90,13 @@ const narrow = useMediaQuery(INVENTORY_NARROW_QUERY)
   --cell-bg: var(--bg-base);
   --inv-cols: 8;
   --inv-rows: 4;
+  min-height: calc(100vh - var(--navbar-height) - var(--space-md) * 2);
   --inv-wide-cols: 4;
   --inv-wide-rows: 8;
   --inv-height: calc(
     (100cqw - (var(--inv-cols) - 1) * var(--space-md)) / var(--inv-cols) * var(--inv-rows)
       + (var(--inv-rows) - 1) * var(--space-md)
   );
-  flex: 1;
   container-type: inline-size;
 }
 
@@ -126,11 +140,8 @@ const narrow = useMediaQuery(INVENTORY_NARROW_QUERY)
     --inv-cols: 4;
   }
 
-  .inv-layout__main--folder {
-    min-height: 0;
-  }
-
   .inv-layout__panel--folder {
+    min-height: 0;
     --inv-cols: 6;
     --inv-rows: 6;
     --inv-wide-cols: 3;

@@ -222,13 +222,13 @@ onMounted(() => {
   border-color: transparent;
 }
 
-.inventory-cell--equipped,
 .inventory-cell:hover {
   background: var(--bg-elevated);
+  transform: scale(1.02);
 }
 
-.inventory-cell:hover {
-  transform: scale(1.02);
+.inventory-cell.inventory-cell--equipped {
+  background: color-mix(in srgb, var(--accent) 20%, var(--cell-bg, var(--bg-surface)));
 }
 
 .inventory-cell--selected,
@@ -324,9 +324,15 @@ onMounted(() => {
 
 .inventory-cell__equipped {
   position: absolute;
-  top: var(--space-sm);
-  left: var(--space-sm);
-  color: var(--accent);
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: var(--space-lg);
+  height: var(--space-lg);
+  padding: var(--space-xs);
+  color: var(--bg-base);
+  background: var(--accent);
+  border-bottom-right-radius: var(--radius-card);
 }
 
 .inventory-cell__qty {
