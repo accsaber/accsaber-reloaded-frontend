@@ -30,14 +30,14 @@ function paintSkyline(g: Ctx, cols: number, t: number, near: boolean): void {
   }
 }
 
-function paintGround(g: Ctx, cols: number, scroll: number): void {
+function paintGround(g: Ctx, cols: number, scroll: number, pad: number): void {
   const s = props.scene
   for (let x = 0; x < cols; x++) {
     const phase = mod(x + scroll, SEGMENT)
     if (phase >= GAP_FROM && phase < GAP_TO) continue
     block(g, x, GROUND_ROW, 1, 1, s.turf)
     block(g, x, GROUND_ROW + 1, 1, 1, s.turfShade)
-    block(g, x, GROUND_ROW + 2, 1, PIXEL_SCENE_ROWS - GROUND_ROW - 2, (x + Math.floor(scroll)) % 6 === 0 ? s.dirtShade : s.dirt)
+    block(g, x, GROUND_ROW + 2, 1, PIXEL_SCENE_ROWS - GROUND_ROW - 2 + pad, (x + Math.floor(scroll)) % 6 === 0 ? s.dirtShade : s.dirt)
   }
 }
 
@@ -55,15 +55,16 @@ function paintHearts(g: Ctx, cols: number, scroll: number, runnerX: number, t: n
   }
 }
 
-usePixelScene(1.35, (g, cols, t) => {
+usePixelScene(1.35, (g, cols, t, pad) => {
   const s = props.scene
   const scroll = t * SPEED
   const runnerX = Math.round(cols * 0.4)
+  block(g, 0, -pad, cols, pad, s.sky[0])
   drawDitheredBands(g, cols, 1, s.sky, 0, GROUND_ROW)
   paintSkyline(g, cols, t, false)
   paintSkyline(g, cols, t, true)
-  block(g, 0, GROUND_ROW, cols, PIXEL_SCENE_ROWS - GROUND_ROW, s.near)
-  paintGround(g, cols, scroll)
+  block(g, 0, GROUND_ROW, cols, PIXEL_SCENE_ROWS - GROUND_ROW + pad, s.near)
+  paintGround(g, cols, scroll, pad)
   paintHearts(g, cols, scroll, runnerX, t)
   const phase = mod(runnerX + scroll, SEGMENT)
   const jump = phase > JUMP_FROM && phase < JUMP_TO ? Math.sin((Math.PI * (phase - JUMP_FROM)) / (JUMP_TO - JUMP_FROM)) * JUMP_HEIGHT : 0

@@ -37,10 +37,10 @@ function paintPlate(g: Ctx, ox: number, lit: boolean, t: number): void {
   }
 }
 
-function paintCoin(g: Ctx, ox: number, u: number, t: number): void {
+function paintCoin(g: Ctx, ox: number, u: number, t: number, pad: number): void {
   if (u >= DROP_S) return
   const s = props.scene
-  const y = -5 + (19 * u * u) / (DROP_S * DROP_S)
+  const y = -5 - pad + ((19 + pad) * u * u) / (DROP_S * DROP_S)
   const w = COIN_WIDTHS[Math.floor(t * 9) % 4]
   if (y >= 14) {
     block(g, ox + 21, y, 1, Math.max(0, 5 - (y - 14)), s.coin)
@@ -65,12 +65,12 @@ function paintHeart(g: Ctx, ox: number, u: number): void {
   if (q < 1) drawBurst(g, x + 1, 3, q, SPARKS, 7, 4, s.lit)
 }
 
-usePixelScene(2.2, (g, cols, t) => {
+usePixelScene(2.2, (g, cols, t, pad) => {
   const u = t % CYCLE_S
   const ox = cols < NARROW_COLS ? Math.round((cols - PLATE_W) / 2) : Math.round(cols * 0.42) - 22
-  block(g, 0, 0, cols, PIXEL_SCENE_ROWS, props.scene.wall)
+  block(g, 0, -pad, cols, PIXEL_SCENE_ROWS + pad * 2, props.scene.wall)
   paintPlate(g, ox, u > DROP_S - 0.05 && u < LIT_UNTIL_S, t)
-  paintCoin(g, ox, u, t)
+  paintCoin(g, ox, u, t, pad)
   paintHeart(g, ox, u)
 })
 </script>

@@ -13,7 +13,7 @@ const TRAVEL = 0.78
 const GLOW_FROM_ROW = 24
 const SPARKS = 5
 
-function paintHeart(g: Ctx, cols: number, t: number, i: number): void {
+function paintHeart(g: Ctx, cols: number, t: number, i: number, pad: number): void {
   const { tones, spark } = props.scene
   const period = 3.4 + sinHash01(i) * 2.8
   const local = t + sinHash01(i + 0.4) * period
@@ -24,7 +24,7 @@ function paintHeart(g: Ctx, cols: number, t: number, i: number): void {
     const p = easeOutQuart(u / TRAVEL)
     const step = Math.min(tones.length - 2, Math.floor(p * (tones.length - 1)))
     g.globalAlpha = Math.min(1, (u / TRAVEL) * 8)
-    drawSprite(g, i % 3 === 0 ? PIXEL_HEART_BIG : PIXEL_HEART, x, PIXEL_SCENE_ROWS + 1 - p * 38, { a: tones[step + 1], b: tones[step] })
+    drawSprite(g, i % 3 === 0 ? PIXEL_HEART_BIG : PIXEL_HEART, x, PIXEL_SCENE_ROWS + 1 + pad - p * (38 + pad * 2), { a: tones[step + 1], b: tones[step] })
     return
   }
   const q = (u - TRAVEL) / (1 - TRAVEL)
@@ -33,16 +33,17 @@ function paintHeart(g: Ctx, cols: number, t: number, i: number): void {
     const angle = -Math.PI / 2 + (sinHash01(i + s * 0.61 + lap) - 0.5) * Math.PI * 1.3
     const dist = easeOutQuart(q) * (3 + sinHash01(i + s * 0.17) * 4)
     const size = q < 0.3 ? 2 : 1
-    block(g, x + 1 + Math.cos(angle) * dist, 4 + Math.sin(angle) * dist, size, size, spark)
+    block(g, x + 1 + Math.cos(angle) * dist, 4 - pad + Math.sin(angle) * dist, size, size, spark)
   }
 }
 
-usePixelScene(7.3, (g, cols, t) => {
+usePixelScene(7.3, (g, cols, t, pad) => {
   const { sky, glow } = props.scene
-  block(g, 0, 0, cols, PIXEL_SCENE_ROWS, sky)
+  block(g, 0, -pad, cols, PIXEL_SCENE_ROWS + pad, sky)
   drawDitheredBands(g, cols, 1, [sky, ...glow], GLOW_FROM_ROW, PIXEL_SCENE_ROWS)
+  block(g, 0, PIXEL_SCENE_ROWS, cols, pad, glow[glow.length - 1])
   const hearts = Math.ceil(cols / COLS_PER_HEART)
-  for (let i = 0; i < hearts; i++) paintHeart(g, cols, t, i)
+  for (let i = 0; i < hearts; i++) paintHeart(g, cols, t, i, pad)
   g.globalAlpha = 1
 })
 </script>
