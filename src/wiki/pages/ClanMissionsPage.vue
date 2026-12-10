@@ -4,13 +4,13 @@ import WikiHeading from '@/wiki/components/WikiHeading.vue'
 import WikiProse from '@/wiki/components/WikiProse.vue'
 
 const SHARED: WikiCompareRow[] = [
-  { label: 'Clan scores', values: ['12 new scores'] },
-  { label: 'Clan playtime', values: ['37 plays'] },
-  { label: 'Clan XP drive', values: ['15,000 XP'] },
-  { label: 'Mission grind', values: ['15 of your own missions done'] },
-  { label: 'True Acc push', values: ['2 True Acc scores'] },
-  { label: 'Standard Acc push', values: ['5 Standard Acc scores'] },
-  { label: 'Tech Acc push', values: ['4 Tech Acc scores'] },
+  { label: 'Clan scores', values: ['12 new scores', '2 scores'] },
+  { label: 'Clan playtime', values: ['37 plays', '4 plays'] },
+  { label: 'Clan XP drive', values: ['15,000 XP', '1,500 XP'] },
+  { label: 'Mission grind', values: ['15 of your own missions done', '2 of your missions'] },
+  { label: 'True Acc push', values: ['2 True Acc scores', '1 score'] },
+  { label: 'Standard Acc push', values: ['5 Standard Acc scores', '1 score'] },
+  { label: 'Tech Acc push', values: ['4 Tech Acc scores', '1 score'] },
 ]
 </script>
 
@@ -27,10 +27,10 @@ const SHARED: WikiCompareRow[] = [
 
     <WikiHeading id="shared">Shared missions</WikiHeading>
     <p>
-      Most of them are one big counter for the whole clan that everyone's plays add to. Here are the
-      targets for a clan of 5:
+      Most of them are one big counter for the whole clan that everyone's plays add to. The targets
+      below are for a clan of 5:
     </p>
-    <WikiCompareTable :columns="['Target']" :rows="SHARED" />
+    <WikiCompareTable :columns="['Target', 'To count as helping']" :rows="SHARED" />
     <p>Bigger clans get bigger targets so a clan of 10 needs double what a clan of 5 does.</p>
     <p>
       The XP drive counts XP from plays, milestones, campaigns, events and basically every other
@@ -48,12 +48,8 @@ const SHARED: WikiCompareRow[] = [
     <WikiHeading id="rewards">Rewards</WikiHeading>
     <p>
       When the clan finishes one it gets 70 clan XP and during a season it also gets 100 standing.
-      Everyone who helped gets 150 XP and some missions drop a crate too.
-    </p>
-    <p>
-      To count as helping on a shared one you need 2 scores on Clan scores, 4 plays on Clan
-      playtime or 1,500 XP on the XP drive. Mission grind needs 2 of your missions and a category
-      push needs 1 score. The XP shows up as Clan XP on your profile.
+      Everyone who helped gets 150 XP (it shows as Clan XP on your profile) and some missions give a
+      crate too.
     </p>
     <p>If you leave the clan you're out of its missions too.</p>
   </WikiProse>

@@ -31,12 +31,12 @@ const OUTCOME_ROWS: WikiCompareRow[] = [
 
 const HISTORY_LABELS = [
   ['Current PB', 'The play your AP comes from right now.'],
-  ['Previous PB', 'This was your best once and then you beat it.'],
+  ['Previous PB', 'It was your best until you beat it.'],
   ['Worse attempt', "You finished the map and didn't beat your best."],
   ['Quit early', "You didn't reach the end of the map."],
   ['Reweighted', "The map's complexity changed so the play's AP was recalculated."],
   ['XP recomputed', "The XP formula changed so the play's XP was recalculated."],
-  ['Merged account', 'The play came over when two accounts were merged into one.'],
+  ['Merged account', 'The play is from an account that was merged into yours.'],
 ]
 </script>
 
@@ -47,17 +47,16 @@ const HISTORY_LABELS = [
       is saved below it and you can see all of them from any score on your profile.
     </p>
     <p>
-      That history only fills up if you play with the <RouterLink to="/wiki/getting-your-scores-counted">AccSaber
-      plugin</RouterLink> because the plugin is the only thing that sends the plays that weren't a
-      new best. If your scores reach the site through BeatLeader or ScoreSaber the site only sees
-      your best play on each map and any previous bests.
+      The <RouterLink to="/wiki/getting-your-scores-counted">AccSaber plugin</RouterLink> is the only source that sends
+      plays that weren't a new best. With BeatLeader or ScoreSaber we only get your best play on
+      each map and any previous bests.
     </p>
 
     <WikiHeading id="which-play-counts">Which play counts</WikiHeading>
     <p>
-      When a new play comes in it gets compared against your current best on that difficulty using
-      the score before any modifier multiplier. Accuracy and AP aren't compared. It has to beat the
-      old score and an exact tie keeps the play you already had.
+      A new play is compared against your current best on that difficulty by score, before any
+      modifier multiplier (not by accuracy or AP). It has to beat the old score so a tie keeps the
+      play you already had.
     </p>
     <WikiPlayOutcome
       :max-score="DEMO_MAX_SCORE"
@@ -66,8 +65,8 @@ const HISTORY_LABELS = [
       :initial-score="DEMO_INITIAL"
     />
     <p>
-      A play can reach the site from the plugin and then again through a <RouterLink
-      to="/wiki/getting-your-scores-counted">BeatLeader backfill</RouterLink>. The second copy
+      If a play gets to us from the plugin and then again through a <RouterLink
+      to="/wiki/getting-your-scores-counted">BeatLeader backfill</RouterLink>, the second copy
       gets merged into the first.
     </p>
 
@@ -98,22 +97,20 @@ const HISTORY_LABELS = [
       </tbody>
     </table>
     <p>
-      A big XP number is usually a first clear. Going from 94% to 96% on a map you already cleared
-      gives you XP for the 2% you gained with a boost on top. <RouterLink to="/wiki/xp-and-levels">XP
+      Going from 94% to 96% on a map you already cleared gives XP for the 2% you gained (1.5x). <RouterLink to="/wiki/xp-and-levels">XP
       &amp; Levels</RouterLink> explains where XP comes from.
     </p>
 
     <WikiHeading id="what-still-counts">Quitting early</WikiHeading>
     <WikiCompareTable :columns="OUTCOME_COLUMNS" :rows="OUTCOME_ROWS" />
     <p>
-      Quit early means a restart, a quit to menu or a fail. The plugin submits those by default and
-      you can stop it under Disable incomplete submissions in its leaderboard settings. An
-      unfinished play can't become your best or change your AP but it still gives the flat 25.
+      Quit early is a restart, a quit to menu or a fail. The plugin submits those by default and
+      you can turn that off with Disable incomplete submissions in its leaderboard settings.
     </p>
 
     <WikiHeading id="legend">Reading your history</WikiHeading>
     <p>
-      Open any score and every entry in its history has a label saying why it's there:
+      Every entry in a score's history has a label:
     </p>
     <table>
       <thead>
@@ -133,9 +130,8 @@ const HISTORY_LABELS = [
     <WikiHeading id="rank-drift">Rank when set</WikiHeading>
     <p>
       Each play saves the leaderboard position it had the day you set it. The score detail shows
-      that as set as #N whenever it's different from where the play is today. The two become
-      different when other people set scores above yours, when scores above yours get beaten or when
-      a map leaves the ranked pool.
+      it as set as #N when it's different from where the play is today. That happens when other
+      people set scores above yours, scores above yours get beaten or a map leaves the ranked pool.
     </p>
   </WikiProse>
 </template>

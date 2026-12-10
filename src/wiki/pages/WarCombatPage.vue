@@ -28,15 +28,14 @@ const DAMAGE: WikiCompareRow[] = [
       clan can be out of a war and the Founder and Commanders count too.
     </p>
     <p>
-      Guard is a shield. Hits wear it down without taking any standing. Standing only changes hands
-      when guard reaches 0 which is a break.
+      Guard is a shield and hits take it down without taking any standing. Standing is only taken when guard reaches 0 (a break).
     </p>
 
     <WikiHeading id="plays">How a play works</WikiHeading>
     <p>
       Every full play on a war map counts, even one worse than your PB, because what matters is
       beating their score. Fails and quits don't count and neither do plays with Faster Song or
-      Super Fast Song because a shorter map is just a quicker hit. In Duels a play hits one enemy
+      Super Fast Song. In Duels a play hits one enemy
       and in Berserker it hits everyone it beats.
     </p>
 
@@ -54,29 +53,27 @@ const DAMAGE: WikiCompareRow[] = [
       hits them. Hits on someone with no score never get stronger and only raise the next real hit
       as much as a chip does. Hitting them again on a map they already got hit on only keeps 40% of
       the streak bonus and 40% of that again the time after. It only builds the streak as much as a
-      chip. Spamming one map fades out fast so spread your hits across maps. The streak starts over
+      chip. Spamming one map gets weak fast so spread your hits across maps. The streak starts over
       once their guard comes back. If you're both the same skill and every hit is on a new map:
     </p>
     <WikiCompareTable :columns="['Damage', 'Guard left']" :rows="DAMAGE" />
     <p>
       Skill uses the Overall skill level from your profile. Hitting someone at twice your level
-      does double damage. Hitting someone at half your level does half. The full formula is on
+      does double damage and at half your level it does half. The full formula is on
       <RouterLink to="/wiki/war-math#hit">War Math</RouterLink>.
     </p>
     <p>
-      Two things make hits weaker. A map someone already got broken on hits them for 75% for the
+      A map someone already got broken on hits them for 75% for the
       rest of the war and 50% once it's broken them three times so you can't keep farming the same
-      person on your comfort map. And once less than half of a team is still standing, hits and
-      chips on them get weaker, down to half for the last one up. Coming back into a beaten team
-      isn't just painting a target on yourself anymore. None of this changes how much standing a
+      person on your comfort map. Once less than half of a team is still standing, hits and
+      chips on them get weaker, down to half for the last one up. None of this changes how much standing a
       break takes.
     </p>
 
     <WikiHeading id="rulesets">Rulesets</WikiHeading>
     <p>
       By default you just follow your commanders and if they haven't told you anything your plays go
-      auto. They can send you at a specific enemy or tell you to halt for a bit which means
-      your plays don't hit anyone until they lift it. Your guard still comes back when you play
+      auto. They can send you at a specific enemy or tell you to halt for a bit (your plays don't hit anyone until they lift it). Your guard still comes back when you play
       though. If you'd rather do your own thing switch to auto or pick someone yourself on the war
       page.
     </p>
@@ -105,13 +102,12 @@ const DAMAGE: WikiCompareRow[] = [
     <p>
       In Duels a play that comes close to an enemy's score without beating it chips them. A chip
       does up to 3 damage and it gets smaller the further off you are and the lower your skill is
-      next to theirs, all the way down to almost nothing. Against a 99.25, someone at the same skill
+      next to theirs. Against a 99.25, someone at the same skill
       on a 99.22 chips about 2.9, on a 98.7 about 1.6 and on a 97.7 barely 0.1. Below about 97.6 it
       doesn't chip at all. You can play with these values on your war's page.
     </p>
     <p>
-      Each chip makes the next hit on them 5% stronger so getting close still softens them up for
-      your team. Every hit or chip has a 25% chance to chip one more random enemy above you.
+      Each chip makes the next hit on them 5% stronger and every hit or chip has a 25% chance to chip one more random enemy above you.
     </p>
 
     <WikiHeading id="breaks">Breaks</WikiHeading>
@@ -128,22 +124,18 @@ const DAMAGE: WikiCompareRow[] = [
       is way weaker than the other one its players are worth more so breaking all of them once is
       always at least 45% of breaking the whole other clan. The war page shows it above that
       team's players as Outmatched with how many times more they're worth. Allies don't count for
-      that and their players never get it. Everyone also has a bounty
-      which starts at 1 and it's how much extra standing you're worth when broken. Get broken and
-      you come back with about half of it (a 1.7 comes back near 1). It grows with the damage you
-      deal, weighted by the bounty of whoever you hit, up to 1.75. Hitting a low bounty player
-      barely raises yours and hitting a high bounty player raises it more.
+      that and their players never get it. Everyone also has a bounty (starts at 1) and it's how much extra standing you're worth when broken. Get broken and
+      you come back with about half of it (a 1.7 comes back near 1). It goes up with the damage you deal, more when the player you hit has a high bounty, up to 1.75.
     </p>
     <p>
-      Nobody can hit you while you're broken. You get 100 guard back the moment you finish any play
+      Nobody can hit you while you're broken. You get 100 guard back when you finish any play
       on a war map and that same play still hits like normal. If you don't play your guard comes
-      back on its own after a week so you can't hide forever and being away for a while only costs
+      back on its own after a week so being away for a while only costs
       one break a week.
     </p>
     <p>
       That week goes faster the fewer of your team are still up. With half the team standing it's a
-      normal week. The moment you drop under half it jumps to double speed and keeps climbing to
-      3.5x for the last one standing so a week becomes two days. It's everyone's clock on the team
+      normal week. Once you drop under half it's double speed and it goes up to 3.5x for the last one standing so a week becomes two days. It's everyone's clock on the team
       even if you were broken days ago. Time you already waited always counts. The war page shows
       your team's speed and when you're back.
     </p>
@@ -155,13 +147,12 @@ const DAMAGE: WikiCompareRow[] = [
     </p>
     <p>
       If barely anyone on their team has played in the two weeks before the war, you get a lot
-      less standing and XP from breaks. Your end-of-war XP drops too. That's
-      <RouterLink to="/wiki/war-math#engagement">engagement</RouterLink>.
+      less standing and XP from breaks and your end-of-war XP drops too (<RouterLink to="/wiki/war-math#engagement">engagement</RouterLink>).
     </p>
 
-    <WikiHeading id="strategy">Playing it smart</WikiHeading>
+    <WikiHeading id="strategy">Strategy</WikiHeading>
     <p>
-      The other team has to beat your scores to hit you. Pushing your PBs on the pool during prep
+      The other team has to beat your scores to hit you so pushing your PBs on the pool during prep
       makes you harder to hit.
     </p>
     <p>

@@ -27,7 +27,7 @@ const UNLOCKS: WikiCompareRow[] = [
 
     <WikiHeading id="clan-xp">Clan XP</WikiHeading>
     <ul>
-      <li>Every ranked play a member sets gives 3 and partials don't count.</li>
+      <li>Every ranked play a member sets gives 3 XP and partials don't count.</li>
       <li>A finished clan mission gives 70.</li>
       <li>Breaking someone in a war gives 6 but in Berserker the smaller side gets less per break.</li>
       <li>Winning a war gives 345, split between the clans on the winning team.</li>

@@ -32,7 +32,7 @@ const XP_SOURCES = [
     key: 'milestone',
     color: 'var(--xp-milestone)',
     label: 'Milestones',
-    body: 'Complete one and its XP is yours for good.',
+    body: 'Each one gives XP when you complete it.',
   },
   {
     key: 'set-bonus',
@@ -96,13 +96,13 @@ onMounted(async () => {
   <WikiProse>
     <p>
       AP is about how good you are and XP is about how much you play. Pretty much everything you
-      do on AccSaber gives XP, levels never stop and some of them give you items.
+      do on AccSaber gives XP. Levels never stop and some of them give you items.
     </p>
 
     <WikiHeading id="sources">Where XP comes from</WikiHeading>
     <p>
-      XP comes from seven places and each one has its own color. They're the same colors your
-      profile uses to show where your XP came from:
+      XP comes from seven places and each one has its own color (the same colors as on your
+      profile):
     </p>
     <div class="sources">
       <div
@@ -118,8 +118,8 @@ onMounted(async () => {
 
     <WikiHeading id="score-xp">XP from a play</WikiHeading>
     <p>
-      Every play you finish starts at 25 XP and you get a bonus on top for your accuracy and the
-      map's complexity. That bonus gets even steeper near the top than the AP curve does:
+      Every play you finish gives 25 XP plus a bonus for your accuracy and the map's complexity.
+      The bonus is even steeper near the top than the AP curve:
     </p>
     <WikiCurveExplorer
       :fn="scoreXp"
@@ -146,8 +146,8 @@ onMounted(async () => {
     <WikiHeading id="ladder">Levels and what they unlock</WikiHeading>
     <p>
       Every level costs more XP than the one before it until level 100 and from there the cost
-      stays the same. Each stretch of levels has its own tier name and some levels unlock items.
-      Drag through it, this is live data:
+      stays the same. Levels are grouped in tiers with their own name and some levels unlock
+      items:
     </p>
     <WikiXpLadder
       v-if="ladderReady"

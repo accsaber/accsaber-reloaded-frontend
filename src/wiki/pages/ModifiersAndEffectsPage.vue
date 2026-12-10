@@ -93,35 +93,31 @@ onMounted(async () => {
     <WikiHeading id="rolls">How you get them</WikiHeading>
     <p>
       Most modifiers come from a <RouterLink to="/wiki/crates">crate</RouterLink> on a chance
-      separate from the reward itself. Each modifier a crate has gets its own roll so one open can
-      attach two of them and the next can attach none.
+      separate from the reward itself. Each modifier a crate has gets its own roll so one item can
+      get two of them or none.
     </p>
     <p>
-      Seasonal modifiers ignore which crate you're opening. Around Halloween Haunted rolls on every
-      crate you open, including ones with nothing to do with that event. Christmas does the same
-      with Jolly.
+      Seasonal modifiers can roll on any crate. Haunted rolls on every crate you open around
+      Halloween and Jolly does the same around Christmas.
     </p>
     <p>
-      A few modifiers never roll at all. Founder's is added automatically to the first five copies
-      of anything, Vintage is added to every existing copy the day an item gets reworked and the
+      A few modifiers don't come from crates. Founder's and Vintage are added automatically and the
       rest are given by staff.
     </p>
 
     <WikiHeading id="rendering">How the effects show up</WikiHeading>
     <p>
-      Some effects are behind the item, some are on top of it and some cut into the item itself.
-      Battle-Worn chips pieces out of the edges and adds cracks going inward from them. Haunted
-      phases the whole thing out for a couple of seconds at a time. Holographic sweeps a shimmer
-      across the surface.
+      Some effects are behind the item or on top of it and some cut into the item itself.
+      Battle-Worn chips pieces out of the edges and adds cracks going inward from them.
     </p>
     <p>
-      The effect shows up everywhere your item does: on your profile, in the inventory grid and on
-      your player card on a leaderboard.
+      The effect shows up everywhere your item does (your profile, the inventory grid, your player
+      card on a leaderboard).
     </p>
     <p>
-      A modifier on a theme you have equipped goes full screen. Battle-Worn cracks come in from the
-      edges of the page. Haunted adds a few faint ghosts floating up the page. A Haunted thumbnail
-      background gets the same ghosts in the scene behind your badge.
+      A modifier on a theme you have equipped goes full screen so Battle-Worn cracks come in from
+      the edges of the page and Haunted adds a few faint ghosts floating up. A Haunted thumbnail
+      background gets the same ghosts behind your badge.
     </p>
     <WikiItemBench
       v-if="benchReady"
@@ -131,20 +127,15 @@ onMounted(async () => {
       :max-serial="MAX_SERIAL"
     />
     <p v-else-if="benchFailed" class="mods-page__error">
-      The live example couldn't load right now. Your own inventory looks the same.
+      The live example couldn't load right now.
     </p>
     <SkeletonLoader v-else variant="card" />
 
-    <WikiHeading id="unusual">Unusual effects</WikiHeading>
+    <WikiHeading id="unusual">Unusual Effects</WikiHeading>
     <p>
-      Unusual also gives the item a particle effect, picked from its crate's list.
-    </p>
-    <p>
-      Every crate has its own set of effects, from dust coming off the item or fireflies circling it
-      to a clawed hand reaching across it.
-    </p>
-    <p>
-      Unusual effects also go full screen on a theme.
+      Unusual gives the item a particle effect picked from its crate's list. Every crate has its
+      own set of effects (dust coming off the item, fireflies circling it, a clawed hand reaching
+      across it...) and they also go full screen on a theme.
     </p>
   </WikiProse>
 </template>

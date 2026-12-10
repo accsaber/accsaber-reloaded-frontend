@@ -31,14 +31,14 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
     <p>
       Allies can join at any point in the war. Everyone in them fights apart from players who turned
       off war participation. Once the attacking or defending clan falls its team can't take any more
-      help and the allies already in are the last ones left.
+      help.
     </p>
 
-    <WikiHeading id="stake">The stake</WikiHeading>
+    <WikiHeading id="stake">Stake</WikiHeading>
     <p>
-      An ally puts at most 30% of its standing on the line and that's added on top of what its team
-      already staked. The attacking and defending clans always stake the same as each other so a
-      team with allies has more on the line than a team without.
+      An ally stakes at most 30% of its standing and that's added on top of what its team already
+      staked. The attacking and defending clans always stake the same as each other so a team with
+      allies has more staked than a team without.
     </p>
     <p>
       An ally joining doesn't change what anyone else's players are worth. Breaking an ally's player
@@ -59,8 +59,8 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
 
     <WikiHeading id="rewards">Rewards</WikiHeading>
     <p>
-      Allies fight like anyone else and their players get the same war XP. Standing they take goes
-      to their own clan. If their team wins the win's clan XP is split between the winning clans by
+      An ally's players get the same war XP as everyone else and the standing they take goes to
+      their own clan. If their team wins, the win's clan XP is split between the winning clans by
       the size of their slice and every winning clan gets the clan cosmetics.
     </p>
   </WikiProse>

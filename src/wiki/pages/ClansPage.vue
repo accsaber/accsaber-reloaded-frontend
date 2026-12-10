@@ -7,7 +7,7 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
   <WikiProse>
     <p>
       A clan is a group of up to 50 players with one tag that everyone in it gets next to their
-      name. Clans level up together, do missions together and go to war with other clans.
+      name. Clans level up and do missions together and they can go to war with other clans.
     </p>
 
     <WikiHeading id="making">Making a clan</WikiHeading>
@@ -16,9 +16,10 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
       You start as its Founder.
     </p>
     <p>
-      Names can be 3 to 32 characters. Tags are 2 to 5 letters or numbers and always show in
-      capitals. Both have to be unique. You also pick a tag color and two clan colors and you can
-      upload a square icon, even an animated GIF. The Founder can put a banner on the clan page too.
+      Names can be 3 to 32 characters and tags are 2 to 5 letters or numbers (always shown in
+      capitals). Both have to be unique. You also pick a tag color and two clan colors and you can
+      upload a square icon (animated GIFs work too). The Founder can put a banner on the clan page
+      too.
     </p>
     <p>
       You can make it <RouterLink to="/wiki/clan-wars#pacifism">pacifist</RouterLink> or close
@@ -32,7 +33,7 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
       rest get cancelled.
     </p>
     <p>
-      The clan needs a free spot for you. It gets more spots as it
+      The clan needs a free spot for you and it gets more spots as it
       <RouterLink to="/wiki/clan-levels">levels up</RouterLink>.
     </p>
     <p>
@@ -56,9 +57,9 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
 
     <WikiHeading id="disbanding">Disbanding</WikiHeading>
     <p>
-      Only the Founder can disband the clan. Everyone else can join a new clan right away. The
-      Founder still has to wait out their 14 days unless they were the only one in the clan. If
-      staff disband it the Founder doesn't wait either. Alliances end and any open wars are lost.
+      Only the Founder can disband the clan and everyone else can join a new one right away. The
+      Founder still has to wait their 14 days, unless they were the only one in the clan or staff
+      disbanded it. Alliances end and any open wars are lost.
     </p>
   </WikiProse>
 </template>

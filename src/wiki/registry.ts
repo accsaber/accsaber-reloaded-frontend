@@ -443,7 +443,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'clan xp',
         ],
         related: ['missions', 'events', 'clan-missions', 'score-history', 'leaderboards', 'milestones-and-achievements', 'items-and-inventory'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/XpAndLevelsPage.vue'),
       },
       {
@@ -623,7 +623,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'not taking requests',
         ],
         related: ['clan-ranks', 'clan-levels', 'clan-standing', 'clan-wars'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ClansPage.vue'),
       },
       {
@@ -681,7 +681,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           '50 members',
         ],
         related: ['clans', 'clan-ranks', 'clan-cosmetics', 'clan-wars', 'xp-and-levels'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ClanLevelsPage.vue'),
       },
       {
@@ -743,7 +743,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'starting in',
         ],
         related: ['clan-standing', 'clan-wars', 'clan-cosmetics'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ClanSeasonsPage.vue'),
       },
       {
@@ -769,7 +769,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'monday',
         ],
         related: ['missions', 'clan-levels', 'clan-standing', 'xp-and-levels'],
-        updated: '2026-11-17',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ClanMissionsPage.vue'),
       },
       {
@@ -815,7 +815,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'engagement',
         ],
         related: ['war-combat', 'war-math', 'coalitions', 'clan-standing', 'clan-seasons', 'alliances-and-rivals'],
-        updated: '2026-11-18',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/ClanWarsPage.vue'),
       },
       {
@@ -860,7 +860,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'take off wars',
         ],
         related: ['clan-wars', 'war-math', 'coalitions', 'clan-standing', 'clan-ranks'],
-        updated: '2026-11-18',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/WarCombatPage.vue'),
       },
       {
@@ -894,7 +894,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'size share',
         ],
         related: ['war-combat', 'clan-wars', 'clan-standing'],
-        updated: '2026-11-18',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/WarMathPage.vue'),
       },
       {
@@ -942,7 +942,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'pacifism',
         ],
         related: ['alliances-and-rivals', 'clan-wars', 'war-combat'],
-        updated: '2026-11-18',
+        updated: '2026-12-10',
         loader: () => import('@/wiki/pages/CoalitionsPage.vue'),
       },
     ],

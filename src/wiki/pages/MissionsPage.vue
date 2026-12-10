@@ -25,8 +25,8 @@ const pickNotice = computed(() =>
 )
 
 const BAND_ROWS = [
-  { label: 'How often a daily slot rolls it', values: ['30%', '40%', '25%', '5%'] },
-  { label: 'Where it aims on the leaderboard', values: ['slightly below your level', 'right at your level', 'a real stretch above it', 'the top end of what you could do'] },
+  { label: 'Chance on a daily slot', values: ['30%', '40%', '25%', '5%'] },
+  { label: 'Where it aims on the leaderboard', values: ['slightly below your level', 'right at your level', 'well above your level', 'the top end of what you could do'] },
   { label: 'Ceiling against your best play', values: ['96%', '97%', '98%', '100.5%'] },
   { label: 'Streak asked for, against your usual', values: ['half', '70%', '90%', 'all of it'] },
 ]
@@ -137,16 +137,15 @@ onMounted(resolveProfile)
       is always extreme. If you only play Tech you get one weekly.
     </p>
     <p>
-      At reset anything you finished stays finished and you keep what it gave you. Anything
-      unfinished is replaced and its progress is gone. The roll is seeded from your account and the
-      date so logging out and back in won't change your missions.
+      At reset you keep what you finished and anything unfinished is replaced, its progress is gone.
+      Your missions depend on your account and the date so logging out and back in won't change
+      them.
     </p>
 
     <WikiHeading id="forge">Forge</WikiHeading>
     <p>
-      Hit forge and it builds a mission the way the game would, one stage at a time. You can step
-      through it, jump back to any stage and pick a specific mission type. It builds against your
-      own profile by default but you can point it at anyone.
+      The forge builds a mission the way the game would, one stage at a time. It uses your own
+      profile by default but you can pick anyone.
     </p>
     <WikiMissionForge
       v-model:target="pickedUserId"
@@ -157,39 +156,34 @@ onMounted(resolveProfile)
 
     <WikiHeading id="bands">Bands</WikiHeading>
     <p>
-      The word under a mission's reward that says easy, medium, hard or extreme is its band. It's
-      the mission's own difficulty and we call it a band so you don't mix it up with map
-      difficulties like Expert+.
+      A band is the mission's own difficulty (easy, medium, hard or extreme) and it's shown under
+      the mission's reward. We call it a band so you don't mix it up with map difficulties like
+      Expert+.
     </p>
     <p>
-      The band decides where on the leaderboard the target aims, how far above your current best
-      it can go and how much XP the mission gives.
+      The band decides how hard the target is and how much XP the mission gives.
     </p>
     <WikiCompareTable
       :columns="['Easy', 'Medium', 'Hard', 'Extreme']"
       :rows="BAND_ROWS"
     />
     <p>
-      Extreme is the only band that can ask for slightly more than your best play has ever been
-      worth. It shows up on about 1 in 20 daily slots plus one guaranteed weekly slot.
+      Extreme is the only band that can ask for slightly more than your best play. If you're under
+      about 70 skill in a category the easy, medium and hard ceilings get lowered but extreme
+      doesn't.
     </p>
     <p>
-      There are three corrections on top of the table. If you're under about 70 skill in a category
-      the easy, medium and hard ceilings get lowered but extreme doesn't.
+      The map has its own ceiling too. The game looks at how you usually score on maps around that
+      complexity and won't ask for much more than that.
     </p>
     <p>
-      A second ceiling comes from the map instead of your best play. The game looks at how you
-      usually score on maps around that complexity and won't ask for much more than that.
+      If you already have a score on the map, AP and accuracy missions compare it to your best in
+      the category and the band changes with it. Having to beat one of your best plays makes the
+      band go up toward extreme and an extreme on a map you barely tried goes back down.
     </p>
     <p>
-      On AP and accuracy missions, if you already have a score on the map the game compares that
-      score to your best in the category and blends it into the rolled band. A mission that has to
-      beat one of your best plays gets pulled up toward extreme and an extreme roll on a map you
-      barely tried goes back down.
-    </p>
-    <p>
-      Personal best missions go the other way. If you've never played the map the band drops to easy
-      whatever was rolled because any score on it is a personal best.
+      On personal best missions the band is always easy if you've never played the map because any
+      score on it is a personal best.
     </p>
 
     <WikiHeading id="snipes">Snipes</WikiHeading>
@@ -197,10 +191,10 @@ onMounted(resolveProfile)
       Snipe missions are the only ones against another player.
     </p>
     <p>
-      A target AP gets worked out first the same way it would for any other map mission and that
-      number then opens a range. The floor stops the snipe from being a 2 AP gap and the ceiling
-      keeps it inside what you could hit today. Anyone whose skill is too far from yours is also
-      removed, which is 5 points on easy and up to 18 on extreme.
+      A target AP is worked out first like for any other map mission and that number sets a range.
+      The range has a floor so the snipe isn't a 2 AP gap and a ceiling so it's still something you
+      could get today. Anyone whose skill is too far from yours is also removed (5 points on easy
+      and up to 18 on extreme).
     </p>
     <p>
       Whoever is left gets ranked by how close they are to the target and one of the closest three
@@ -213,18 +207,17 @@ onMounted(resolveProfile)
 
     <WikiHeading id="rewards">Rewards</WikiHeading>
     <p>
-      Mission XP comes from a curve based on your skill level in the category. Two players with
-      the same mission get different XP, because the same mission is a different amount of work
-      for each of them. The template then applies its own multiplier and the band applies
-      another. Weeklies use a much steeper curve than dailies.
+      Mission XP comes from a curve based on your skill level in the category so two players with
+      the same mission get different XP. The template and the band each have their own multiplier
+      on top. Weeklies use a much steeper curve than dailies.
     </p>
     <p>
-      Missions can also give an item but only while a live event is running. During one roughly 1 in
-      7 missions comes with an item and difficulty has nothing to do with which ones. Before that
+      Missions can also give an item but only during a live event, where roughly 1 in 7 missions
+      comes with an item and difficulty has nothing to do with which ones. Before that
       about 1 in 5 rolls the event's crate instead.
     </p>
 
-    <WikiHeading id="fewer">When a slot comes up empty</WikiHeading>
+    <WikiHeading id="fewer">When a slot is empty</WikiHeading>
     <p>
       The most common reason is that you haven't played in the past 3 months.
     </p>
@@ -232,21 +225,21 @@ onMounted(resolveProfile)
       The other reason affects newer accounts. Every map mission starts from the AP you'd need to
       raise your total by 1 and that number decides which part of the ranked pool the map gets
       picked from. Early on that part is below the easiest ranked map so no map missions can be
-      built. This fixes itself as you set scores and you can see where the edge is in the builder
-      above.
+      built. This fixes itself as you set scores and you can see it in the forge above.
     </p>
     <p>
-      Some targets get thrown out too: one under a score you already have, one that's too small or a
-      map whose world record is far below your level. Streak missions compare you against maps of similar complexity so a map in a range
-      you've never streaked on gets rerolled. When a template fails another one gets a turn and if
-      they all fail the slot stays empty, which happens extremely rarely.
+      Targets also get thrown out if they're under a score you already have, too small or on a map
+      whose world record is far below your level. Streak missions compare you against maps of
+      similar complexity so a map in a range you've never streaked on gets rerolled. When a
+      template fails another one is tried and if they all fail the slot stays empty (extremely
+      rare).
     </p>
 
     <WikiHeading id="events">Event Missions</WikiHeading>
     <p>
       Missions that show up during a live event skip all of this. Their targets are fixed by whoever
-      built the event and they're the same for everyone. They unlock in weeks on a schedule and
-      <RouterLink to="/wiki/events">Events</RouterLink> explains how the weeks work.
+      built the event and they're the same for everyone. They unlock in weeks on a schedule and the
+      <RouterLink to="/wiki/events">Events</RouterLink> page explains how.
     </p>
   </WikiProse>
 </template>

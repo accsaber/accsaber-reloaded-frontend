@@ -4,10 +4,10 @@ import WikiHeading from '@/wiki/components/WikiHeading.vue'
 import WikiProse from '@/wiki/components/WikiProse.vue'
 
 const WEEK_CYCLE: WikiFlowStep[] = [
-  { label: 'You join', detail: 'everybody starts at week one' },
+  { label: 'You join' },
   { label: 'The week opens', detail: 'its date has arrived' },
   { label: 'You clear every mission in it', detail: "community ones don't count" },
-  { label: 'The next week opens', detail: 'and the cycle repeats' },
+  { label: 'The next week opens' },
   { label: 'You get the bonus', detail: 'once every week is done', accent: 'var(--accent-overall)' },
 ]
 </script>
@@ -15,7 +15,7 @@ const WEEK_CYCLE: WikiFlowStep[] = [
 <template>
   <WikiProse>
     <p>
-      An event lasts a few weeks and has its own missions, its own rewards and usually its own <RouterLink to="/wiki/crates">crate</RouterLink>.
+      An event lasts a few weeks and has its own missions and rewards, usually a <RouterLink to="/wiki/crates">crate</RouterLink> too.
     </p>
 
     <WikiHeading id="joining">Joining</WikiHeading>
@@ -38,15 +38,15 @@ const WEEK_CYCLE: WikiFlowStep[] = [
     <WikiHeading id="missions">The missions</WikiHeading>
     <p>
       Event missions are built by hand instead of being rolled for you so the target is the same
-      number for everybody. They don't rotate and they don't expire at 4am.
+      number for everybody. They don't rotate or expire at 4am.
     </p>
     <p>
       Some of them only exist in events, like clearing a campaign or playing maps from the newest
       batch.
     </p>
     <p>
-      A repeatable mission comes back when you finish it until it reaches its cap and you get the
-      reward again every time.
+      A repeatable mission can be finished again until it reaches its cap and you get the reward
+      every time.
     </p>
 
     <WikiHeading id="community">Community missions</WikiHeading>
@@ -57,8 +57,7 @@ const WEEK_CYCLE: WikiFlowStep[] = [
 
     <WikiHeading id="finishing">Finishing it</WikiHeading>
     <p>
-      Clearing every personal mission in every week finishes the event and gives a bonus on top of
-      everything the missions already gave.
+      Clearing every personal mission in every week finishes the event and gives a bonus.
     </p>
   </WikiProse>
 </template>

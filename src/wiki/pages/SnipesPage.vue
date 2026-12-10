@@ -16,11 +16,11 @@ interface Player {
 const SORT_COLUMNS = ['What goes to the top']
 
 const SORT_ROWS: WikiCompareRow[] = [
-  { label: 'Closest gap', values: ['your nearest miss'] },
+  { label: 'Closest gap', values: ['the smallest accuracy gap'] },
   { label: 'Most AP to gain', values: ['the biggest AP difference'] },
   { label: 'Their AP', values: ['their best scores'] },
   { label: 'Your AP', values: ['your best scores'] },
-  { label: 'Leaderboard gap', values: ['the widest rank gap'] },
+  { label: 'Leaderboard gap', values: ["the widest rank gap on the map's leaderboard"] },
 ]
 
 const authStore = useAuthStore()
@@ -73,8 +73,8 @@ onMounted(async () => {
       somebody.
     </p>
     <p>
-      Here's a preview using live scores. If you're logged in it's your own profile against the top
-      player and you can point it at anybody else instead.
+      Try it out below with live scores. If you're logged in it's your own profile against the top
+      player and you can pick anybody else instead.
     </p>
 
     <WikiSnipeBoard
@@ -110,18 +110,17 @@ onMounted(async () => {
     <WikiCompareTable :columns="SORT_COLUMNS" :rows="SORT_ROWS" />
 
     <p>
-      Most AP to gain is the one to use when you're chasing your own total. Leaderboard gap shows
-      where they're furthest ahead of you on the map's leaderboard. A handful of old scores have no
-      rank stored and those go to the bottom whichever way you sort. The sort is saved in the link
-      so you can share it.
+      Most AP to gain is the one to use when you want to gain AP yourself. Some old scores have no
+      rank and they go to the bottom whichever way you sort. The sort is saved in the link so you
+      can share it.
     </p>
 
     <WikiHeading id="playlist">The playlist</WikiHeading>
     <p>
-      The filters and sort are all kept in the file. A playlist you built on Most AP to gain shows
-      up in the game in that order and keeps it when Beat Saber resyncs. All snipes gives you the
-      entire list which gets long against somebody far ahead of you. Capping it at 20 or 50 gives
-      you the top of whatever order you picked. You can sync the playlist in-game.
+      The playlist keeps your filters and sort so one built on Most AP to gain shows up in the game
+      in that order and it stays that way when you sync it in-game. All snipes gives you the entire
+      list (long against somebody far ahead of you) and capping it at 20 or 50 gives you the top of
+      the order you picked.
     </p>
   </WikiProse>
 </template>

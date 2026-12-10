@@ -41,7 +41,7 @@ const PLUGIN_ROWS: WikiCompareRow[] = [
     <p>
       You log in on the site through Steam or BeatLeader and you can attach Discord to your account
       for community roles. You can't log in before AccSaber has seen at least one ranked score from
-      you because that first score is what creates your profile.
+      you.
     </p>
 
     <WikiHeading id="the-plugin">What the plugin adds</WikiHeading>
@@ -55,7 +55,7 @@ const PLUGIN_ROWS: WikiCompareRow[] = [
     <WikiCompareTable :columns="PLUGIN_COLUMNS" :rows="PLUGIN_ROWS" />
 
     <WikiHeading id="troubleshooting">When a score doesn't show up</WikiHeading>
-    <p>The most common reasons with the most frequent first:</p>
+    <p>The most common reasons are at the top.</p>
     <table>
       <thead>
         <tr>

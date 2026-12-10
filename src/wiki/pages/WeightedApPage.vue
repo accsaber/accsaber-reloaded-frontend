@@ -22,10 +22,10 @@ const formatWeight = (position: number) => {
       added up but your best plays count way more than the rest.
     </p>
 
-    <WikiHeading id="how-it-works">Your best plays count the most</WikiHeading>
+    <WikiHeading id="how-it-works">How much each play counts</WikiHeading>
     <p>
-      Picture your plays in a category lined up from best raw AP to worst. The one at the top
-      counts in full and each spot under it counts a bit less:
+      Your plays in a category are sorted from best raw AP to worst. The top one counts in full
+      and each spot under it counts a bit less:
     </p>
     <table>
       <thead>
@@ -48,15 +48,14 @@ const formatWeight = (position: number) => {
 
     <WikiHeading id="sandbox">Sandbox</WikiHeading>
     <p>
-      Here's a sample profile. Slide the raw AP of a new play and watch what happens to the
-      total. A play that ends up in the middle of your list only counts for what that spot is
-      worth and it pushes every play under it one spot down.
+      Try out different raw AP for a new play on this sample profile. A play in the middle of
+      your list only counts for what that spot is worth and it pushes every play under it one
+      spot down.
     </p>
     <WikiWeightSandbox :plays="SAMPLE_PLAYS" :max="900" :initial="560" />
     <p>
-      That's why a 500 AP score can add only 12 to your total. It ended up low on your list
-      where the multiplier is small. The little ? next to Total AP on your profile tells you how
-      much raw AP one new play needs to raise your total by 1.
+      A 500 AP score can add only 12 to your total when it's low on your list. The ? next to
+      Total AP on your profile shows how much raw AP a new play needs to raise your total by 1.
     </p>
 
     <WikiHeading id="per-category">Per-Category Totals</WikiHeading>

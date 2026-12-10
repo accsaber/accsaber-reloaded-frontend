@@ -41,11 +41,10 @@ onMounted(async () => {
 
     <WikiHeading id="sources">Where they come from</WikiHeading>
     <p>
-      Live events are the main way to get them because event missions can roll them and event
-      objectives give them out. Campaigns built after the previous event can also give them out.
-      Outside an event you can still get them because crates are tradeable like most items. You can
-      buy one on the market or get one in a trade with another player. Sometimes one is given as a
-      reward for reporting a bug.
+      Live events are the main way to get them. Event missions have a chance to give one and event
+      objectives give them too. Campaigns built after the previous event can also give them out.
+      Crates are tradeable like most items so outside an event you can buy one on the market or get
+      one in a trade with another player. Sometimes one is given as a reward for reporting a bug.
     </p>
     <p>
       The Random Active Crate is a placeholder. When you get one it becomes whatever crate is active

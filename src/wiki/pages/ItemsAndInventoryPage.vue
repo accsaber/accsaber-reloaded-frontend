@@ -22,7 +22,6 @@ const SLOTS = [
   { slot: 'Border color', changes: 'What that frame is filled with' },
   { slot: 'Badge', changes: 'All your badges show on your profile and the equipped one is first in the row' },
   { slot: 'Theme', changes: "The colors of the whole site while you're logged in" },
-  { slot: 'Profile background', changes: 'The image behind your profile page' },
   { slot: 'Thumbnail background', changes: 'The scene behind your small player card' },
 ]
 
@@ -136,9 +135,9 @@ onMounted(async () => {
     <WikiHeading id="modifiers">Modifiers</WikiHeading>
     <p>
       A modifier is attached to your particular copy of an item and it changes how that copy looks
-      and what it's called. Most of them come from a crate on a chance separate from the item
-      itself. <RouterLink to="/wiki/modifiers-and-effects">Item Modifiers &amp; Effects</RouterLink>
-      lists every modifier, where each one comes from and what it does.
+      and what it's called. Most of them come from a crate and have their own chance, separate from
+      the item. <RouterLink to="/wiki/modifiers-and-effects">Item Modifiers &amp; Effects</RouterLink>
+      has the full list.
     </p>
 
     <WikiHeading id="serials">Serials</WikiHeading>
@@ -152,13 +151,12 @@ onMounted(async () => {
     </p>
     <p>
       A Strange item counts every ranked personal best you set while it's equipped. The count stays
-      on that copy permanently and taking the item off freezes the number.
+      on that copy permanently and it stops going up while the item is off.
     </p>
 
     <WikiHeading id="bench">Item Bench</WikiHeading>
     <p>
-      Here's a real item from the live catalog. Switch items to see the rarities, stack modifiers on
-      and drag the serial to 5 or lower to see Founder's get added:
+      Try out different items, modifiers and serials below. Serials 5 or lower get Founder's.
     </p>
     <WikiItemBench
       v-if="benchReady"
@@ -168,16 +166,16 @@ onMounted(async () => {
       :max-serial="MAX_SERIAL"
     />
     <p v-else-if="benchFailed" class="items-page__error">
-      The item bench couldn't load right now. Your own inventory shows the same thing.
+      The item bench couldn't load right now.
     </p>
     <SkeletonLoader v-else variant="card" />
 
     <WikiHeading id="bound">Untradeable Items</WikiHeading>
     <p>
       Level unlocks, milestone rewards, official campaign rewards and event rewards are bound to the
-      account that got them. You can't trade them, you can't list them on the market and breaking
-      them down gives nothing. Everything that comes out of a crate can be traded between players
-      and is worth its full rarity value.
+      account that got them so they can't be traded or listed on the market and breaking them down
+      gives nothing. Everything that comes out of a crate can be traded between players and is worth
+      its full rarity value.
     </p>
   </WikiProse>
 </template>

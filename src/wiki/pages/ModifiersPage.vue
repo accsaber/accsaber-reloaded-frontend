@@ -33,14 +33,13 @@ const MODIFIER_ROWS: WikiCompareRow[] = [
 
     <WikiHeading id="banned">Banned Modifiers</WikiHeading>
     <p>
-      No Obstacles, No Bombs, Slower Song and Small Notes either make accuracy easier than the map
-      intends or change what a clean cut means. Plays with any of these get no AP and don't show on
-      a leaderboard.
+      No Obstacles, No Bombs, Slower Song and Small Notes make accuracy easier than the map intends
+      or change what counts as a clean cut. Plays with any of these get no AP and don't show on a
+      leaderboard.
     </p>
     <p>
-      Campaigns are the one exception because some campaign challenges ask you to play with
-      modifiers that ranked play doesn't allow. Those plays are recorded for the campaign and never
-      count for a leaderboard.
+      Campaigns are the one exception because some campaign challenges ask you to play with banned
+      modifiers. Those plays only count for the campaign.
     </p>
   </WikiProse>
 </template>

@@ -57,8 +57,7 @@ const EXAMPLES = [
       :initial-param="7"
     />
     <p>
-      The complexity slider pushes the same curve up or down so the same accuracy on a higher
-      complexity gets more AP.
+      The same accuracy on a higher complexity gets more AP.
     </p>
 
     <WikiHeading id="two-roads">Two ways to get big AP</WikiHeading>
@@ -82,16 +81,15 @@ const EXAMPLES = [
       </tbody>
     </table>
     <p>
-      The 98% on complexity 10 beats the 99% on complexity 3 so raw accuracy alone doesn't decide
-      it. But look at the last row where that same easy map at 99.5% beats everything else on the
-      table.
+      The 98% on complexity 10 beats the 99% on complexity 3 but that same easy map at 99.5% beats
+      everything else on the table.
     </p>
 
     <WikiHeading id="ap-vs-weighted">Two kinds of AP</WikiHeading>
     <p>
-      The AP on a score and the AP total on your profile are related but they're not the same
-      number. Each score has the raw AP from everything above. Your profile total then weights all
-      your scores so your best plays count for almost everything and the rest count less the further
+      The AP on a score and the AP total on your profile aren't the same number. Each score has
+      its raw AP and your profile total weights all your scores so your best plays count for almost
+      everything and the rest count less the further
       down your list they are. That's why a shiny new 20th best play barely changes your total while
       improving your top ten means way more. The <RouterLink to="/wiki/weighted-ap">Weighted
       AP</RouterLink> page explains how that works.

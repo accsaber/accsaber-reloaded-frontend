@@ -11,7 +11,7 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
       on each team.
     </p>
     <p>
-      In short, one clan declares, both pick maps, everyone gets a day or two to prep, then you fight by
+      One clan declares, both pick maps and after a day or two of prep you fight by
       setting scores on those maps until one team's stake runs out. How the fighting works is on
       <RouterLink to="/wiki/war-combat">Hits & Breaks</RouterLink>.
     </p>
@@ -26,21 +26,20 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
       <li>You can't attack a clan with less than half your standing but if they're attacking you, you can hit back no matter what.</li>
     </ul>
 
-    <WikiHeading id="stake">The stake</WikiHeading>
+    <WikiHeading id="stake">The Stake</WikiHeading>
     <p>
       Both teams put up the same amount and it comes from whichever team has less standing at stake.
       You can see each clan's bar on the war page. The stake is how much standing the war can
       change, not how much you can lose.
     </p>
     <p>
-      Hits only make your bar go down. It grows when an ally joins either team. Standing you take
-      by breaking someone goes to your clan, not back into your bar.
+      Hits only make your bar go down and it only grows when an ally joins either team. Standing you
+      take by breaking someone goes to your clan and not back into your bar.
     </p>
     <p>
       You can only lose <RouterLink to="/wiki/clan-standing#earned">earned standing</RouterLink>
-      which is the part you got this season. Your base standing comes from your members' skill and a
-      war can't change it. So even if your whole bar gets drained the worst case is going back to
-      your base.
+      (the part you got this season). Your base standing comes from your members' skill and a
+      war can't change it.
     </p>
 
     <WikiHeading id="arenas">Arenas</WikiHeading>
@@ -72,7 +71,7 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
     <WikiHeading id="phases">Phases</WikiHeading>
     <p>
       Random Pools and Modern Random skip picking unless the attacker offered Berserker. Once the
-      pool locks in, prep lasts somewhere between 24 and 48 hours picked at random. The war page
+      pool locks in, prep lasts between 24 and 48 hours (picked at random). The war page
       shows the exact start as soon as it's set and your clan chat gets a message when the pool
       locks in.
     </p>
@@ -82,22 +81,22 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
       picking for you. Any PB you set during prep is a score the enemy has to beat. You can download
       all 10 maps as a playlist.
     </p>
-    <p>Use that time to pick targets and push your PBs on maps where enemies are close.</p>
 
     <WikiHeading id="endings">Endings</WikiHeading>
-    <p>
-      If one team's stake hits 0, the other team wins. If the attacking or defending clan falls,
-      its allies keep fighting on their own and no new help can join. If the attacking or defending clan disbands
-      mid-war, the other team wins. After 28 days the team that drained more of the other's stake
-      wins. A war with no hits for 10 days ends in a draw. Retreating or the season ending also
-      ends it with no winner unless the retreating team already lost 80% of its stake.
-    </p>
+    <ul>
+      <li>If one team's stake hits 0, the other team wins.</li>
+      <li>If the attacking or defending clan falls, its allies keep fighting on their own and no new help can join.</li>
+      <li>If the attacking or defending clan disbands mid-war, the other team wins.</li>
+      <li>After 28 days the team that drained more of the other's stake wins.</li>
+      <li>A war with no hits for 10 days ends in a draw.</li>
+      <li>Retreating or the season ending also ends it with no winner unless the retreating team already lost 80% of its stake.</li>
+    </ul>
     <WikiHeading id="retreat">Retreating</WikiHeading>
     <p>
       Only the attacker's lead or Founder can retreat and defenders can't. Before the war goes
       active it ends right away. Once it's active a retreat takes 24 hours and for that day your
       team's plays don't hit anyone but the defenders can still hit you. If they've drained 80% of
-      your team's stake by the time it's up they win and anything under that ends the war with no winner. Once you call it there's no taking it back.
+      your team's stake by the time it's up they win and anything under that ends the war with no winner. You can't cancel a retreat.
     </p>
     <p>Standing that was already taken stays taken.</p>
 
@@ -122,8 +121,7 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
       fighters can get extra items.
     </p>
     <p>
-      If barely anyone on the losing team has played since two weeks before the war started, the
-      win is worth a lot less. That goes for the clan XP and the bonus standing.
+      If barely anyone on the losing team has played since two weeks before the war started, the clan XP and the bonus standing are a lot less.
     </p>
   </WikiProse>
 </template>

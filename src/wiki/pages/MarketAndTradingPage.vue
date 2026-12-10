@@ -30,9 +30,8 @@ const ROWS: WikiCompareRow[] = [
       it back if the listing ends without a buyer.
     </p>
     <p>
-      Every listing needs a starting bid, a buyout price or both. A starting bid opens an auction
-      which lasts between 30 minutes and a week. A buyout price on its own is a straight sale with
-      no timer.
+      Every listing needs a starting bid, a buyout price or both. A starting bid makes it an auction
+      (30 minutes to a week) and a buyout price on its own is a straight sale with no timer.
     </p>
     <p>
       You can have 20 listings at once and supporters have no cap. You can cancel a listing until it
@@ -56,14 +55,13 @@ const ROWS: WikiCompareRow[] = [
 
     <WikiHeading id="trades">Trades</WikiHeading>
     <p>
-      A trade is for one player. Items and essence can be on either side and you can ask for
-      specific items from their inventory as well as offering your own. You build the entire deal
-      and they accept or decline it as it is.
+      Items and essence can be on either side of a trade and you can ask for specific items from
+      their inventory as well as offering your own. You build the entire deal and they accept or
+      decline it as it is.
     </p>
     <p>
       Items in a pending trade stay in your inventory but they can't be listed, broken down or added
-      to a second trade while the offer is open. Essence on your side is reserved the same way a bid
-      reserves it.
+      to a second trade. Essence on your side is reserved like a bid.
     </p>
     <p>
       An offer nobody answers expires after 14 days.

@@ -35,18 +35,18 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
       how you get XP.
     </p>
     <p>
-      They all have the same filters. You can narrow to a single country, search for someone by
-      name, show only the people you follow or your rivals or hide inactive players. The arrow at
-      the end of each row compares where that player is now against seven days ago. A player with no
-      arrow either kept their spot or hasn't been ranked for a full week yet.
+      They all have the same filters: a single country, a search by name, only the people you follow
+      or your rivals and hiding inactive players. The arrow at the end of each row compares where
+      that player is now against seven days ago (no arrow means they kept their spot or haven't been
+      ranked for a full week yet).
     </p>
 
     <WikiHeading id="stats-boards">The other boards</WikiHeading>
     <p>
-      The Stats page has smaller boards for everything else. Some are about a single play like the
-      longest 115 streaks and the highest AP ever on one score. Some come from <RouterLink to="/wiki/score-history">score
-      history</RouterLink> and rank the most improvements overall, the most improvements on one map
-      and the most retried maps. There are also boards for the highest average AP on a map, the most
+      The Stats page has smaller boards for everything else, like the longest 115 streaks, the
+      highest AP ever on one score and the highest average AP on a map. <RouterLink
+      to="/wiki/score-history">Score history</RouterLink> has its own boards too (most improvements
+      overall, most improvements on one map and most retried maps) and then there's the most
       milestones, the largest item collections, the most crates opened and the most valuable
       inventories.
     </p>

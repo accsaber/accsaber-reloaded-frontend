@@ -15,9 +15,9 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
 
     <WikiHeading id="ranking">The ranking</WikiHeading>
     <p>
-      Clans are ranked by total <RouterLink to="/wiki/clan-standing">standing</RouterLink> which is
-      base + earned. Whatever your clan has the moment the season ends is what counts and people
-      joining or leaving right before the end still change your base.
+      Clans are ranked by total <RouterLink to="/wiki/clan-standing">standing</RouterLink> (base +
+      earned). What counts is the standing your clan has when the season ends and people joining or
+      leaving right before the end still change your base.
     </p>
     <p>Every clan gets ranked, pacifist ones too.</p>
 

@@ -54,13 +54,12 @@ onMounted(async () => {
       accuracy map or submitting two scores on the same map in a single day.
     </p>
     <p>
-      Both are in the same sets, both have a tier and both give XP when you complete them.
+      Both are in the same sets and each one has a tier and gives XP when you complete it.
     </p>
 
     <p>
-      Here's the real board with live data. Pick any set to see it complete one by one, with the set
-      bonus at the end. If you're logged in it counts your own
-      completions.
+      Pick any set below to see it complete one by one with the set bonus at the end. It's live data
+      and if you're logged in it counts your own completions.
     </p>
 
     <WikiSetWalkthrough
@@ -76,70 +75,68 @@ onMounted(async () => {
 
     <WikiHeading id="tiers">Tiers</WikiHeading>
     <p>
-      Everything on the board has a tier from Bronze up through Silver, Gold, Platinum and Diamond.
-      The tier tells you roughly how hard it is and the XP scales with it. Apex is above all of them
-      and it's used once per set collection for the ones that are supposed to look impossible.
+      Everything on the board has a tier, from Bronze to Silver, Gold, Platinum and Diamond. The tier
+      is roughly how hard it is and higher tiers give more XP. Apex is above all of them and it's used
+      once per set collection for the ones that are supposed to look impossible.
     </p>
 
     <WikiHeading id="sets">Sets and the set bonus</WikiHeading>
     <p>
-      Every milestone belongs to a set (a themed group). Finish all of them and you get the
-      set bonus on top of the XP you already got. It's usually worth more than any single entry in
-      the set.
+      Every milestone belongs to a set (a themed group). Finish the whole set and you get the set
+      bonus on top of the XP you already got and it's usually more than any single entry in the set.
     </p>
     <p>
-      You get the bonus once. If a new milestone gets added to a set you already finished you keep
-      your bonus.
+      You get the bonus once and you keep it if a new milestone gets added to a set you already
+      finished.
     </p>
 
     <WikiHeading id="the-map">The map on the milestones page</WikiHeading>
     <p>
-      The milestones page shows one set at a time and the rest are next to it as cards showing how
-      far along you are. Clicking one opens it. Families like General and Completionist stay
-      together and go roughly from easiest to hardest.
+      The milestones page shows one set at a time and the rest are cards next to it with how far
+      along you are. Click one to open it. Families like General and Completionist are together and
+      go roughly from easiest to hardest.
     </p>
     <p>
-      Inside the open set every milestone gets its own marker. The icon says what the milestone
-      measures, like a play count, a best accuracy or a rank. The frame around it shows the tier and
-      a small colored bar underneath means the milestone only counts scores from one category.
+      Every milestone in the open set has its own marker. The icon is what it measures (a play
+      count, a best accuracy, a rank...), the frame is the tier and a small colored bar underneath
+      means it only counts scores from one category.
     </p>
     <p>
-      Lines between markers show which milestones were designed to lead into each other. Nothing on
-      that map is locked so you can complete any milestone at any time in any order.
+      The lines between markers show which milestones were designed to lead into each other. Nothing
+      on that map is locked so you can complete them in any order.
     </p>
 
     <WikiHeading id="checking">When they get checked</WikiHeading>
     <p>
-      Every score you send in triggers a check, including plays that are worse than your personal
-      best. A worse attempt still counts for anything measured in plays, attempts or streaks.
+      Milestones get checked on every score you send in, even the ones worse than your personal
+      best. Those still count for anything measured in plays, attempts or streaks.
     </p>
     <p>
-      Once something is complete it stays complete. If you clear a milestone for having a 95%
-      average accuracy and then drop back to 94% you don't lose it.
+      Once something is complete it stays complete. If you get a milestone for a 95% average
+      accuracy and then drop to 94% you don't lose it.
     </p>
 
     <WikiHeading id="completion-percentage">The completion percentage</WikiHeading>
     <p>
-      Each entry shows the share of players who've completed it out of everybody who has ever set a
-      score here. Even the easiest ones are below 100% and the hard ones are a fraction of a
-      percent.
+      Each entry shows the % of players who've completed it out of everybody who has ever set a
+      score here. Even the easiest ones are below 100% and the hard ones are a fraction of a percent.
     </p>
 
     <WikiHeading id="bl-badge">The BL badge</WikiHeading>
     <p>
-      A few entries have a BL badge. Those need details that only reach us when your score comes
-      through BeatLeader, either from the mod itself or from the AccSaber plugin sending them along.
-      Pauses are the usual example and you can't get those playing through ScoreSaber alone.
+      A few entries have a BL badge. Those need details we only get when your score comes through
+      BeatLeader, from the mod itself or from the AccSaber plugin. Pauses are the usual example and
+      you can't get those with ScoreSaber alone.
     </p>
 
     <WikiHeading id="rewards">Rewards</WikiHeading>
     <p>
-      Everything on the board gives XP and that XP goes into your level the same way score XP and
-      mission XP do. Some milestones also give an item for your profile.
+      Everything on the board gives XP for your level, same as score XP and mission XP. Some
+      milestones also give an item for your profile.
     </p>
     <p>
-      Anything you've finished can be pinned to your profile like pinned scores, with three slots to
-      fill and six for supporters.
+      Anything you've finished can be pinned to your profile like pinned scores (3 slots, 6 for
+      supporters).
     </p>
   </WikiProse>
 </template>

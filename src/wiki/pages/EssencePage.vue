@@ -39,8 +39,8 @@ onMounted(async () => {
 <template>
   <WikiProse>
     <p>
-      Essence is the currency for everything item related. You can see your balance in your
-      inventory. It has no effect on your AP, your rank or your level and it's only for items.
+      Essence is the currency for everything item related and you can see your balance in your
+      inventory. It has no effect on your AP, rank or level.
     </p>
 
     <WikiHeading id="sources">Where it comes from</WikiHeading>
@@ -58,8 +58,8 @@ onMounted(async () => {
     <WikiHeading id="disintegrating">Breaking items down</WikiHeading>
     <p>
       Disintegrating an item destroys it and gives you its worth. Worth only depends on rarity (the
-      <RouterLink to="/wiki/items-and-inventory">items page</RouterLink> has the values). Add a few
-      together to see what they're worth:
+      <RouterLink to="/wiki/items-and-inventory">items page</RouterLink> has the values). Try adding
+      a few together below.
     </p>
     <WikiEssenceCalculator v-if="catalogReady" :items="grinderItems" />
     <p v-else-if="grinderFailed" class="essence-page__error">
@@ -71,32 +71,24 @@ onMounted(async () => {
       rewards) have no essence value. Anything you have equipped has to be
       unequipped first.
     </p>
-    <p>
-      You can't undo it. The item is gone and so is its serial number.
-    </p>
+    <p>You can't undo it and the serial number is gone too.</p>
 
     <WikiHeading id="held">Reserved essence</WikiHeading>
     <p>
-      Bidding on the market reserves your essence without spending it. A reserved
-      amount is still yours and still counted in your balance but you can't spend it twice while the
-      bid is up. If you get outbid you get the full amount back right away and if you win the
-      auction it becomes the payment.
+      Bidding on the market reserves your essence without spending it. Reserved essence still
+      counts in your balance but you can't spend it while the bid is up. If you get outbid you get
+      it all back right away and if you win the auction it becomes the payment.
     </p>
     <p>
-      Essence you attach to a trade offer you sent works the same way. It's reserved while the offer
-      is open and released when it's declined or cancelled.
+      Essence you attach to a trade offer you sent is reserved too while the offer is open and you
+      get it back when it's declined or cancelled.
     </p>
 
     <WikiHeading id="two-numbers">Market price and essence value</WikiHeading>
     <p>
-      A Holographic Black Hole and the plainest Black Hole anybody owns disintegrate for exactly the
-      same amount because essence value only depends on the item's rarity and modifiers don't change
-      it.
-    </p>
-    <p>
-      What the modifiers change is what another player will pay you. A rare modifier on a mythic
-      item can be worth a lot on the market and it's still worth the same essence when you
-      disintegrate it.
+      Modifiers don't change essence value (it only depends on rarity) so a Holographic Black Hole
+      disintegrates for the same amount as a plain one. They do change what another player will pay
+      you and a rare modifier on a mythic item can be worth a lot on the market.
     </p>
   </WikiProse>
 </template>

@@ -6,7 +6,7 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
 const PIPELINE: WikiFlowStep[] = [
   { label: 'Someone suggests it', detail: 'anyone can, in the Ranking Hub' },
   { label: 'It enters the queue', detail: 'the team adds it and voting opens' },
-  { label: 'The team votes', detail: 'per difficulty, out in the open' },
+  { label: 'The team votes', detail: 'per difficulty and anyone can read the votes' },
   { label: 'Qualified', detail: 'enough votes and a criteria pass' },
   { label: 'Ranked', detail: 'released with the next batch', accent: 'var(--accent)' },
 ]
@@ -45,8 +45,8 @@ const PIPELINE: WikiFlowStep[] = [
     <WikiHeading id="the-vote">The vote</WikiHeading>
     <p>
       Voting is per difficulty and not per map because one difficulty can be great while another is
-      filler. Each ranking team member votes up, down or neutral. A difficulty qualifies when it has
-      three more upvotes than downvotes and passes the criteria check. The criteria check is a
+      filler. Each ranking team member votes up, down or neutral. A difficulty qualifies automatically when
+      it has three more upvotes than downvotes and passes the criteria check. The criteria check is a
       separate vote on whether the map follows the <RouterLink to="/wiki/ranking-criteria">ranking
       criteria</RouterLink>. It's decided by simple majority and the ranking heads can override it.
     </p>
@@ -55,8 +55,8 @@ const PIPELINE: WikiFlowStep[] = [
       nickname and gets a different one on every map. You may suggest new, funny nicknames in the Discord.
     </p>
     <p>
-      A difficulty qualifies automatically when both conditions are met. If votes change and a
-      qualified difficulty drops below the bar it goes back into the queue.
+      If votes change and a qualified difficulty doesn't have enough upvotes or fails the criteria
+      check it goes back into the queue.
     </p>
 
     <WikiHeading id="complexity">Where complexity comes from</WikiHeading>

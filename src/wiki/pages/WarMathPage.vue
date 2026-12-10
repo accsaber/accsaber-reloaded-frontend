@@ -58,7 +58,7 @@ const HIT_PARAMS: WikiCompareRow[] = [
   },
   {
     label: 'Last stand',
-    values: [`1 to ${RULES.lastStandDamage}`, `1 while half their team is up, sliding to ${RULES.lastStandDamage} for the last one standing`],
+    values: [`1 to ${RULES.lastStandDamage}`, `1 while half their team is up, going down to ${RULES.lastStandDamage} for the last one standing`],
   },
 ]
 
@@ -75,7 +75,7 @@ const BREAK_PARAMS: WikiCompareRow[] = [
   { label: 'Pot', values: ['', "The smaller of the two lead clans' stakes. Same number for both teams. Allies joining don't change it"] },
   { label: 'Break share', values: [`${RULES.breakShare}`, "Breaking every player on the stronger team once, at a bounty of 1, moves 40% of the pot. A weaker team loses less per round"] },
   { label: 'Break weight', values: ['', `Their skill squared, over the stronger team's total skill squared. Same pool for both teams. An ally's players count at ${RULES.allyBreakShare} in that total. If one lead clan's players add up to less than ${RULES.minLeadWeight} of the other lead clan's they all get scaled up to it. Allies don't count for that and don't get scaled`] },
-  { label: 'Bounty', values: [`${RULES.bountyFloor} to ${RULES.bountyCap}`, 'Starts at 1. When they get broken, the next life starts halfway between the floor and what it was, then climbs toward the cap with the damage they deal, weighted by the bounty of whoever they hit'] },
+  { label: 'Bounty', values: [`${RULES.bountyFloor} to ${RULES.bountyCap}`, 'Starts at 1. When they get broken, the next life starts halfway between the floor and what it was, then goes up toward the cap with the damage they deal, weighted by the bounty of whoever they hit'] },
   { label: 'Ally share', values: [`1 or ${RULES.allyBreakShare}`, `1 for a player of the two lead clans, ${RULES.allyBreakShare} for an ally's player`] },
 ]
 
@@ -104,9 +104,10 @@ const XP_PARAMS: WikiCompareRow[] = [
     </math>
     <p>
       If they already got hit on this map since their guard came back, the hit keeps
-      {{ RULES.repeatMapShare }} of the streak bonus for every earlier hit on that map so a 400% bonus becomes 160%, then 64%.
-      It only adds to the streak like a chip. If they have no score on the map, the streak doesn't count. The hit is a flat {{ RULES.baseDamage }}, times the map penalty and last stand, nothing else. It builds the streak
-      the same as a chip. A hit never takes more than the guard they have left.
+      {{ RULES.repeatMapShare }} of the streak bonus for every earlier hit on that map (a 400% bonus becomes 160%, then 64%)
+      and it only adds to the streak like a chip. If they have no score on the map, the streak doesn't count so the hit is a flat
+      {{ RULES.baseDamage }} times the map penalty and last stand. That hit also adds to the streak like a chip.
+      A hit never takes more than the guard they have left.
     </p>
     <WikiCompareTable :columns="COLUMNS" :rows="HIT_PARAMS" />
 
@@ -120,7 +121,7 @@ const XP_PARAMS: WikiCompareRow[] = [
         <mn>{{ RULES.chipSkillExponent }}</mn>
       </msup>
     </math>
-    <p>The last stand factor scales chips too. There's no minimum. A chip near the edge of the window does almost nothing.</p>
+    <p>The last stand factor scales chips too. There's no minimum so a chip near the edge of the window does almost nothing.</p>
     <WikiCompareTable :columns="COLUMNS" :rows="CHIP_PARAMS" />
 
     <WikiHeading id="break">Standing on a break</WikiHeading>
@@ -135,11 +136,12 @@ const XP_PARAMS: WikiCompareRow[] = [
       <msup><mi>e</mi><mrow><mo>−</mo><mtext>damage dealt</mtext><mo>/</mo><mn>{{ RULES.bountyDamageScale }}</mn></mrow></msup>
     </math>
     <p>
-      The pot is one number for the whole war. The same skill costs the same on both teams unless one lead clan is under the {{ RULES.minLeadWeight }} floor. A break can't move more than what's left in their clan's
-      slice. Your clan gets that amount times their team's engagement. Start is 1 if they've never
-      been broken this war. After a break it's {{ RULES.bountyFloor }} plus {{ RULES.bountyCarry }} of whatever their
+      The pot is one number for the whole war and the same skill costs the same on both teams unless one lead clan is under the
+      {{ RULES.minLeadWeight }} floor. A break can't take more than what's left in their clan's
+      slice and your clan gets that amount times their team's engagement. Start is 1 if they've never
+      been broken this war and after a break it's {{ RULES.bountyFloor }} plus {{ RULES.bountyCarry }} of whatever their
       bounty was above {{ RULES.bountyFloor }} when they went down. Damage dealt is everything they did since
-      their last break, chips and no-score hits included. Each hit counts as its damage times the bounty of whoever it hit. The bounty also scales the break XP.
+      their last break (chips and no-score hits included) and each hit counts as its damage times the bounty of whoever it hit. The bounty also scales the break XP.
     </p>
     <WikiCompareTable :columns="COLUMNS" :rows="BREAK_PARAMS" />
 
@@ -169,7 +171,7 @@ const XP_PARAMS: WikiCompareRow[] = [
     <p>
       Your clan gets {{ RULES.breakClanXp }} clan XP per break times engagement. The winning team
       gets {{ RULES.winClanXp }} clan XP and {{ RULES.winStanding }} bonus standing, both split by slice,
-      times the losers' engagement. The bonus is new standing. The losers don't pay for it.
+      times the losers' engagement. The bonus is new standing so the losers don't pay for it.
     </p>
     <WikiCompareTable :columns="COLUMNS" :rows="XP_PARAMS" />
 
@@ -181,13 +183,13 @@ const XP_PARAMS: WikiCompareRow[] = [
         <mn>{{ RULES.sizeExponent }}</mn>
       </msup>
     </math>
-    <p>It only scales what you get out of Berserker. Damage stays the same.</p>
+    <p>It only scales what you get out of Berserker and damage stays the same.</p>
 
     <WikiHeading id="example">An example</WikiHeading>
     <p>
       Two players with the same skill keep hitting one guy. The hits do 10, 13, 16.9, 21.97 and 28.56.
-      The 6th would do 37.13. He only has 9.57 left. That hit breaks him. With no score on the map,
-      every hit would be 10 so it takes 10. On the last one standing they are 5 each. That takes 20.
+      The 6th would do 37.13 but he only has 9.57 left so that hit breaks him. With no score on the map,
+      every hit would be 10 so it takes 10. On the last one standing they are 5 each and that takes 20.
     </p>
   </WikiProse>
 </template>
