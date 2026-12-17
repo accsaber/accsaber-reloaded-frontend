@@ -69,14 +69,13 @@ onMounted(async () => {
 <template>
   <WikiProse>
     <p>
-      The snipe page gives you a Beat Saber playlist of the maps where you're closest to beating
-      somebody.
+      Pick a player and get a Beat Saber playlist with the maps where you're closest to beating
+      them.
     </p>
     <p>
-      Try it out below with live scores. If you're logged in it's your own profile against the top
-      player and you can pick anybody else instead.
+      These are live scores, yours against the top player if you're logged in. You can change who
+      it's against.
     </p>
-
     <WikiSnipeBoard
       v-if="sniper && target"
       :sniper-id="sniper.id"
@@ -89,38 +88,28 @@ onMounted(async () => {
     </p>
     <SkeletonLoader v-else variant="card" height="320px" />
 
-    <WikiHeading id="what-it-shows">Which maps show up</WikiHeading>
+    <WikiHeading id="what-it-shows">Snipe Page</WikiHeading>
     <p>
-      You open it from any player's profile with the button next to their ScoreSaber and BeatLeader
-      links. The site looks for maps where you both have a score and they're ahead of you.
-    </p>
-
-    <WikiHeading id="order">Default Order</WikiHeading>
-    <p>
-      By default the list starts with the closest ones. It measures closeness in accuracy instead of
-      raw points because 5,000 points is nothing on a long map and a lot on a short one.
+      There's a button for it on every profile, next to the ScoreSaber and BeatLeader links. Only
+      maps you've both played and where they're ahead will show up.
     </p>
 
     <WikiHeading id="sorting">Sorting</WikiHeading>
     <p>
-      Closest first is good for beating somebody's score but not for gaining AP because a map where
-      you're 0.02% away can be worth almost nothing. The sort dropdown has five orders and the arrow next to it reverses any of them.
+      It starts with the closest scores by accuracy, as 5,000 points can be nothing on a long map
+      and a lot on a short one. For AP that's not the best order though, you could be 0.02% away on
+      a map that gives you almost nothing. Use Most AP to gain for that.
     </p>
-
     <WikiCompareTable :columns="SORT_COLUMNS" :rows="SORT_ROWS" />
-
     <p>
-      Most AP to gain is the one to use when you want to gain AP yourself. Some old scores have no
-      rank and they go to the bottom whichever way you sort. The sort is saved in the link so you
-      can share it.
+      You can reverse any of them with the arrow. A few old scores don't have a rank saved and
+      they'll always be at the bottom. The link keeps your sort too, in case you want to share it.
     </p>
 
-    <WikiHeading id="playlist">The playlist</WikiHeading>
+    <WikiHeading id="playlist">Playlist</WikiHeading>
     <p>
-      The playlist keeps your filters and sort so one built on Most AP to gain shows up in the game
-      in that order and it stays that way when you sync it in-game. All snipes gives you the entire
-      list (long against somebody far ahead of you) and capping it at 20 or 50 gives you the top of
-      the order you picked.
+      Same filters and order as the page, also after syncing it in-game. You can get the top 20, the
+      top 50 or All snipes, which gets really long if they're far ahead of you.
     </p>
   </WikiProse>
 </template>

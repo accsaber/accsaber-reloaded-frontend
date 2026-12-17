@@ -69,9 +69,9 @@ onMounted(async () => {
 <template>
   <WikiProse>
     <p>
-      A modifier is attached to your particular copy of an item and it changes how that copy looks
-      and what it's called because the modifier name goes in front of the item name. A Strange Cat
-      Ears is the same border you'd get anyway but with an orange counter in the corner.
+      Modifiers are attached to your copy of an item. They change how it looks, and their name goes
+      before the item's. For example, a Strange Cat Ears is a normal Cat Ears with an orange counter
+      in the corner.
     </p>
     <table>
       <thead>
@@ -90,34 +90,24 @@ onMounted(async () => {
       </tbody>
     </table>
 
-    <WikiHeading id="rolls">How you get them</WikiHeading>
+    <WikiHeading id="rolls">Getting Modifiers</WikiHeading>
     <p>
-      Most modifiers come from a <RouterLink to="/wiki/crates">crate</RouterLink> on a chance
-      separate from the reward itself. Each modifier a crate has gets its own roll so one item can
-      get two of them or none.
-    </p>
-    <p>
-      Seasonal modifiers can roll on any crate. Haunted rolls on every crate you open around
-      Halloween and Jolly does the same around Christmas.
-    </p>
-    <p>
-      A few modifiers don't come from crates. Founder's and Vintage are added automatically and the
-      rest are given by staff.
+      Most come from <RouterLink to="/wiki/crates">crates</RouterLink>, each with its own chance, so
+      the same item can have two or none. Haunted (around Halloween) and Jolly (around Christmas)
+      can come out of any crate, even ones that have nothing to do with the season. Founder's and
+      Vintage are automatic and the rest are given by staff.
     </p>
 
-    <WikiHeading id="rendering">How the effects show up</WikiHeading>
+    <WikiHeading id="rendering">Where they show</WikiHeading>
     <p>
-      Some effects are behind the item or on top of it and some cut into the item itself.
-      Battle-Worn chips pieces out of the edges and adds cracks going inward from them.
+      Anywhere your item does: your profile, the inventory, your player card on leaderboards... Some
+      are drawn behind the item, others on top, and Battle-Worn cuts into it, with chipped edges and
+      cracks.
     </p>
     <p>
-      The effect shows up everywhere your item does (your profile, the inventory grid, your player
-      card on a leaderboard).
-    </p>
-    <p>
-      A modifier on a theme you have equipped goes full screen so Battle-Worn cracks come in from
-      the edges of the page and Haunted adds a few faint ghosts floating up. A Haunted thumbnail
-      background gets the same ghosts behind your badge.
+      On themes they take the whole screen. You'll get cracks coming in from the edges with
+      Battle-Worn, or a few faint ghosts floating up with Haunted, which also show behind your badge
+      if it's on a thumbnail background.
     </p>
     <WikiItemBench
       v-if="benchReady"
@@ -133,9 +123,9 @@ onMounted(async () => {
 
     <WikiHeading id="unusual">Unusual Effects</WikiHeading>
     <p>
-      Unusual gives the item a particle effect picked from its crate's list. Every crate has its
-      own set of effects (dust coming off the item, fireflies circling it, a clawed hand reaching
-      across it...) and they also go full screen on a theme.
+      Each crate has its own list of particle effects and Unusual gives you one of them. There's
+      dust, fireflies, even a clawed hand that reaches across the item... and they go full screen on
+      themes too.
     </p>
   </WikiProse>
 </template>

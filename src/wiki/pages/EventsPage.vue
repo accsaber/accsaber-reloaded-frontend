@@ -15,49 +15,40 @@ const WEEK_CYCLE: WikiFlowStep[] = [
 <template>
   <WikiProse>
     <p>
-      An event lasts a few weeks and has its own missions and rewards, usually a <RouterLink to="/wiki/crates">crate</RouterLink> too.
+      Events last a few weeks, with their own missions, rewards and usually a <RouterLink
+      to="/wiki/crates">crate</RouterLink> too.
     </p>
 
     <WikiHeading id="joining">Joining</WikiHeading>
     <p>
-      You join an event by pressing Begin Event on its page and nothing you played before that
-      counts for it.
-    </p>
-    <p>
-      Everybody starts at week one whenever they join so if you join three weeks in you get the
-      first week's missions first.
+      Click Begin Event on the event's page. Anything you played before that won't count. You can
+      join late, you'll just start from week 1 like everyone else.
     </p>
 
     <WikiHeading id="weeks">Weeks</WikiHeading>
     <WikiFlowDiagram :steps="WEEK_CYCLE" />
     <p>
-      If a week's date passed while you were still on the one before it, that week stays locked and
-      opens when you clear what you had left.
+      If the date of the next week has already passed, it'll open as soon as you're done with the
+      one you're on.
     </p>
 
-    <WikiHeading id="missions">The missions</WikiHeading>
+    <WikiHeading id="missions">Missions</WikiHeading>
     <p>
-      Event missions are built by hand instead of being rolled for you so the target is the same
-      number for everybody. They don't rotate or expire at 4am.
-    </p>
-    <p>
-      Some of them only exist in events, like clearing a campaign or playing maps from the newest
-      batch.
-    </p>
-    <p>
-      A repeatable mission can be finished again until it reaches its cap and you get the reward
-      every time.
+      Same target for everybody, as we make them by hand. They don't reset at 4am like your dailies
+      and there's some you'll only see in events (clearing a campaign, playing maps from the newest
+      batch...). The repeatable ones give you the reward every time, up to a cap.
     </p>
 
-    <WikiHeading id="community">Community missions</WikiHeading>
+    <WikiHeading id="community">Community Missions</WikiHeading>
     <p>
-      A community mission is one goal shared by everybody on the site. Everyone's plays add to it
-      and when it's complete every player who contributed gets the full reward.
+      One goal for the whole site where everyone's plays add up. If it gets completed, everyone who
+      contributed gets the full reward.
     </p>
 
-    <WikiHeading id="finishing">Finishing it</WikiHeading>
+    <WikiHeading id="finishing">Finishing the event</WikiHeading>
     <p>
-      Clearing every personal mission in every week finishes the event and gives a bonus.
+      Complete all the personal missions of every week and you'll get a bonus. Community ones aren't
+      needed.
     </p>
   </WikiProse>
 </template>

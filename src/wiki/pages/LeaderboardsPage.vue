@@ -6,62 +6,55 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
 <template>
   <WikiProse>
     <p>
-      Your rank comes from comparing your AP against everyone else's so it can change even while
-      you're not playing.
+      You're ranked by <RouterLink to="/wiki/weighted-ap">total AP</RouterLink> against everyone
+      else, meaning your rank can change without you playing at all.
     </p>
 
-    <WikiHeading id="how-rank-works">How a rank is decided</WikiHeading>
+    <WikiHeading id="how-rank-works">Ranks</WikiHeading>
     <p>
-      Your rank in a category is the number of ranked players above you on <RouterLink to="/wiki/weighted-ap">total
-      AP</RouterLink> plus one. When somebody below you passes you both ranks update right away.
-    </p>
-    <p>
-      If two players have exactly the same total the one who set their best score first is placed
-      ahead. Banned and deactivated accounts aren't counted.
+      Your rank is the amount of players with more AP than you in that category, plus one. As soon
+      as someone passes you both ranks update. For ties, whoever set their best score first goes
+      above, and banned or deactivated accounts don't count.
     </p>
 
-    <WikiHeading id="global-and-country">Global and country</WikiHeading>
+    <WikiHeading id="global-and-country">Country Rank</WikiHeading>
     <p>
-      Country rank is the same count with only the players from your country. Both numbers are on
-      your profile and clicking either one takes you to the board at the right page with your row
-      highlighted.
+      Same thing but only with players from your country. You can click either rank on your profile
+      and it'll take you to your spot in the leaderboard.
     </p>
 
-    <WikiHeading id="boards">The boards</WikiHeading>
+    <WikiHeading id="boards">Leaderboards</WikiHeading>
     <p>
-      Every <RouterLink to="/wiki/categories">category</RouterLink> has its own board and Overall
-      ranks you on the three added together. There's also an XP board that ignores AP and ranks by
-      level and total XP. <RouterLink to="/wiki/xp-and-levels">XP &amp; Levels</RouterLink> explains
-      how you get XP.
+      There's one for each <RouterLink to="/wiki/categories">category</RouterLink>, Overall (the
+      three of them added together) and XP, which goes by level and total XP and has nothing to do
+      with AP. More on that one in <RouterLink to="/wiki/xp-and-levels">XP &amp;
+      Levels</RouterLink>.
     </p>
     <p>
-      They all have the same filters: a single country, a search by name, only the people you follow
-      or your rivals and hiding inactive players. The arrow at the end of each row compares where
-      that player is now against seven days ago (no arrow means they kept their spot or haven't been
-      ranked for a full week yet).
-    </p>
-
-    <WikiHeading id="stats-boards">The other boards</WikiHeading>
-    <p>
-      The Stats page has smaller boards for everything else, like the longest 115 streaks, the
-      highest AP ever on one score and the highest average AP on a map. <RouterLink
-      to="/wiki/score-history">Score history</RouterLink> has its own boards too (most improvements
-      overall, most improvements on one map and most retried maps) and then there's the most
-      milestones, the largest item collections, the most crates opened and the most valuable
-      inventories.
-    </p>
-    <p>
-      If you want to go after one specific player, check out <RouterLink
-      to="/wiki/snipes">snipes</RouterLink>.
+      You can filter any of them by country, name, the people you follow or your rivals, or hide
+      inactive players. The arrow at the end of a row is how much that player moved in the last
+      seven days. If there's none they're in the same spot or haven't been ranked for a full week
+      yet.
     </p>
 
-    <WikiHeading id="inactive">Inactive players</WikiHeading>
+    <WikiHeading id="stats-boards">Stats Page</WikiHeading>
     <p>
-      An account gets the inactive flag from the platform your profile syncs with and it clears when
-      you set any score here. Your AP doesn't change while you're away.
+      Everything else is in the Stats page: longest 115 streaks, highest AP on a single score,
+      highest average AP on a map, most milestones, largest item collections, most crates opened,
+      most valuable inventories... It also has a few that come from your <RouterLink
+      to="/wiki/score-history">score history</RouterLink>, such as most improvements (overall or on
+      one map) and most retried maps.
     </p>
     <p>
-      Inactive players keep their rank number so hiding them leaves gaps in the numbering.
+      And if it's only one player you're after, that's what <RouterLink
+      to="/wiki/snipes">snipes</RouterLink> are for.
+    </p>
+
+    <WikiHeading id="inactive">Inactive Players</WikiHeading>
+    <p>
+      We get the inactive flag from the platform your profile syncs with. Set any score on AccSaber
+      and it's gone, and your AP stays the same in the meantime. Inactive players still keep their
+      rank number, so if you hide them you'll see gaps.
     </p>
   </WikiProse>
 </template>

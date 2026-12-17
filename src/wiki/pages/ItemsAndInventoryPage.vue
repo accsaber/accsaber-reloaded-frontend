@@ -81,15 +81,14 @@ onMounted(async () => {
 <template>
   <WikiProse>
     <p>
-      Anything you can put on your profile is an item. Titles, avatar borders, site themes and
-      the scene behind your player card are all in the Inventory tab on your profile, next to
-      your unopened crates and your sabers.
+      Titles, avatar borders, themes, the scene behind your player card... anything you can put on
+      your profile is an item. They're in the Inventory tab of your profile, together with your
+      crates and sabers.
     </p>
 
     <WikiHeading id="slots">Slots</WikiHeading>
     <p>
-      You equip one item per slot. A title, a border shape, a border color, a theme, a badge and
-      a thumbnail background can all be on at once.
+      One item per slot, and you can have all of them equipped at once:
     </p>
     <table>
       <thead>
@@ -106,21 +105,21 @@ onMounted(async () => {
       </tbody>
     </table>
     <p>
-      Swapping is free. Some items have variants (alternate looks of the same item) and you pick one
-      when you equip it. Sabers and pedestals don't use a slot because they're
-      files you install into Beat Saber by hand.
+      Some items also have variants, which are different looks for the same item that you can choose
+      from when equipping it. Sabers and pedestals don't have a slot, they're files you install into
+      Beat Saber yourself.
     </p>
     <p>
-      Click a title, a border or a thumbnail background in the Inventory tab and the player card next
-      to the grid puts it on before you equip anything. It works on other players' profiles and on
-      items you don't own, variants included.
+      If you want to see how something looks before equipping it, click it in the Inventory tab and
+      the player card next to it will put it on. It works with titles, borders and thumbnail
+      backgrounds (variants too), including ones you don't own from other players' profiles. For
+      themes you have the preview in your settings.
     </p>
-    <p>You can preview themes you don't own from your settings.</p>
 
     <WikiHeading id="rarity">Rarity</WikiHeading>
     <p>
-      There are six rarities from common up to mythic. Rarer items come out of crates less often and
-      they give more essence when you break them down.
+      Six of them, common to mythic. The rarer it is the less it comes out of crates, and the more
+      <RouterLink to="/wiki/essence">essence</RouterLink> it gives:
     </p>
     <table>
       <thead>
@@ -139,24 +138,19 @@ onMounted(async () => {
 
     <WikiHeading id="modifiers">Modifiers</WikiHeading>
     <p>
-      A modifier is attached to your particular copy of an item and it changes how that copy looks
-      and what it's called. Most of them come from a crate and have their own chance, separate from
-      the item. <RouterLink to="/wiki/modifiers-and-effects">Item Modifiers &amp; Effects</RouterLink>
-      has the full list.
+      They change how your copy of an item looks and its name. You'll mostly get them from crates,
+      the full list is in <RouterLink to="/wiki/modifiers-and-effects">Item Modifiers &amp;
+      Effects</RouterLink>.
     </p>
 
     <WikiHeading id="serials">Serials</WikiHeading>
     <p>
-      A serialized item gives out its numbers in the order players get it. If you're the 11th person
-      to ever get a title your copy is number 11 for good.
+      The number of your copy, in the order players got it. If you were the 11th to get a title,
+      yours is #11 forever. The first five copies of any item also get Founder's, automatically.
     </p>
     <p>
-      The first five copies of anything get Founder's for free and it's added automatically when you
-      get your serial.
-    </p>
-    <p>
-      A Strange item counts every ranked personal best you set while it's equipped. The count stays
-      on that copy permanently and it stops going up while the item is off.
+      Strange items have a counter too: it goes up with every ranked personal best you set while
+      it's equipped, and it stays on that copy.
     </p>
 
     <WikiHeading id="bench">Item Bench</WikiHeading>
@@ -177,10 +171,8 @@ onMounted(async () => {
 
     <WikiHeading id="bound">Untradeable Items</WikiHeading>
     <p>
-      Level unlocks, milestone rewards, official campaign rewards and event rewards are bound to the
-      account that got them so they can't be traded or listed on the market and breaking them down
-      gives nothing. Everything that comes out of a crate can be traded between players and is worth
-      its full rarity value.
+      Level unlocks, milestone rewards, official campaign rewards and event rewards are yours only.
+      No trading, no market, and they don't give any essence. Everything from crates can be traded.
     </p>
   </WikiProse>
 </template>

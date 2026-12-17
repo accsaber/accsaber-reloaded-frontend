@@ -29,21 +29,16 @@ const doubleGain = ((rawAp(0.96, 10) / rawAp(0.96, 5) - 1) * 100).toFixed(0)
 <template>
   <WikiProse>
     <p>
-      Every ranked difficulty has a complexity and that number decides how much your accuracy on it
-      is worth. Two players with the same 96% on two different maps will get different AP.
+      The same 96% gives you different AP on two different maps, and complexity is the reason. It's
+      the number every ranked difficulty has for how hard it is to hit cleanly: the more technical
+      and dense it is the higher it goes, basically anything that makes it hard to keep your swings
+      consistent.
     </p>
 
-    <WikiHeading id="what-drives-it">What makes a map complex</WikiHeading>
+    <WikiHeading id="what-it-does">Complexity &amp; AP</WikiHeading>
     <p>
-      Complexity is about how hard a map is to hit cleanly. Technicality and note density make it go
-      up, basically anything that makes it harder to keep your swings consistent.
+      What a 96% gives on each complexity:
     </p>
-
-    <WikiHeading id="what-it-does">What complexity does to your AP</WikiHeading>
-    <p>
-      The same 96% score across the whole complexity range:
-    </p>
-
     <table>
       <thead>
         <tr>
@@ -60,51 +55,42 @@ const doubleGain = ((rawAp(0.96, 10) / rawAp(0.96, 5) - 1) * 100).toFixed(0)
         </tr>
       </tbody>
     </table>
-
     <p>
-      Each step gives the same amount because complexity is added to your AP and not multiplied.
-      Most of your AP already comes from the curve before complexity is added so going from
-      complexity 5 to complexity 10 only raises your AP by about
-      {{ doubleGain }}%.
+      Complexity is added on top of your AP instead of multiplying it, that's why every step is the
+      same. Most of the AP comes from your accuracy, so a map with complexity 10 only gives about
+      {{ doubleGain }}% more than one with 5.
     </p>
 
     <WikiHeading id="reweights">Reweights</WikiHeading>
     <p>
-      A reweight is the ranking team changing a map's complexity after it's already ranked. Maps sometimes end
-      up with a complexity that doesn't match how hard they are to play and a reweight fixes that.
+      Sometimes the complexity a map got ranked with doesn't match how hard it is to play. The
+      ranking team can change it afterwards, and that's a reweight.
     </p>
     <p>
-      Usually there's a monthly round over the batch before last. A round in August would go over
-      the maps released in July. Every so often there's a global reweight over every ranked map at
-      once and that one has no fixed schedule.
-    </p>
-
-    <WikiHeading id="what-changes">What a reweight does to your scores</WikiHeading>
-    <p>
-      A complexity going up is a buff and one going down is a nerf. Your score itself doesn't
-      change.
-    </p>
-    <p>
-      Every score on that difficulty gets its AP recalculated and the map's leaderboard is
-      reordered. After that your category total, your rank, your Overall rank, milestones and the XP
-      those scores gave all get updated.
-    </p>
-    <p>
-      For example, a 96.5% on
-      a map nerfed from 9.0 down to 8.0 goes from {{ nerfBefore.toFixed(0) }} AP to {{
-      nerfAfter.toFixed(0) }} AP. This is {{ nerfLoss }} AP less (about {{ nerfPercent }}%) and the
-      XP changes with it.
+      There's usually one every month for the batch before last (in August we'd go over the maps
+      from July), and from time to time a global one for every ranked map, with no fixed schedule.
     </p>
 
-    <WikiHeading id="history">Checking a map's history</WikiHeading>
+    <WikiHeading id="what-changes">Buffs &amp; Nerfs</WikiHeading>
     <p>
-      Open any map and go to its Statistics tab. The Complexity History there lists every value the
-      map has ever had. The one it launched with is tagged INITIAL and every change after that is a
-      BUFF or NERF with the old and new numbers side by side.
+      Buff if the complexity goes up, nerf if it goes down. Your score stays the same but its AP
+      gets recalculated, and with it the map's leaderboard, your totals, ranks, milestones and the
+      XP that score gave you.
     </p>
     <p>
-      On your own scores a play that was reweighted is labelled Reweighted in its history. The <RouterLink
-      to="/wiki/score-history">Score History</RouterLink> page explains that.
+      A 96.5% on a map that goes from 9.0 to 8.0 would go from {{ nerfBefore.toFixed(0) }} AP to
+      {{ nerfAfter.toFixed(0) }}, so you'd lose {{ nerfLoss }} AP (around {{ nerfPercent }}%).
+    </p>
+
+    <WikiHeading id="history">Complexity History</WikiHeading>
+    <p>
+      You can find it in the Statistics tab of any map, with every complexity it's ever had. INITIAL
+      is the one it was ranked with and the rest are marked as BUFF or NERF, with the old and new
+      numbers.
+    </p>
+    <p>
+      Your own plays will say Reweighted in their <RouterLink
+      to="/wiki/score-history">history</RouterLink> too.
     </p>
   </WikiProse>
 </template>

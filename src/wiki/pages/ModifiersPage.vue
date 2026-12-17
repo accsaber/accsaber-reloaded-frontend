@@ -24,8 +24,8 @@ const MODIFIER_ROWS: WikiCompareRow[] = [
 <template>
   <WikiProse>
     <p>
-      A modifier on AccSaber can never raise your score. No Fail cuts it in half and the rest leave
-      it as it was. Faster Song, Ghost Notes and the others are only there for your own enjoyment.
+      Modifiers never give you extra score on AccSaber. Most of them don't change it at all (play
+      with Faster Song or Ghost Notes if you enjoy them) and No Fail cuts it in half.
     </p>
 
     <WikiHeading id="the-list">Modifier List</WikiHeading>
@@ -33,13 +33,13 @@ const MODIFIER_ROWS: WikiCompareRow[] = [
 
     <WikiHeading id="banned">Banned Modifiers</WikiHeading>
     <p>
-      No Obstacles, No Bombs, Slower Song and Small Notes make accuracy easier than the map intends
-      or change what counts as a clean cut. Plays with any of these get no AP and don't show on a
-      leaderboard.
+      No Obstacles, No Bombs, Slower Song and Small Notes, as they make accuracy easier than the map
+      intends or change what counts as a clean cut. You won't get AP for those plays and they don't
+      show on any leaderboard.
     </p>
     <p>
-      Campaigns are the one exception because some campaign challenges ask you to play with banned
-      modifiers. Those plays only count for the campaign.
+      Some campaigns do ask for banned modifiers. The play counts for the campaign then, and only
+      for that.
     </p>
   </WikiProse>
 </template>

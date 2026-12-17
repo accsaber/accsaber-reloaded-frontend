@@ -43,20 +43,18 @@ const HISTORY_LABELS = [
 <template>
   <WikiProse>
     <p>
-      Only your best play on a map counts for your AP. Every other play you've submitted on that map
-      is saved below it and you can see all of them from any score on your profile.
+      Every play you submit on a map is saved, although only the best one gives you AP. You can see
+      the rest by opening any score on your profile.
     </p>
     <p>
-      The <RouterLink to="/wiki/getting-your-scores-counted">AccSaber plugin</RouterLink> is the only source that sends
-      plays that weren't a new best. With BeatLeader or ScoreSaber we only get your best play on
-      each map and any previous bests.
+      To get all of them you need the <RouterLink to="/wiki/getting-your-scores-counted">AccSaber
+      plugin</RouterLink>, as BeatLeader and ScoreSaber only send us your personal bests.
     </p>
 
     <WikiHeading id="which-play-counts">Which play counts</WikiHeading>
     <p>
-      A new play is compared against your current best on that difficulty by score, before any
-      modifier multiplier (not by accuracy or AP). It has to beat the old score so a tie keeps the
-      play you already had.
+      Score decides it, without modifier multipliers. We don't look at accuracy or AP here, and if
+      you tie your best the old play stays.
     </p>
     <WikiPlayOutcome
       :max-score="DEMO_MAX_SCORE"
@@ -65,14 +63,14 @@ const HISTORY_LABELS = [
       :initial-score="DEMO_INITIAL"
     />
     <p>
-      If a play gets to us from the plugin and then again through a <RouterLink
-      to="/wiki/getting-your-scores-counted">BeatLeader backfill</RouterLink>, the second copy
-      gets merged into the first.
+      The same play can come in twice, from the plugin first and from a <RouterLink
+      to="/wiki/getting-your-scores-counted">BeatLeader backfill</RouterLink> later. We merge those
+      into one.
     </p>
 
     <WikiHeading id="xp-per-play">XP per play</WikiHeading>
     <p>
-      Every completed play gives XP and there are three amounts:
+      All completed plays give XP. How much depends on the run:
     </p>
     <table>
       <thead>
@@ -97,20 +95,21 @@ const HISTORY_LABELS = [
       </tbody>
     </table>
     <p>
-      Going from 94% to 96% on a map you already cleared gives XP for the 2% you gained (1.5x). <RouterLink to="/wiki/xp-and-levels">XP
-      &amp; Levels</RouterLink> explains where XP comes from.
+      So if you go from 94% to 96% you're getting 1.5x the XP of those 2%, plus the 25. The rest of
+      XP sources are in <RouterLink to="/wiki/xp-and-levels">XP &amp; Levels</RouterLink>.
     </p>
 
     <WikiHeading id="what-still-counts">Quitting early</WikiHeading>
     <WikiCompareTable :columns="OUTCOME_COLUMNS" :rows="OUTCOME_ROWS" />
     <p>
-      Quit early is a restart, a quit to menu or a fail. The plugin submits those by default and
-      you can turn that off with Disable incomplete submissions in its leaderboard settings.
+      Restarts, fails and quitting to the menu are all the same here. The plugin sends them by
+      default, turn on Disable incomplete submissions in its leaderboard settings if you'd rather
+      not.
     </p>
 
-    <WikiHeading id="legend">Reading your history</WikiHeading>
+    <WikiHeading id="legend">Labels</WikiHeading>
     <p>
-      Every entry in a score's history has a label:
+      What each label in your history means:
     </p>
     <table>
       <thead>
@@ -129,9 +128,9 @@ const HISTORY_LABELS = [
 
     <WikiHeading id="rank-drift">Rank when set</WikiHeading>
     <p>
-      Each play saves the leaderboard position it had the day you set it. The score detail shows
-      it as set as #N when it's different from where the play is today. That happens when other
-      people set scores above yours, scores above yours get beaten or a map leaves the ranked pool.
+      We save the rank a play had the day you set it, and you'll see it as set as #N in the score
+      details if it's changed since. People beat your score, scores above yours get beaten, a map
+      leaves the ranked pool...
     </p>
   </WikiProse>
 </template>

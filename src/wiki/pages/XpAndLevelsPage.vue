@@ -95,14 +95,13 @@ onMounted(async () => {
 <template>
   <WikiProse>
     <p>
-      AP is about how good you are and XP is about how much you play. Pretty much everything you
-      do on AccSaber gives XP. Levels never stop and some of them give you items.
+      You get XP for pretty much everything on AccSaber. It's about how much you play, for how good
+      you are there's AP.
     </p>
 
-    <WikiHeading id="sources">Where XP comes from</WikiHeading>
+    <WikiHeading id="sources">XP Sources</WikiHeading>
     <p>
-      XP comes from seven places and each one has its own color (the same colors as on your
-      profile):
+      There's 7, with the same colors you'll see on your profile:
     </p>
     <div class="sources">
       <div
@@ -118,8 +117,8 @@ onMounted(async () => {
 
     <WikiHeading id="score-xp">XP from a play</WikiHeading>
     <p>
-      Every play you finish gives 25 XP plus a bonus for your accuracy and the map's complexity.
-      The bonus is even steeper near the top than the AP curve:
+      25 XP for finishing, plus a bonus for accuracy and complexity. Getting close to 100% matters
+      even more here than it does for AP:
     </p>
     <WikiCurveExplorer
       :fn="scoreXp"
@@ -139,15 +138,14 @@ onMounted(async () => {
       :initial-param="8"
     />
     <p>
-      Beating your own best gives the same 25 plus 1.5x the bonus you gained over your old play.
-      A score that's worse than your best still gives the flat 25.
+      If you'd already played the map, beating your best gives you the 25 and 1.5x of the bonus you
+      improved by. Not beating it still gives the 25.
     </p>
 
-    <WikiHeading id="ladder">Levels and what they unlock</WikiHeading>
+    <WikiHeading id="ladder">Levels</WikiHeading>
     <p>
-      Every level costs more XP than the one before it until level 100 and from there the cost
-      stays the same. Levels are grouped in tiers with their own name and some levels unlock
-      items:
+      They never end! Each level costs more than the previous one up to 100, and the same from there
+      on. They're grouped in tiers and some of them unlock items:
     </p>
     <WikiXpLadder
       v-if="ladderReady"

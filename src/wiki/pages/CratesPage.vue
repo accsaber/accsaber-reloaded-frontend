@@ -35,26 +35,25 @@ onMounted(async () => {
 <template>
   <WikiProse>
     <p>
-      A crate is an item like any other. It stays in your inventory until you open it and opening
-      uses it up.
+      Crates are items too. You can keep them in your inventory for as long as you want, open them,
+      or trade them.
     </p>
 
-    <WikiHeading id="sources">Where they come from</WikiHeading>
+    <WikiHeading id="sources">Getting Crates</WikiHeading>
     <p>
-      Live events are the main way to get them. Event missions have a chance to give one and event
-      objectives give them too. Campaigns built after the previous event can also give them out.
-      Crates are tradeable like most items so outside an event you can buy one on the market or get
-      one in a trade with another player. Sometimes one is given as a reward for reporting a bug.
+      Mostly from live events, between the event's rewards and missions that have a chance to give
+      one. Some campaigns give them as well (the ones built after the previous event), and you can
+      always buy one on the <RouterLink to="/wiki/market-and-trading">market</RouterLink> or trade
+      for it. We've also given a few for reporting bugs.
     </p>
     <p>
-      The Random Active Crate is a placeholder. When you get one it becomes whatever crate is active
-      that day.
+      If you see a Random Active Crate as a reward, it's whichever crate is active the day you get
+      it.
     </p>
 
     <WikiHeading id="odds">The odds</WikiHeading>
     <p>
-      Every reward inside a crate has a weight and those weights decide how often each one comes
-      out.
+      Each reward has a weight, and the higher it is the more often it comes out.
     </p>
     <WikiCrateOdds
       v-if="crate && contents.length"
@@ -66,29 +65,27 @@ onMounted(async () => {
     </p>
     <SkeletonLoader v-else variant="card" />
     <p>
-      Every crate has its own numbers and the table above is only one of them. In all of them common
-      rewards are most of what comes out.
+      That's only one crate, the numbers are different for each. Common rewards are most of what
+      you'll get in all of them.
     </p>
 
     <WikiHeading id="modifiers">Modifiers</WikiHeading>
     <p>
-      Modifiers are a separate roll from the reward and each one has its own chance so one open can
-      give two of them or none. <RouterLink to="/wiki/modifiers-and-effects">Item Modifiers &amp;
-      Effects</RouterLink> has how they roll, seasonal modifiers and Unusual effects included.
+      They have their own chances, separate from the reward, and you could get two on the same item
+      or none at all. <RouterLink to="/wiki/modifiers-and-effects">Item Modifiers &amp;
+      Effects</RouterLink> has all of them.
     </p>
-    <WikiHeading id="seasonal">Seasonal crates</WikiHeading>
+
+    <WikiHeading id="seasonal">Seasonal Crates</WikiHeading>
     <p>
-      When an event ends the next crate becomes available and the Random Active Crate becomes that
-      crate but its contents stay hidden. This is intentional as it gives campaign makers time to
-      add the crate as a reward before anyone knows what's inside.
-    </p>
-    <p>
-      Then its own event starts, the contents get revealed and everyone opens their crates. When that event ends
-      the crate stops being given out and the next one replaces it.
+      The next crate becomes available when an event ends, but you won't know what's inside or be
+      able to open it until its own event starts. This is intentional as campaign makers need time
+      to add it as a reward! Once that event is over we stop giving it out and the next one takes
+      its place.
     </p>
     <p>
-      Crates you already have don't change and you can open them whenever you want. Permanent crates
-      that don't depend on an event are planned.
+      The ones you already have stay with you and can be opened at any time. We're planning
+      permanent crates too, with no event needed.
     </p>
   </WikiProse>
 </template>

@@ -15,67 +15,68 @@ const PIPELINE: WikiFlowStep[] = [
 <template>
   <WikiProse>
     <p>
-      Every ranked map goes through the same steps. The <RouterLink to="/ranked-queue">Ranking
-      Hub</RouterLink> shows every map that's been suggested, queued or rejected and its live vote
-      count.
+      All the maps that have been suggested, queued or rejected are in the <RouterLink
+      to="/ranked-queue">Ranking Hub</RouterLink>, votes included. This is how they get from there
+      to being ranked:
     </p>
     <WikiFlowDiagram :steps="PIPELINE" />
 
     <WikiHeading id="suggesting">Suggesting a map</WikiHeading>
     <p>
-      Anyone who's logged in can <RouterLink to="/ranked-queue/suggest">suggest a map</RouterLink>
-      from the Ranking Hub. You paste its BeatSaver code and pick the difficulty and category and
-      it shows up in the Suggested tab for everyone to see. You can have 5 open suggestions at a
-      time and you can withdraw one any time before the team queues it.
+      You only need to be logged in. <RouterLink to="/ranked-queue/suggest">Suggest a
+      map</RouterLink> with its BeatSaver code, choose the difficulty and category and it'll show up
+      in the Suggested tab, where everyone can see it. Up to 5 open suggestions at a time, and you
+      can withdraw them while they're not in the queue yet.
     </p>
     <p>
-      If it looks like a well-built accuracy map the ranking team adds it to the queue and if it
-      doesn't they reject it with a reason you can read. The hub also has a Criteria Checker where
-      you paste a BeatSaver code or upload a zip and see if the map would fail the criteria before
-      you suggest it.
+      From there the ranking team either adds it to the queue or rejects it, and you can always read
+      the reason. They're looking for well-built accuracy maps. If you're not sure about yours try
+      the Criteria Checker first (also in the hub), it takes a BeatSaver code or a zip and tells you
+      if it'd fail the criteria.
     </p>
 
-    <WikiHeading id="following">Following and commenting on a map</WikiHeading>
+    <WikiHeading id="following">Comments &amp; Following</WikiHeading>
     <p>
-      Every map in the hub has comments and anyone logged in can write one. If you follow a map
-      you get a notification when it's queued, qualified, ranked or rejected and also when the team
-      votes on it or new comments come in. You follow your own suggestions automatically.
+      You can comment on any map in the hub if you're logged in. Following one sends you a
+      notification when it's queued, qualified, ranked or rejected, and for new votes and comments
+      too. Your own suggestions are followed automatically.
     </p>
 
     <WikiHeading id="the-vote">The vote</WikiHeading>
     <p>
-      Voting is per difficulty and not per map because one difficulty can be great while another is
-      filler. Each ranking team member votes up, down or neutral. A difficulty qualifies automatically when
-      it has three more upvotes than downvotes and passes the criteria check. The criteria check is a
-      separate vote on whether the map follows the <RouterLink to="/wiki/ranking-criteria">ranking
-      criteria</RouterLink>. It's decided by simple majority and the ranking heads can override it.
+      Each difficulty is voted separately, since a map can have one great difficulty and the rest be
+      filler. The ranking team votes up, down or neutral and it needs 3 more upvotes than downvotes,
+      plus the criteria check: another vote, by simple majority, on whether it follows the
+      <RouterLink to="/wiki/ranking-criteria">ranking criteria</RouterLink>. Ranking heads can
+      override that one.
+    </p>
+    <p>
+      Once it has both it's qualified automatically, and if votes change and it loses either of them
+      it goes back to the queue.
     </p>
     <p>
       You can read every vote and its reason in the hub but each voter shows up under a random
-      nickname and gets a different one on every map. You may suggest new, funny nicknames in the Discord.
-    </p>
-    <p>
-      If votes change and a qualified difficulty doesn't have enough upvotes or fails the criteria
-      check it goes back into the queue.
+      nickname and gets a different one on every map. You may suggest new, funny nicknames in the
+      Discord.
     </p>
 
-    <WikiHeading id="complexity">Where complexity comes from</WikiHeading>
+    <WikiHeading id="complexity">Complexity</WikiHeading>
     <p>
-      When a map is imported an algorithm gives it a starting complexity. From there the team can
-      vote to raise or lower it and the suggested values get averaged.
+      An algorithm gives the map a starting complexity when it's imported. The team can then vote
+      for a higher or lower one, and we take the average of what they suggest.
     </p>
 
-    <WikiHeading id="border-calls">Borderline categories</WikiHeading>
+    <WikiHeading id="border-calls">Between Standard and Tech</WikiHeading>
     <p>
-      Maps on <RouterLink to="/wiki/categories#the-fine-line">the line between Standard and
-      Tech</RouterLink> get discussed separately by the team before they qualify. If the discussion
-      doesn't settle it the ranking heads make the final call. Every difficulty gets one category.
+      Some maps are right on <RouterLink to="/wiki/categories#the-fine-line">the line between
+      both</RouterLink> and a difficulty can only have one category, so the team discusses those
+      before they qualify. If there's no agreement the ranking heads decide.
     </p>
 
     <WikiHeading id="batches">Batches</WikiHeading>
     <p>
-      The ranking heads put qualified maps into a batch and release it all at once, usually about
-      once a month.
+      Qualified maps wait for the next batch, which the ranking heads release all at once. Usually
+      there's one a month.
     </p>
   </WikiProse>
 </template>

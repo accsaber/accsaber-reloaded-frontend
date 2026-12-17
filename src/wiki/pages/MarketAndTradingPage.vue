@@ -18,60 +18,47 @@ const ROWS: WikiCompareRow[] = [
 <template>
   <WikiProse>
     <p>
-      There are two ways to get an item from one player to another. The market is a public board
-      where anybody can bid on what you put up and a trade is a direct deal with one player you
-      picked.
+      You can sell an item on the market, where anyone can bid for it, or trade it directly with a
+      player of your choice.
     </p>
     <WikiCompareTable :columns="COLUMNS" :rows="ROWS" />
 
-    <WikiHeading id="listing">Listing something</WikiHeading>
+    <WikiHeading id="listing">Listings</WikiHeading>
     <p>
-      Putting an item on the market takes it out of your inventory until the listing ends. You get
-      it back if the listing ends without a buyer.
+      An item you list leaves your inventory, and comes back if nobody buys it. You can set a
+      starting bid, a buyout price or both. With a starting bid it's an auction that lasts from 30
+      minutes to a week, and with only a buyout there's no timer.
     </p>
     <p>
-      Every listing needs a starting bid, a buyout price or both. A starting bid makes it an auction
-      (30 minutes to a week) and a buyout price on its own is a straight sale with no timer.
-    </p>
-    <p>
-      You can have 20 listings at once and supporters have no cap. You can cancel a listing until it
-      gets its first bid.
+      Up to 20 listings at once, no limit for supporters. You can cancel them as long as nobody has
+      bid.
     </p>
 
     <WikiHeading id="bidding">Bidding</WikiHeading>
     <p>
-      A bid reserves your <RouterLink to="/wiki/essence">essence</RouterLink> instead of spending
-      it. Every bid has to beat the current one by the minimum increment the seller set and you
-      can't outbid yourself. A bid at or above the buyout price buys the item outright.
+      Bids reserve your <RouterLink to="/wiki/essence">essence</RouterLink> until you're outbid.
+      Each one has to beat the last by the minimum the seller chose, and you can't outbid yourself.
+      If you bid the buyout price or more the item is yours right there.
     </p>
     <p>
-      Bidding at the last second doesn't work because any bid in the final hour sets the end to a
-      full hour after that bid.
-    </p>
-    <p>
-      When it ends the winner's essence goes to the seller in full and the item goes to the winner's
-      inventory.
+      Any bid in the last hour sets the timer back to a full hour, so there's no sniping at the last
+      second. The seller gets all of the essence when it ends, we don't take any of it.
     </p>
 
     <WikiHeading id="trades">Trades</WikiHeading>
     <p>
-      Items and essence can be on either side of a trade and you can ask for specific items from
-      their inventory as well as offering your own. You build the entire deal and they accept or
-      decline it as it is.
+      Put together the whole deal, with items and essence from both sides, and the other player
+      accepts or declines it as is. While it's pending your items stay in your inventory, but you
+      can't list them, break them down or use them in another trade. Your essence is reserved too.
     </p>
     <p>
-      Items in a pending trade stay in your inventory but they can't be listed, broken down or added
-      to a second trade. Essence on your side is reserved like a bid.
-    </p>
-    <p>
-      An offer nobody answers expires after 14 days.
+      If they don't answer in 14 days it expires.
     </p>
 
-    <WikiHeading id="what-moves">What can be traded</WikiHeading>
+    <WikiHeading id="what-moves">Untradeable Items</WikiHeading>
     <p>
-      Only tradeable items can be listed or traded. Level unlocks, milestone rewards, official
-      campaign rewards and event rewards stay bound to whoever got them. Equipped items have to be
-      unequipped first.
+      Level unlocks, milestone rewards, official campaign rewards and event rewards can't be sold or
+      traded. For anything you have equipped, unequip it first.
     </p>
   </WikiProse>
 </template>

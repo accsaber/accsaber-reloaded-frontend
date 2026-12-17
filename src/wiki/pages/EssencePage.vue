@@ -39,27 +39,27 @@ onMounted(async () => {
 <template>
   <WikiProse>
     <p>
-      Essence is the currency for everything item related and you can see your balance in your
-      inventory. It has no effect on your AP, rank or level.
+      The currency for items. Your balance is in your inventory, and it doesn't do anything for your
+      AP, rank or level.
     </p>
 
-    <WikiHeading id="sources">Where it comes from</WikiHeading>
+    <WikiHeading id="sources">Getting Essence</WikiHeading>
     <p>
-      Breaking an item down gives you whatever it's worth in essence. You can also sell items on the
-      market for it and a trade can have essence on either side too.
+      Break down items you don't want, sell them on the <RouterLink
+      to="/wiki/market-and-trading">market</RouterLink>, or ask for it in a trade.
     </p>
 
-    <WikiHeading id="spending">What it buys</WikiHeading>
+    <WikiHeading id="spending">Spending it</WikiHeading>
     <p>
-      We don't sell anything for essence and there's no way to turn it into AP, XP or levels. You
-      can only spend it with other players, on the <RouterLink
-      to="/wiki/market-and-trading">market</RouterLink> or in a trade.
+      Only with other players, bidding on the market or in trades. We don't sell anything for
+      essence, and you can't turn it into AP, XP or levels.
     </p>
+
     <WikiHeading id="disintegrating">Breaking items down</WikiHeading>
     <p>
-      Disintegrating an item destroys it and gives you its worth. Worth only depends on rarity (the
-      <RouterLink to="/wiki/items-and-inventory">items page</RouterLink> has the values). Try adding
-      a few together below.
+      This destroys the item, serial included, and there's no way to get it back. What you get
+      depends on the <RouterLink to="/wiki/items-and-inventory">rarity</RouterLink> and nothing
+      else. You can add a few below to see how much they'd give:
     </p>
     <WikiEssenceCalculator v-if="catalogReady" :items="grinderItems" />
     <p v-else-if="grinderFailed" class="essence-page__error">
@@ -67,28 +67,22 @@ onMounted(async () => {
     </p>
     <SkeletonLoader v-else variant="card" />
     <p>
-      Untradeable items (level unlocks, milestone rewards, official campaign rewards and event
-      rewards) have no essence value. Anything you have equipped has to be
-      unequipped first.
-    </p>
-    <p>You can't undo it and the serial number is gone too.</p>
-
-    <WikiHeading id="held">Reserved essence</WikiHeading>
-    <p>
-      Bidding on the market reserves your essence without spending it. Reserved essence still
-      counts in your balance but you can't spend it while the bid is up. If you get outbid you get
-      it all back right away and if you win the auction it becomes the payment.
-    </p>
-    <p>
-      Essence you attach to a trade offer you sent is reserved too while the offer is open and you
-      get it back when it's declined or cancelled.
+      It won't work with equipped items, so unequip them first. Untradeable ones (level unlocks,
+      milestone rewards, official campaign rewards and event rewards) don't give any.
     </p>
 
-    <WikiHeading id="two-numbers">Market price and essence value</WikiHeading>
+    <WikiHeading id="held">Reserved Essence</WikiHeading>
     <p>
-      Modifiers don't change essence value (it only depends on rarity) so a Holographic Black Hole
-      disintegrates for the same amount as a plain one. They do change what another player will pay
-      you and a rare modifier on a mythic item can be worth a lot on the market.
+      When you bid, that essence gets reserved. You'll still see it in your balance, but you can't
+      use it for anything else until you're outbid (you get it all back right away) or you win, and
+      then it's what you pay with. Essence you offer in a trade is also reserved until it's declined
+      or cancelled.
+    </p>
+
+    <WikiHeading id="two-numbers">Modifiers &amp; Price</WikiHeading>
+    <p>
+      A Holographic Black Hole gives the same essence as a normal one, modifiers don't count for
+      that. For other players they do, and a mythic with a rare modifier can sell for a lot.
     </p>
   </WikiProse>
 </template>
