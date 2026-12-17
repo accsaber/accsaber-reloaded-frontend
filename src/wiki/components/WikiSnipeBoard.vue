@@ -3,17 +3,11 @@ import '@/wiki/components/demo.css'
 import { buildSnipePlaylistUrl, getClosestScores } from '@/api/snipe'
 import BaseButton from '@/components/common/BaseButton.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
-import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
-import SnipeComparisonRow from '@/components/domain/SnipeComparisonRow.vue'
+import SnipeList from '@/components/domain/SnipeList.vue'
 import UserPicker from '@/components/domain/UserPicker.vue'
 import { useAuthStore } from '@/stores/auth'
-import { useCategoryStore } from '@/stores/categories'
-import { useModifierStore } from '@/stores/modifiers'
 import type { SnipeComparisonResponse } from '@/types/api/snipe'
-import type { ScoreResponse } from '@/types/api/users'
-import type { ScoreDisplay } from '@/types/display'
-import { toScoreDisplay } from '@/utils/mappers'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -26,13 +20,7 @@ const props = withDefaults(
   { rows: 3 },
 )
 
-const ScoreDetailModal = defineAsyncComponent(
-  () => import('@/components/domain/ScoreDetailModal.vue'),
-)
-
 const authStore = useAuthStore()
-const categoryStore = useCategoryStore()
-const modifierStore = useModifierStore()
 
 const pickedId = ref<string | null>(null)
 const pickedName = ref<string | null>(null)
@@ -45,10 +33,6 @@ const loading = ref(true)
 const failed = ref(false)
 
 const samePlayer = computed(() => props.sniperId === activeTargetId.value)
-
-const detailOpen = ref(false)
-const detailScore = ref<ScoreDisplay | null>(null)
-const detailUserId = ref('')
 
 let loadSeq = 0
 
@@ -80,16 +64,6 @@ async function load() {
 function onPick(user: { userId: string; userName: string } | null) {
   pickedId.value = user?.userId ?? null
   pickedName.value = user?.userName ?? null
-}
-
-function openDetail(score: ScoreResponse) {
-  detailScore.value = toScoreDisplay(
-    score,
-    modifierStore.resolveModifierCodes(score.modifierIds),
-    categoryStore.getCategoryCode(score.categoryId),
-  )
-  detailUserId.value = score.userId
-  detailOpen.value = true
 }
 
 const playlistUrl = computed(() =>
@@ -132,12 +106,8 @@ watch([() => props.sniperId, activeTargetId], load, { immediate: true })
       />
     </div>
 
-    <template v-if="loading">
-      <SkeletonLoader v-for="i in rows" :key="i" variant="card" height="140px" />
-    </template>
-
     <EmptyState
-      v-else-if="samePlayer"
+      v-if="samePlayer"
       message="Pick somebody other than yourself because you can't snipe your own scores."
     />
 
@@ -147,19 +117,17 @@ watch([() => props.sniperId, activeTargetId], load, { immediate: true })
     />
 
     <EmptyState
-      v-else-if="comparisons.length === 0"
+      v-else-if="!loading && comparisons.length === 0"
       :message="`Nothing to take. You are already ahead of ${activeTargetName} on every map you have both played.`"
     />
 
     <template v-else>
-      <div class="board__rows">
-        <SnipeComparisonRow
-          v-for="comparison in comparisons"
-          :key="comparison.mapDifficulty.id"
-          :comparison="comparison"
-          @open-detail="openDetail"
-        />
-      </div>
+      <SnipeList
+        :comparisons="comparisons"
+        :loading="loading && comparisons.length === 0"
+        :refreshing="loading && comparisons.length > 0"
+        :placeholders="rows"
+      />
 
       <div class="board__actions">
         <BaseButton variant="primary" :href="playlistUrl" aria-label="Download Beat Saber playlist">
@@ -169,19 +137,11 @@ watch([() => props.sniperId, activeTargetId], load, { immediate: true })
             <path d="m7 10 5 5 5-5" />
             <path d="M5 21h14" />
           </svg>
-          <span>Download these {{ comparisons.length }} as a playlist</span>
+          <span>Download these {{ comparisons.length || rows }} as a playlist</span>
         </BaseButton>
         <RouterLink class="board__live" :to="liveRoute">{{ liveLabel }}</RouterLink>
       </div>
     </template>
-
-    <ScoreDetailModal
-      v-if="detailOpen"
-      :open="detailOpen"
-      :score="detailScore"
-      :user-id="detailUserId"
-      @close="detailOpen = false"
-    />
   </figure>
 </template>
 
@@ -222,10 +182,8 @@ watch([() => props.sniperId, activeTargetId], load, { immediate: true })
   max-width: 320px;
 }
 
-.board__rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
+.board :deep(.snipe-row) {
+  background: var(--bg-elevated);
 }
 
 .board__actions {

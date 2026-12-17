@@ -32,6 +32,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useEssenceStore } from '@/stores/essence'
 import { useInventoryStore } from '@/stores/inventory'
 import { useItemModifierStore } from '@/stores/itemModifiers'
+import { useNotificationsStore } from '@/stores/notifications'
 import { useThemeStore } from '@/stores/theme'
 import type {
   CrateOpenResponse,
@@ -64,6 +65,7 @@ const authStore = useAuthStore()
 const essenceStore = useEssenceStore()
 const inventoryStore = useInventoryStore()
 const itemModifierStore = useItemModifierStore()
+const notificationsStore = useNotificationsStore()
 const themeStore = useThemeStore()
 
 const route = useRoute()
@@ -465,6 +467,7 @@ async function requestCrateOpen(target: UserItemResponse) {
     const res = await openCrate(target.linkId)
     mutateLink(res.consumedLinkId, null)
     patchOpening({ result: res, busy: false })
+    void notificationsStore.refresh()
   } catch (err) {
     const parsed = parseApiError(err, 'Could not open crate.')
     if (parsed.status === 404) mutateLink(target.linkId, null)

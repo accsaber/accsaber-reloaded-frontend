@@ -8,11 +8,12 @@ import PaginationControls from '@/components/common/PaginationControls.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SortDirectionToggle from '@/components/common/SortDirectionToggle.vue'
 import ThumbnailBackdrop from '@/components/cosmetics/thumbnails/ThumbnailBackdrop.vue'
+import CategoryTabs from '@/components/domain/CategoryTabs.vue'
 import LevelBadge from '@/components/domain/LevelBadge.vue'
-import ScoreDetailModal from '@/components/domain/ScoreDetailModal.vue'
-import SnipeComparisonRow from '@/components/domain/SnipeComparisonRow.vue'
-import SnipeTugOfWar from '@/views/snipe/SnipeTugOfWar.vue'
+import SnipeList from '@/components/domain/SnipeList.vue'
+import SnipeTugOfWar, { type SnipeStandings } from '@/views/snipe/SnipeTugOfWar.vue'
 import UserChip from '@/components/domain/UserChip.vue'
+import { parseApiError } from '@/api/client'
 import { pickAvatarUrl } from '@/utils/media'
 import { useColorExtract } from '@/composables/useColorExtract'
 import { useEquippedRenderProps } from '@/composables/useEquippedRenderProps'
@@ -21,15 +22,13 @@ import { useQueryParams } from '@/composables/useQueryParams'
 import { useAuthStore } from '@/stores/auth'
 import { useCategoryStore } from '@/stores/categories'
 import { useInventoryStore } from '@/stores/inventory'
-import { useModifierStore } from '@/stores/modifiers'
 import { useThemeStore } from '@/stores/theme'
 import type { EquippedItemsResponse } from '@/types/api/items'
 import type { SnipeComparisonResponse, SnipeSort, SnipeUnplayed } from '@/types/api/snipe'
-import type { LevelResponse, ScoreResponse, UserAllStatisticsResponse } from '@/types/api/users'
-import type { ScoreDisplay, SortDirection, UserRefDisplay } from '@/types/display'
+import type { LevelResponse, UserAllStatisticsResponse } from '@/types/api/users'
+import type { CategoryCode, SortDirection, UserRefDisplay } from '@/types/display'
 import type { Page } from '@/types/pagination'
 import { brightenRgb } from '@/utils/color'
-import { toScoreDisplay } from '@/utils/mappers'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SnipeIcon from '@/components/domain/SnipeIcon.vue'
@@ -39,7 +38,6 @@ const router = useRouter()
 const authStore = useAuthStore()
 const categoryStore = useCategoryStore()
 const inventoryStore = useInventoryStore()
-const modifierStore = useModifierStore()
 const themeStore = useThemeStore()
 const { setQuery } = useQueryParams()
 
@@ -47,34 +45,29 @@ const SIZE_VALUES = [10, 20, 50, 100] as const
 const DEFAULT_SIZE = 20
 const ALL_SIZE_FOR_LIST = 100
 const SIZE_OPTIONS = [
-  ...SIZE_VALUES.map((n) => ({ value: String(n), label: `${n} maps` })),
-  { value: 'all', label: 'All snipes' },
+  ...SIZE_VALUES.map((n) => ({ value: String(n), label: `${n} Maps` })),
+  { value: 'all', label: 'All Snipes' },
 ]
 
 const SORT_OPTIONS: { value: SnipeSort; label: string; defaultDirection: SortDirection }[] = [
-  { value: 'GAP', label: 'Closest gap', defaultDirection: 'asc' },
-  { value: 'AP_GAP', label: 'Most AP to gain', defaultDirection: 'desc' },
+  { value: 'GAP', label: 'Closest Gap', defaultDirection: 'asc' },
+  { value: 'AP_GAP', label: 'Most AP to Gain', defaultDirection: 'desc' },
   { value: 'TARGET_AP', label: 'Their AP', defaultDirection: 'desc' },
   { value: 'YOUR_AP', label: 'Your AP', defaultDirection: 'desc' },
-  { value: 'RANK_GAP', label: 'Leaderboard gap', defaultDirection: 'desc' },
+  { value: 'RANK_GAP', label: 'Leaderboard Gap', defaultDirection: 'desc' },
 ]
 const DEFAULT_SORT: SnipeSort = 'GAP'
 
 const UNPLAYED_OPTIONS: { value: SnipeUnplayed; label: string }[] = [
-  { value: 'EXCLUDE', label: 'Hide' },
-  { value: 'INCLUDE', label: 'Include' },
-  { value: 'ONLY', label: 'Only' },
+  { value: 'EXCLUDE', label: 'Hide Unplayed' },
+  { value: 'INCLUDE', label: 'Include Unplayed' },
+  { value: 'ONLY', label: 'Only Unplayed' },
 ]
 const DEFAULT_UNPLAYED: SnipeUnplayed = 'EXCLUDE'
 
 const snipeCategoryCodes = computed(() =>
   categoryStore.categoryInfoList.filter((c) => c.code !== 'xp' && c.code !== 'overall').map((c) => c.code),
 )
-
-const categoryOptions = computed(() => [
-  { value: '', label: 'All categories' },
-  ...snipeCategoryCodes.value.map((code) => ({ value: code, label: categoryStore.getCategoryInfo(code)?.name ?? code })),
-])
 
 const targetId = computed(() => route.params.userId as string)
 const sniperId = computed(() => authStore.userId)
@@ -88,10 +81,11 @@ const currentSize = computed<number | 'all'>(() => {
   return (SIZE_VALUES as readonly number[]).includes(n) ? n : DEFAULT_SIZE
 })
 
-const currentCategory = computed(() => {
-  const c = route.query.category
-  return typeof c === 'string' && snipeCategoryCodes.value.includes(c) ? c : ''
+const currentCategory = computed<CategoryCode>({
+  get: () => snipeCategoryCodes.value.find((code) => code === route.query.category) ?? 'overall',
+  set: (code) => setQuery({ category: code === 'overall' ? undefined : code }),
 })
+const categoryParam = computed(() => (currentCategory.value === 'overall' ? undefined : currentCategory.value))
 
 const currentSort = computed<SnipeSort>(() => {
   const raw = String(route.query.sort ?? '').toUpperCase()
@@ -153,24 +147,25 @@ const breadcrumbs = computed<Crumb[]>(() => [
 usePageMeta({ title: computed(() => (target.value ? `Snipe ${target.value.name} | AccSaber` : undefined)) })
 
 const data = ref<Page<SnipeComparisonResponse> | null>(null)
-const loading = ref(false)
+const loading = ref(true)
+const error = ref('')
 const rows = computed(() => data.value?.content ?? [])
+const totalPages = computed(() => data.value?.totalPages ?? 0)
+const emptyMessage = computed(() =>
+  error.value || (currentUnplayed.value === 'ONLY' ? 'No unplayed maps' : 'No close scores'),
+)
 
-const sniperAllStats = ref<UserAllStatisticsResponse | null>(null)
-const targetAllStats = ref<UserAllStatisticsResponse | null>(null)
-const rankedTotals = ref<Map<string, number>>(new Map())
-const reverseSnipeCount = ref<number | null>(null)
-const filteredForwardCount = ref<number | null>(null)
-
-const detailOpen = ref(false)
-const detailScore = ref<ScoreDisplay | null>(null)
-const detailUserId = ref('')
+const sniperStats = ref<UserAllStatisticsResponse | null>(null)
+const targetStats = ref<UserAllStatisticsResponse | null>(null)
+const counts = ref<{ category: CategoryCode; forward: number; reverse: number; ranked: number } | null>(null)
+const statsLoading = ref(true)
+const countsLoading = ref(true)
 
 const playlistUrl = computed(() =>
   sniperId.value
     ? buildSnipePlaylistUrl(sniperId.value, targetId.value, {
       size: currentSize.value === 'all' ? undefined : currentSize.value,
-      category: currentCategory.value || undefined,
+      category: categoryParam.value,
       sort: currentSort.value,
       direction: currentDirection.value,
       unplayed: unplayedParam.value,
@@ -178,43 +173,36 @@ const playlistUrl = computed(() =>
     : '',
 )
 
-const filterCategoryId = computed(() => (currentCategory.value ? categoryStore.getCategoryId(currentCategory.value) ?? null : null))
-const totalsKey = computed(() => filterCategoryId.value ?? 'all')
-
-function playsInScope(stats: UserAllStatisticsResponse | null): number {
-  if (!stats) return 0
-  const allowed = filterCategoryId.value
-    ? new Set([filterCategoryId.value])
-    : new Set(snipeCategoryCodes.value.map((code) => categoryStore.getCategoryId(code)))
-  return stats.categories.filter((c) => allowed.has(c.categoryId)).reduce((sum, c) => sum + c.rankedPlays, 0)
+function playsIn(category: CategoryCode, stats: UserAllStatisticsResponse): number {
+  const codes = category === 'overall' ? snipeCategoryCodes.value : [category]
+  const ids = new Set(codes.map((code) => categoryStore.getCategoryId(code)))
+  return stats.categories.filter((c) => ids.has(c.categoryId)).reduce((sum, c) => sum + c.rankedPlays, 0)
 }
 
-const forwardSnipeCount = computed(() => {
-  if (currentUnplayed.value !== DEFAULT_UNPLAYED) return filteredForwardCount.value
-  return loading.value ? null : data.value?.totalElements ?? 0
+const standings = computed<SnipeStandings | null>(() => {
+  if (!sniperStats.value || !targetStats.value || !counts.value) return null
+  const { category, forward, reverse, ranked } = counts.value
+  const sniperAhead = Math.max(0, playsIn(category, sniperStats.value) - forward)
+  const targetAhead = Math.max(0, playsIn(category, targetStats.value) - reverse)
+  return { sniper: sniperAhead, target: targetAhead, unplayed: Math.max(0, ranked - sniperAhead - targetAhead) }
 })
 
-const totalMapsInScope = computed(() => rankedTotals.value.get(totalsKey.value) ?? 0)
-const sniperWins = computed(() => Math.max(0, playsInScope(sniperAllStats.value) - (forwardSnipeCount.value ?? 0)))
-const targetWins = computed(() => Math.max(0, playsInScope(targetAllStats.value) - (reverseSnipeCount.value ?? 0)))
-const unplayedCount = computed(() => Math.max(0, totalMapsInScope.value - sniperWins.value - targetWins.value))
-
-const tugReady = computed(
-  () =>
-    !!sniperAllStats.value && !!targetAllStats.value
-    && forwardSnipeCount.value != null && reverseSnipeCount.value != null
-    && totalMapsInScope.value > 0,
-)
+let playersRequest = 0
 
 async function fetchPlayers() {
   if (!sniperId.value) return
+  const id = ++playersRequest
+  target.value = null
+  targetLevel.value = null
+  targetEquipped.value = {}
+  sniperStats.value = null
+  targetStats.value = null
+  statsLoading.value = true
+  inventoryStore.fetchEquipped(sniperId.value)
   const [{ getUser, getUserLevel, getUserAllStatistics }, { getUserEquippedItems }] = await Promise.all([
     import('@/api/users'),
     import('@/api/items'),
   ])
-  inventoryStore.fetchEquipped(sniperId.value)
-  sniperAllStats.value = null
-  targetAllStats.value = null
   const [t, tl, sl, te, ss, ts] = await Promise.allSettled([
     getUser(targetId.value),
     getUserLevel(targetId.value),
@@ -223,12 +211,14 @@ async function fetchPlayers() {
     getUserAllStatistics(sniperId.value),
     getUserAllStatistics(targetId.value),
   ])
+  if (id !== playersRequest) return
   target.value = t.status === 'fulfilled' ? t.value : null
   targetLevel.value = tl.status === 'fulfilled' ? tl.value : null
   sniperLevel.value = sl.status === 'fulfilled' ? sl.value : null
   targetEquipped.value = te.status === 'fulfilled' ? te.value : {}
-  if (ss.status === 'fulfilled') sniperAllStats.value = ss.value
-  if (ts.status === 'fulfilled') targetAllStats.value = ts.value
+  sniperStats.value = ss.status === 'fulfilled' ? ss.value : null
+  targetStats.value = ts.status === 'fulfilled' ? ts.value : null
+  statsLoading.value = false
 }
 
 let listRequest = 0
@@ -242,55 +232,49 @@ async function fetchComparisons() {
     const page = await getClosestScores(sniperId.value, targetId.value, {
       page: currentPage.value - 1,
       size: currentSize.value === 'all' ? ALL_SIZE_FOR_LIST : currentSize.value,
-      category: currentCategory.value || undefined,
+      category: categoryParam.value,
       sort: currentSort.value,
       direction: currentDirection.value,
       unplayed: unplayedParam.value,
     })
-    if (id === listRequest) data.value = page
-  } catch {
-    if (id === listRequest) data.value = null
+    if (id !== listRequest) return
+    data.value = page
+    error.value = ''
+  } catch (err) {
+    if (id !== listRequest) return
+    data.value = null
+    error.value = parseApiError(err, "Couldn't load the scores").message
   }
-  if (id === listRequest) loading.value = false
+  loading.value = false
 }
 
-async function fetchRankedTotal() {
-  const key = totalsKey.value
-  if (rankedTotals.value.has(key)) return
-  try {
-    const { getDifficulties } = await import('@/api/maps')
-    const page = await getDifficulties({ status: 'RANKED', size: 1, categoryId: filterCategoryId.value ?? undefined })
-    rankedTotals.value = new Map(rankedTotals.value).set(key, page.totalElements ?? 0)
-  } catch {
-  }
-}
+let countsRequest = 0
 
-async function countSnipes(from: string, to: string): Promise<number> {
-  const { getClosestScores } = await import('@/api/snipe')
-  const page = await getClosestScores(from, to, { page: 0, size: 1, category: currentCategory.value || undefined })
-  return page.totalElements ?? 0
-}
-
-async function fetchReverseCount() {
+async function fetchCounts() {
   if (!sniperId.value) return
-  reverseSnipeCount.value = null
-  reverseSnipeCount.value = await countSnipes(targetId.value, sniperId.value).catch(() => 0)
-}
-
-async function fetchFilteredForwardCount() {
-  filteredForwardCount.value = null
-  if (!sniperId.value || currentUnplayed.value === DEFAULT_UNPLAYED) return
-  filteredForwardCount.value = await countSnipes(sniperId.value, targetId.value).catch(() => 0)
-}
-
-function openDetail(score: ScoreResponse) {
-  detailScore.value = toScoreDisplay(
-    score,
-    modifierStore.resolveModifierCodes(score.modifierIds),
-    categoryStore.getCategoryCode(score.categoryId),
-  )
-  detailUserId.value = score.userId
-  detailOpen.value = true
+  const id = ++countsRequest
+  const category = currentCategory.value
+  const params = { page: 0, size: 1, category: categoryParam.value }
+  countsLoading.value = !counts.value
+  try {
+    const [{ getClosestScores }, { getDifficulties }] = await Promise.all([import('@/api/snipe'), import('@/api/maps')])
+    const [forward, reverse, ranked] = await Promise.all([
+      getClosestScores(sniperId.value, targetId.value, params),
+      getClosestScores(targetId.value, sniperId.value, params),
+      getDifficulties({ status: 'RANKED', size: 1, categoryId: categoryStore.getCategoryId(params.category ?? '') }),
+    ])
+    if (id !== countsRequest) return
+    counts.value = {
+      category,
+      forward: forward.totalElements,
+      reverse: reverse.totalElements,
+      ranked: ranked.totalElements,
+    }
+  } catch {
+    if (id !== countsRequest) return
+    counts.value = null
+  }
+  countsLoading.value = false
 }
 
 watch([sniperId, targetId], () => {
@@ -298,6 +282,8 @@ watch([sniperId, targetId], () => {
     router.replace({ name: 'player-profile', params: { userId: targetId.value } })
     return
   }
+  data.value = null
+  counts.value = null
   fetchPlayers()
 }, { immediate: true })
 
@@ -309,13 +295,7 @@ watch(
 )
 
 watch([sniperId, targetId, currentCategory], () => {
-  if (!isValidPair.value) return
-  fetchRankedTotal()
-  fetchReverseCount()
-}, { immediate: true })
-
-watch([sniperId, targetId, currentCategory, currentUnplayed], () => {
-  if (isValidPair.value) fetchFilteredForwardCount()
+  if (isValidPair.value) fetchCounts()
 }, { immediate: true })
 </script>
 
@@ -327,75 +307,65 @@ watch([sniperId, targetId, currentCategory, currentUnplayed], () => {
       <ThumbnailBackdrop v-for="p in players" :key="`thumb-${p.key}`" class="snipe-hero__thumb"
         :class="`snipe-hero__thumb--${p.key}`" :value="p.render.thumbnailValue" :effects="p.render.thumbnailEffects" />
 
-      <template v-for="(p, i) in players" :key="p.key">
-        <div v-if="i === 1" class="snipe-hero__vs" aria-hidden="true">
-          <SnipeIcon :size="40" />
-          <span class="field-label">Sniping</span>
-        </div>
+      <div class="snipe-hero__players">
+        <template v-for="(p, i) in players" :key="p.key">
+          <SnipeIcon v-if="i === 1" class="snipe-hero__vs" :size="40" aria-hidden="true" />
 
-        <div class="snipe-hero__player" :class="`snipe-hero__player--${p.key}`">
-          <LevelBadge v-if="p.user" :level="p.level?.level ?? 0" :current-xp="p.level?.xpForCurrentLevel ?? 0"
-            :required-xp="p.level?.xpForNextLevel ?? 1" :avatar-url="pickAvatarUrl(p.user)"
-            :fallback-title="p.level?.title" hide-progress :equipped-title="p.render.titleValue"
-            :equipped-border-shape="p.render.borderShapeValue" :equipped-border-color="p.render.borderColorValue"
-            :title-effects="p.render.titleEffects" :border-effects="p.render.borderEffects" />
-          <SkeletonLoader v-else variant="avatar" width="64px" height="64px" />
-          <div class="snipe-hero__player-info">
-            <span class="snipe-hero__role" :class="`snipe-hero__role--${p.key}`">{{ p.role }}</span>
-            <UserChip v-if="p.user" :user="p.user" size="lg" hide-avatar class="snipe-hero__player-name section-title" />
-            <span v-else class="snipe-hero__player-name section-title">...</span>
+          <div class="snipe-hero__player" :class="`snipe-hero__player--${p.key}`">
+            <div class="snipe-hero__badge">
+              <LevelBadge v-if="p.user" :class="{ 'snipe-hero__level--pending': !p.level }" :level="p.level?.level ?? 0"
+                :current-xp="p.level?.xpForCurrentLevel ?? 0" :required-xp="p.level?.xpForNextLevel ?? 1"
+                :avatar-url="pickAvatarUrl(p.user)" :fallback-title="p.level?.title" hide-progress
+                :equipped-title="p.render.titleValue" :equipped-border-shape="p.render.borderShapeValue"
+                :equipped-border-color="p.render.borderColorValue" :title-effects="p.render.titleEffects"
+                :border-effects="p.render.borderEffects" />
+              <SkeletonLoader v-else variant="avatar" width="var(--snipe-avatar)" height="var(--snipe-avatar)" />
+            </div>
+            <div class="snipe-hero__info">
+              <span class="field-label">{{ p.role }}</span>
+              <UserChip v-if="p.user" :user="p.user" size="lg" hide-avatar :name-tag="p.key === 'target' ? 'h1' : 'span'"
+                class="snipe-hero__name" />
+              <SkeletonLoader v-else width="140px" height="24px" />
+            </div>
           </div>
-        </div>
-      </template>
+        </template>
+      </div>
+
+      <SnipeTugOfWar :standings="standings" :loading="statsLoading || countsLoading" />
     </header>
 
-    <SnipeTugOfWar :sniper-wins="sniperWins" :target-wins="targetWins" :unplayed="unplayedCount" :loading="!tugReady" />
-
     <section class="snipe-page__controls">
-      <div class="snipe-page__filters">
-        <BaseSelect :model-value="currentCategory" :options="categoryOptions" label="Category"
-          @update:model-value="setQuery({ category: $event || undefined })" />
-        <BaseSelect :model-value="currentSize === 'all' ? 'all' : String(currentSize)" :options="SIZE_OPTIONS"
-          label="Page size" @update:model-value="setQuery({ size: $event === String(DEFAULT_SIZE) ? undefined : $event })" />
-        <BaseSelect :model-value="currentUnplayed" :options="UNPLAYED_OPTIONS" label="Unplayed maps"
-          @update:model-value="setQuery({ unplayed: $event === DEFAULT_UNPLAYED ? undefined : $event.toLowerCase() })" />
-        <div class="snipe-page__sort">
-          <span class="field-label">Sort</span>
-          <div class="snipe-page__sort-row">
-            <BaseSelect :model-value="currentSort" :options="SORT_OPTIONS"
-              @update:model-value="setQuery({ sort: $event === DEFAULT_SORT ? undefined : $event.toLowerCase(), dir: undefined })" />
-            <SortDirectionToggle :direction="currentDirection" @toggle="toggleDirection" />
-          </div>
-        </div>
-      </div>
-      <BaseButton class="snipe-page__download" variant="primary" size="lg" :href="playlistUrl"
-        :disabled="!playlistUrl || rows.length === 0">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      <CategoryTabs v-model="currentCategory" :exclude="['xp']" />
+      <BaseButton class="snipe-page__download" variant="primary" :href="rows.length ? playlistUrl : undefined"
+        :disabled="!rows.length">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12" />
           <path d="m7 10 5 5 5-5" />
           <path d="M5 21h14" />
         </svg>
-        <span>Download playlist</span>
+        Download Playlist
       </BaseButton>
+      <div class="snipe-page__filters">
+        <div class="snipe-page__sort">
+          <BaseSelect :model-value="currentSort" :options="SORT_OPTIONS"
+            @update:model-value="setQuery({ sort: $event === DEFAULT_SORT ? undefined : $event.toLowerCase(), dir: undefined })" />
+          <SortDirectionToggle :direction="currentDirection" @toggle="toggleDirection" />
+        </div>
+        <BaseSelect :model-value="currentUnplayed" :options="UNPLAYED_OPTIONS"
+          @update:model-value="setQuery({ unplayed: $event === DEFAULT_UNPLAYED ? undefined : $event.toLowerCase() })" />
+        <BaseSelect :model-value="String(currentSize)" :options="SIZE_OPTIONS"
+          @update:model-value="setQuery({ size: $event === String(DEFAULT_SIZE) ? undefined : $event })" />
+      </div>
     </section>
 
-    <section class="snipe-page__list">
-      <template v-if="loading">
-        <SkeletonLoader v-for="i in 5" :key="i" variant="card" height="160px" />
-      </template>
-      <EmptyState v-else-if="rows.length === 0"
-        :message="currentUnplayed === 'ONLY' ? 'No unplayed maps.' : 'No close scores.'" />
-      <template v-else>
-        <SnipeComparisonRow v-for="comp in rows" :key="comp.mapDifficulty.id" :comparison="comp"
-          @open-detail="openDetail" />
-      </template>
-    </section>
+    <EmptyState v-if="!loading && !rows.length" :message="emptyMessage" />
+    <SnipeList v-else :comparisons="rows" :loading="loading && !rows.length" :refreshing="loading && rows.length > 0"
+      :placeholders="currentSize === 'all' ? ALL_SIZE_FOR_LIST : currentSize" />
 
-    <PaginationControls v-if="(data?.totalPages ?? 0) > 1" :page="currentPage" :total-pages="data?.totalPages ?? 0"
-      @update:page="setPage" />
-
-    <ScoreDetailModal :open="detailOpen" :score="detailScore" :user-id="detailUserId" @close="detailOpen = false" />
+    <div v-if="loading || totalPages > 1" class="snipe-page__pages">
+      <PaginationControls :page="currentPage" :total-pages="totalPages" @update:page="setPage" />
+    </div>
   </div>
 </template>
 
@@ -403,24 +373,20 @@ watch([sniperId, targetId, currentCategory, currentUnplayed], () => {
 .snipe-page {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--space-lg);
-}
-
-.snipe-page > * {
   width: 100%;
   max-width: 1080px;
+  margin: 0 auto;
 }
 
 .snipe-hero {
+  --snipe-avatar: 140px;
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-lg);
-  padding: var(--space-lg);
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
   background: var(--bg-surface);
-  border: 1px solid var(--bg-overlay);
   border-radius: var(--radius-card);
   overflow: hidden;
 }
@@ -444,104 +410,145 @@ watch([sniperId, targetId, currentCategory, currentUnplayed], () => {
   mask-image: linear-gradient(to left, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.2) 50%, transparent);
 }
 
+.snipe-hero__players {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-lg);
+}
+
 .snipe-hero__player {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-lg);
   min-width: 0;
 }
 
 .snipe-hero__player--target {
   flex-direction: row-reverse;
-  text-align: right;
 }
 
-.snipe-hero__player-info {
+.snipe-hero__badge {
+  flex-shrink: 0;
+  min-height: calc(var(--snipe-avatar) + 38px);
+}
+
+.snipe-hero__badge :deep(.level-badge__stack) {
+  width: var(--snipe-avatar);
+  height: var(--snipe-avatar);
+}
+
+.snipe-hero__level--pending :deep(.level-badge__below) {
+  visibility: hidden;
+}
+
+.snipe-hero__info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  gap: var(--space-xs);
   min-width: 0;
 }
 
-.snipe-hero__role {
-  font-size: var(--text-caption);
-  color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.snipe-hero__player--target .snipe-hero__info {
+  align-items: flex-end;
 }
 
-.snipe-hero__role--target {
-  color: var(--page-accent);
-}
-
-.snipe-hero__player-name {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.snipe-hero__info .snipe-hero__name {
+  font-size: var(--text-section-heading);
+  font-weight: 600;
 }
 
 .snipe-hero__vs {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xs);
   color: var(--page-accent);
 }
 
 .snipe-page__controls {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
-  flex-wrap: wrap;
 }
 
 .snipe-page__filters {
   display: flex;
-  gap: var(--space-md);
+  flex: 1 0 100%;
   flex-wrap: wrap;
+  gap: var(--space-sm);
 }
 
 .snipe-page__sort {
   display: flex;
-  flex-direction: column;
   gap: var(--space-xs);
 }
 
-.snipe-page__sort-row {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-sm);
+.snipe-page__filters :deep(.base-select__trigger) {
+  min-width: 184px;
 }
 
-.snipe-page__sort-row :deep(.base-select__trigger) {
-  min-width: 170px;
+.snipe-page__pages {
+  min-height: var(--control-h);
 }
 
-.snipe-page__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .snipe-hero {
-    grid-template-columns: 1fr;
-    text-align: center;
+    --snipe-avatar: 96px;
+    padding: var(--space-lg) var(--space-md) var(--space-md);
+  }
+
+  .snipe-hero__players {
+    gap: var(--space-sm);
   }
 
   .snipe-hero__player,
   .snipe-hero__player--target {
     flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .snipe-hero__vs {
+    align-self: start;
+    margin-top: calc((var(--snipe-avatar) - 40px) / 2);
+  }
+
+  .snipe-hero__info,
+  .snipe-hero__player--target .snipe-hero__info {
+    align-items: center;
+    width: 100%;
+    min-height: 72px;
+  }
+
+  .snipe-hero__info .snipe-hero__name {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs) var(--space-sm);
+    font-size: var(--text-card-title);
+  }
+
+  .snipe-hero__name :deep(.user-chip__name) {
+    flex-basis: 100%;
     text-align: center;
   }
 
-  .snipe-page__controls {
-    flex-direction: column;
-    align-items: stretch;
+  .snipe-page__download {
+    flex: 1 0 100%;
+  }
+
+  .snipe-page__filters > * {
+    flex: 1 1 140px;
+  }
+
+  .snipe-page__sort {
+    flex-basis: 100%;
+  }
+
+  .snipe-page__sort > :first-child {
+    flex: 1;
+  }
+
+  .snipe-page__filters :deep(.base-select__trigger) {
+    min-width: 0;
   }
 }
 </style>

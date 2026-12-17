@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import CoverImage from '@/components/common/CoverImage.vue'
+import ProgressBar from '@/components/common/ProgressBar.vue'
+import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
+import DifficultyBadge from '@/components/domain/DifficultyBadge.vue'
+import MapNameCell from '@/components/domain/MapNameCell.vue'
 import { useCategoryStore } from '@/stores/categories'
 import type { SnipeComparisonResponse } from '@/types/api/snipe'
 import type { ScoreResponse } from '@/types/api/users'
-import { formatRelativeDate } from '@/utils/formatters'
+import { formatAccuracy, formatCount, formatRelativeDate, formatSigned } from '@/utils/formatters'
 import { buildMapRoute } from '@/utils/mapRoute'
+import { getRankClass } from '@/utils/ranking'
 import { computed } from 'vue'
-import CategoryBadge from './CategoryBadge.vue'
-import ComplexityBadge from './ComplexityBadge.vue'
-import DifficultyBadge from './DifficultyBadge.vue'
-import SongTitle from './SongTitle.vue'
-import { clamp } from '@/utils/math'
 
 const props = defineProps<{
-  comparison: SnipeComparisonResponse
+  comparison?: SnipeComparisonResponse
 }>()
 
 const emit = defineEmits<{
@@ -22,370 +22,253 @@ const emit = defineEmits<{
 
 const categoryStore = useCategoryStore()
 
-const map = computed(() => props.comparison.mapDifficulty)
-const sniper = computed(() => props.comparison.sniperScore)
-const target = computed(() => props.comparison.targetScore)
-
-const categoryCode = computed(() => categoryStore.getCategoryCode(map.value.categoryId))
-const categoryAccent = computed(() =>
-  categoryCode.value ? categoryStore.getAccent(categoryCode.value) : 'var(--accent)',
-)
-
-const accDelta = computed(() => (target.value.accuracy - (sniper.value?.accuracy ?? 0)) * 100)
-const apDelta = computed(() => target.value.ap - (sniper.value?.ap ?? 0))
-
-const tugFillPercent = computed(() => {
-  const t = target.value.accuracy
-  if (!t) return 0
-  return clamp(((sniper.value?.accuracy ?? 0) / t) * 100, 0, 100)
+const row = computed(() => {
+  if (!props.comparison) return null
+  const { mapDifficulty: map, sniperScore, targetScore, scoreDelta } = props.comparison
+  const code = categoryStore.getCategoryCode(map.categoryId) ?? 'overall'
+  const accuracy = sniperScore?.accuracy ?? 0
+  return {
+    map,
+    to: buildMapRoute({ ...map, difficultyId: map.id }),
+    category: categoryStore.getShortName(code),
+    accent: categoryStore.getAccent(code),
+    sides: [
+      { key: 'sniper', label: 'You', score: sniperScore },
+      { key: 'target', label: 'Target', score: targetScore },
+    ],
+    accGap: formatSigned((targetScore.accuracy - accuracy) * 100, 2),
+    apGap: formatSigned(targetScore.ap - (sniperScore?.ap ?? 0), 2),
+    scoreGap: formatSigned(scoreDelta, 0),
+    reached: targetScore.accuracy ? accuracy / targetScore.accuracy : 0,
+  }
 })
-
-const sides = computed<{ kind: 'sniper' | 'target'; score: ScoreResponse | null; role: string }[]>(() => [
-  { kind: 'sniper', score: sniper.value, role: 'You' },
-  { kind: 'target', score: target.value, role: 'Target' },
-])
-
-const mapTarget = computed(() => buildMapRoute({
-  beatsaverCode: map.value.beatsaverCode,
-  mapId: map.value.mapId,
-  difficulty: map.value.difficulty,
-  difficultyId: map.value.id,
-  characteristic: map.value.characteristic,
-}))
-
 </script>
 
 <template>
-  <article class="snipe-row" :style="{ '--row-accent': categoryAccent }">
-    <RouterLink class="snipe-row__quadrant snipe-row__map" :to="mapTarget">
-      <CoverImage :source="map" :alt="map.songName" :size="88" />
-      <div class="snipe-row__map-info">
-        <CategoryBadge v-if="categoryCode" :category="categoryCode" size="sm" class="snipe-row__category-eyebrow" />
-        <SongTitle class="snipe-row__song" layout="stacked" :name="map.songName"
-          :sub-name="map.songSubName" :title="map.songName" />
-        <div class="snipe-row__badges">
-          <DifficultyBadge :difficulty="map.difficulty" />
-          <ComplexityBadge v-if="map.complexity != null" :complexity="map.complexity" />
-          <span v-if="map.characteristic && map.characteristic !== 'Standard'"
-            class="snipe-row__characteristic">{{ map.characteristic }}</span>
-        </div>
-        <span class="snipe-row__artist">{{ map.songAuthor }}</span>
-        <span class="snipe-row__mapper">{{ map.mapAuthor }}</span>
-      </div>
-    </RouterLink>
-
-    <div class="snipe-row__scores">
-      <button v-for="side in sides" :key="side.kind" type="button"
-        class="snipe-row__quadrant snipe-row__score" :class="`snipe-row__score--${side.kind}`"
-        :disabled="!side.score" @click="side.score && emit('open-detail', side.score)">
-        <span class="snipe-row__role" :class="`snipe-row__role--${side.kind}`">{{ side.role }}</span>
-        <template v-if="side.score">
-          <span class="snipe-row__accuracy">{{ (side.score.accuracy * 100).toFixed(2) }}<span class="snipe-row__pct">%</span></span>
-          <span class="snipe-row__points">{{ side.score.score.toLocaleString() }} pts</span>
-          <span class="snipe-row__ap">{{ side.score.ap.toFixed(2) }} AP</span>
-          <span class="snipe-row__meta">
-            <template v-if="side.score.rank">
-              <span>#{{ side.score.rank }}</span>
-              <span class="snipe-row__sep">·</span>
-            </template>
-            <span>{{ formatRelativeDate(side.score.timeSet) }}</span>
+  <article class="snipe-row" :style="{ '--row-accent': row?.accent }">
+    <div class="snipe-row__body">
+      <template v-if="row">
+        <RouterLink class="snipe-row__map" :to="row.to">
+          <CoverImage :source="row.map" :alt="row.map.songName" :size="72" />
+          <span class="snipe-row__info">
+            <MapNameCell class="snipe-row__name" :name="row.map.songName" :sub-name="row.map.songSubName"
+              :artist="row.map.songAuthor" :mapper="row.map.mapAuthor" />
+            <span class="snipe-row__badges">
+              <span class="snipe-row__category">{{ row.category }}</span>
+              <DifficultyBadge :difficulty="row.map.difficulty" />
+              <ComplexityBadge v-if="row.map.complexity != null" :complexity="row.map.complexity" />
+              <span v-if="row.map.characteristic && row.map.characteristic !== 'Standard'" class="caption">
+                {{ row.map.characteristic }}
+              </span>
+            </span>
           </span>
-        </template>
-        <template v-else>
-          <span class="snipe-row__accuracy snipe-row__accuracy--empty">-</span>
-          <span class="snipe-row__not-played">Not played</span>
-        </template>
-      </button>
+        </RouterLink>
 
-      <div class="snipe-row__delta">
-        <span class="snipe-row__delta-acc">+{{ accDelta.toFixed(2) }}%</span>
-        <span class="snipe-row__delta-secondary">
-          <span>+{{ comparison.scoreDelta.toLocaleString() }} pts</span>
-          <span class="snipe-row__sep">·</span>
-          <span>+{{ apDelta.toFixed(2) }} AP</span>
-        </span>
-        <div class="snipe-row__tug" :aria-label="`You are at ${tugFillPercent.toFixed(1)}% of target accuracy`">
-          <div class="snipe-row__tug-fill" :style="{ '--progress': tugFillPercent / 100 }" />
-          <div class="snipe-row__tug-target" />
+        <button v-for="side in row.sides" :key="side.key" type="button" class="snipe-row__score pressable"
+          :class="`snipe-row__score--${side.key}`" :disabled="!side.score"
+          @click="side.score && emit('open-detail', side.score)">
+          <span class="field-label">{{ side.label }}</span>
+          <span class="snipe-row__accuracy">{{ side.score ? formatAccuracy(side.score.accuracy) : '-' }}</span>
+          <template v-if="side.score">
+            <span class="snipe-row__line">
+              <span>{{ side.score.ap.toFixed(2) }} AP</span>
+              <span>{{ formatCount(side.score.score) }} pts</span>
+            </span>
+            <span class="snipe-row__line">
+              <span v-if="side.score.rank" class="rank" :class="getRankClass(side.score.rank)">#{{ side.score.rank }}</span>
+              <span>{{ formatRelativeDate(side.score.timeSet) }}</span>
+            </span>
+          </template>
+          <span v-else class="snipe-row__line">Not played</span>
+        </button>
+
+        <div class="snipe-row__gap">
+          <span class="snipe-row__gap-acc">{{ row.accGap }}%</span>
+          <span class="snipe-row__line">
+            <span>{{ row.apGap }} AP</span>
+            <span>{{ row.scoreGap }} pts</span>
+          </span>
+          <ProgressBar class="snipe-row__bar" :value="row.reached" aria-label="Your accuracy next to theirs" />
         </div>
-      </div>
+      </template>
     </div>
   </article>
 </template>
 
 <style scoped>
 .snipe-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr);
-  gap: var(--space-md);
-  padding: var(--space-md);
+  container-type: inline-size;
   background: var(--bg-surface);
-  border: 1px solid var(--bg-overlay);
-  border-left: 2px solid transparent;
   border-radius: var(--radius-card);
-  transition: border-color 120ms ease;
 }
 
-.snipe-row:hover {
-  border-left-color: var(--row-accent);
-}
-
-.snipe-row__quadrant {
-  display: flex;
-  align-items: stretch;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-btn);
-  padding: var(--space-sm);
-  cursor: pointer;
-  text-align: left;
-  text-decoration: none;
-  color: inherit;
-  font: inherit;
-  transition: background-color 120ms ease;
-  min-width: 0;
-}
-
-.snipe-row__quadrant:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--row-accent) 8%, transparent);
-}
-
-.snipe-row__quadrant:disabled {
-  cursor: default;
+.snipe-row__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 184px 184px 184px;
+  grid-template-areas: 'map sniper gap target';
+  align-items: center;
+  gap: var(--space-sm);
+  height: 116px;
+  padding: var(--space-sm) var(--space-md);
 }
 
 .snipe-row__map {
+  grid-area: map;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  text-align: center;
-}
-
-.snipe-row__map-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
+  gap: var(--space-md);
   min-width: 0;
-  width: 100%;
+  color: inherit;
+  text-decoration: none;
 }
 
-.snipe-row__category-eyebrow {
-  margin-bottom: -2px;
+.snipe-row__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
 }
 
-.snipe-row__song {
-  font-size: var(--text-body);
+.snipe-row__name :deep(.map-name__song) {
+  font-size: var(--text-card-title);
   font-weight: 600;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
-.snipe-row__artist {
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.snipe-row__mapper {
-  font-size: var(--text-caption);
-  color: var(--text-tertiary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.snipe-row__map:hover .snipe-row__name :deep(.map-name__song) {
+  color: var(--row-accent);
 }
 
 .snipe-row__badges {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs) var(--space-sm);
-  margin-top: var(--space-xs);
+  align-items: baseline;
+  gap: var(--space-sm);
+  white-space: nowrap;
 }
 
-
-.snipe-row__characteristic {
+.snipe-row__category {
   font-size: var(--text-caption);
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--row-accent);
 }
 
-.snipe-row__scores {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto;
-  gap: var(--space-sm) var(--space-md);
-  align-items: stretch;
+.snipe-row__score,
+.snipe-row__gap {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
 }
 
 .snipe-row__score {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  align-items: flex-start;
+  padding: var(--space-sm) var(--space-sm) 0;
+  border: none;
+  border-radius: var(--radius-btn);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.snipe-row__score:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.snipe-row__score:disabled {
+  cursor: default;
 }
 
 .snipe-row__score--sniper {
+  grid-area: sniper;
   align-items: flex-end;
-  text-align: right;
 }
 
-.snipe-row__score--sniper .snipe-row__score-label,
-.snipe-row__score--sniper .snipe-row__meta {
-  flex-direction: row-reverse;
-}
-
-.snipe-row__role {
-  font-size: var(--text-caption);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-}
-
-.snipe-row__role--target {
-  color: var(--row-accent);
+.snipe-row__score--target {
+  grid-area: target;
+  align-items: flex-start;
 }
 
 .snipe-row__accuracy {
   font-family: var(--font-mono);
-  font-size: 1.75rem;
+  font-size: var(--text-section-heading);
   font-weight: 500;
-  color: var(--text-primary);
-  line-height: 1.1;
+  line-height: 1.3;
 }
 
-.snipe-row__score--target .snipe-row__accuracy {
-  color: var(--row-accent);
-}
-
-.snipe-row__accuracy--empty {
-  color: var(--text-tertiary);
-}
-
-.snipe-row__not-played {
-  font-size: var(--text-caption);
-  color: var(--text-tertiary);
-}
-
-.snipe-row__pct {
-  font-size: 0.875rem;
-  color: var(--text-tertiary);
-  margin-left: 2px;
-}
-
-.snipe-row__points {
+.snipe-row__line {
+  display: flex;
+  gap: 0 var(--space-sm);
   font-family: var(--font-mono);
   font-size: var(--text-caption);
-  color: var(--text-tertiary);
-}
-
-.snipe-row__ap {
-  font-family: var(--font-mono);
-  font-size: var(--text-body);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
-.snipe-row__meta {
-  display: flex;
-  gap: var(--space-xs);
-  font-size: var(--text-caption);
-  color: var(--text-tertiary);
-  margin-top: 2px;
-}
-
-.snipe-row__sep {
-  color: var(--text-tertiary);
-}
-
-.snipe-row__delta {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
+.snipe-row__gap {
+  grid-area: gap;
   align-items: center;
-  gap: 2px;
-  padding: var(--space-sm) var(--space-md);
-  border-top: 1px solid var(--bg-overlay);
-  margin-top: var(--space-xs);
-}
-
-.snipe-row__delta-acc {
-  font-family: var(--font-mono);
-  font-size: 2rem;
-  font-weight: 600;
-  color: var(--row-accent);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-
-.snipe-row__delta-secondary {
-  display: flex;
+  justify-content: center;
   gap: var(--space-xs);
+}
+
+.snipe-row__gap-acc {
   font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
+  font-size: var(--text-stat-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--row-accent);
 }
 
-.snipe-row__tug {
-  position: relative;
+.snipe-row__bar {
+  --bar-color: var(--row-accent);
+  --bar-height: 4px;
+  flex: none;
   width: 100%;
-  height: 6px;
-  background: var(--bg-overlay);
-  border-radius: var(--radius-btn);
-  margin-top: var(--space-xs);
-  overflow: hidden;
 }
 
-.snipe-row__tug-fill {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--row-accent) 50%, transparent),
-    var(--row-accent)
-  );
-  border-radius: var(--radius-btn);
-  transform-origin: left;
-  transform: scaleX(var(--progress, 0));
-  transition: transform 240ms ease-out;
-}
-
-.snipe-row__tug-target {
-  position: absolute;
-  top: -2px;
-  bottom: -2px;
-  right: 0;
-  width: 2px;
-  background: var(--row-accent);
-}
-
-@media (max-width: 768px) {
-  .snipe-row {
-    grid-template-columns: 1fr;
+@container (max-width: 860px) {
+  .snipe-row__body {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 72px 1fr;
+    grid-template-areas:
+      'map map map'
+      'sniper gap target';
+    height: 192px;
+    padding: var(--space-md);
   }
 
-  .snipe-row__scores {
-    grid-template-columns: 1fr 1fr;
+  .snipe-row__score {
+    padding: 0;
+  }
+
+  .snipe-row__line {
+    flex-wrap: wrap;
+  }
+
+  .snipe-row__score--sniper .snipe-row__line {
+    justify-content: flex-end;
+  }
+
+  .snipe-row__gap .snipe-row__line {
+    justify-content: center;
+  }
+}
+
+@container (max-width: 480px) {
+  .snipe-row__body {
+    height: 208px;
   }
 
   .snipe-row__accuracy {
-    font-size: 1.5rem;
+    font-size: var(--text-card-title);
   }
 
-  .snipe-row__delta-acc {
-    font-size: 1.5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .snipe-row__tug-fill {
-    transition: none;
+  .snipe-row__gap-acc {
+    font-size: var(--text-section-heading);
   }
 }
 </style>

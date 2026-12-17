@@ -16,11 +16,11 @@ interface Player {
 const SORT_COLUMNS = ['What goes to the top']
 
 const SORT_ROWS: WikiCompareRow[] = [
-  { label: 'Closest gap', values: ['the smallest accuracy gap'] },
-  { label: 'Most AP to gain', values: ['the biggest AP difference'] },
+  { label: 'Closest Gap', values: ['the smallest accuracy gap'] },
+  { label: 'Most AP to Gain', values: ['the biggest AP difference'] },
   { label: 'Their AP', values: ['their best scores'] },
   { label: 'Your AP', values: ['your best scores'] },
-  { label: 'Leaderboard gap', values: ["the widest rank gap on the map's leaderboard"] },
+  { label: 'Leaderboard Gap', values: ["the widest rank gap on the map's leaderboard"] },
 ]
 
 const authStore = useAuthStore()
@@ -98,7 +98,7 @@ onMounted(async () => {
     <p>
       It starts with the closest scores by accuracy, as 5,000 points can be nothing on a long map
       and a lot on a short one. For AP that's not the best order though, you could be 0.02% away on
-      a map that gives you almost nothing. Use Most AP to gain for that.
+      a map that gives you almost nothing. Use Most AP to Gain for that.
     </p>
     <WikiCompareTable :columns="SORT_COLUMNS" :rows="SORT_ROWS" />
     <p>
@@ -109,7 +109,7 @@ onMounted(async () => {
     <WikiHeading id="playlist">Playlist</WikiHeading>
     <p>
       Same filters and order as the page, also after syncing it in-game. You can get the top 20, the
-      top 50 or All snipes, which gets really long if they're far ahead of you.
+      top 50 or All Snipes, which gets really long if they're far ahead of you.
     </p>
   </WikiProse>
 </template>

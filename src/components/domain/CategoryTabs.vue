@@ -56,5 +56,9 @@ const tabs = computed(() => {
     overflow-x: auto;
     scrollbar-width: none;
   }
+
+  .category-tabs :deep(.base-tabs__tab) {
+    padding-inline: var(--space-sm);
+  }
 }
 </style>
