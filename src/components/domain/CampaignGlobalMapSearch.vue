@@ -4,7 +4,7 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import FilterButton from '@/components/common/FilterButton.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
-import SongTitle from '@/components/domain/SongTitle.vue'
+import MapRow from '@/components/domain/MapRow.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import type { ImportCampaignMapRequest } from '@/types/api/campaigns'
 import {
@@ -310,8 +310,14 @@ function indexFor(map: BeatSaverMapResponse): MapLeaderboardIndex | null {
   return hash ? (resolvedByHash.value.get(hash) ?? null) : null
 }
 
-function coverFor(map: BeatSaverMapResponse): string {
-  return indexFor(map)?.coverUrl ?? map.versions[0]?.coverURL ?? ''
+function rowOf(map: BeatSaverMapResponse) {
+  return {
+    songName: map.metadata.songName,
+    songSubName: map.metadata.songSubName,
+    songAuthor: map.metadata.songAuthorName,
+    mapAuthor: map.metadata.levelAuthorName,
+    coverUrl: indexFor(map)?.coverUrl ?? map.versions[0]?.coverURL,
+  }
 }
 
 interface DiffRow {
@@ -536,18 +542,7 @@ function resetFilters() {
       <ul v-else class="gms__list">
         <li v-for="map in docs" :key="map.id" class="gms__item">
           <button type="button" class="gms__row" @click="toggleExpand(map)">
-            <span class="gms__cover">
-              <img v-if="coverFor(map)" :src="coverFor(map)" :alt="map.metadata.songName" loading="lazy" />
-            </span>
-            <span class="gms__meta">
-              <SongTitle class="gms__title" :name="map.metadata.songName"
-                :sub-name="map.metadata.songSubName" />
-              <span class="gms__sub">
-                <span>{{ map.metadata.songAuthorName }}</span>
-                <span class="gms__sep" aria-hidden="true">·</span>
-                <span>{{ map.metadata.levelAuthorName }}</span>
-              </span>
-            </span>
+            <MapRow :map="rowOf(map)" />
             <span class="gms__badges">
               <span v-if="map.ranked || map.blRanked" class="gms__tag gms__tag--ranked">Ranked</span>
               <span v-if="map.automapper" class="gms__tag gms__tag--ai">AI</span>
@@ -875,7 +870,7 @@ function resetFilters() {
 .gms__row {
   width: 100%;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-sm);
   align-items: center;
   padding: var(--space-sm);
@@ -890,53 +885,6 @@ function resetFilters() {
 
 .gms__row:hover {
   background: var(--bg-elevated);
-}
-
-.gms__cover {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-btn);
-  overflow: hidden;
-  background: var(--bg-elevated);
-  flex-shrink: 0;
-}
-
-.gms__cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.gms__meta {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.gms__title {
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gms__sub {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gms__sep {
-  color: var(--text-tertiary);
 }
 
 .gms__badges {

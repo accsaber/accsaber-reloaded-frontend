@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseInput from '@/components/common/BaseInput.vue'
+import BaseTabs from '@/components/common/BaseTabs.vue'
+import StatBlock from '@/components/common/StatBlock.vue'
 import { useElementCanvas } from '@/composables/useCanvasScene'
 import type { PracticeScoreSubmission } from '@/types/api/practiceScores'
+import { formatAccuracy } from '@/utils/formatters'
 import { addLocalScore, loadLastName, loadLocalScores, saveLastName } from '@/utils/practiceScores'
 import { computed, ref } from 'vue'
 import { createPracticeRange, type GameSnapshot, type GameState, type RangeMode } from './practiceRange'
+
+const MODE_TABS = [
+  { key: 'zen', label: 'Zen' },
+  { key: 'game', label: 'Minigame' },
+]
+const FRESH_GAME: GameSnapshot = { lives: 3, level: 1, score: 0, badCuts: 0, bombHits: 0, accuracy: 100 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -16,8 +25,7 @@ const zenCuts = ref(0)
 const zenBad = ref(0)
 const zenSum = ref(0)
 
-const snap = ref<GameSnapshot>({ lives: 3, level: 1, score: 0, badCuts: 0, bombHits: 0, accuracy: 100 })
-const finalSnap = ref<GameSnapshot | null>(null)
+const snap = ref(FRESH_GAME)
 
 const playerName = ref(loadLastName())
 const saved = ref(false)
@@ -36,7 +44,6 @@ const scene = createPracticeRange((ev) => {
     snap.value = ev.snapshot
   } else {
     snap.value = ev.snapshot
-    finalSnap.value = ev.snapshot
     gameState.value = 'over'
     saved.value = false
   }
@@ -45,15 +52,26 @@ const scene = createPracticeRange((ev) => {
 useElementCanvas(canvasRef, scene)
 
 const zenSliced = computed(() => zenCuts.value + zenBad.value > 0)
-const zenAvg = computed(() => (zenCuts.value > 0 ? (zenSum.value / zenCuts.value).toFixed(1) : null))
-const zenAcc = computed(() => {
+const stats = computed(() => {
+  if (mode.value === 'game') {
+    const { level, score, accuracy } = snap.value
+    return [
+      { label: 'Level', value: String(level) },
+      { label: 'Score', value: score.toLocaleString() },
+      { label: 'Accuracy', value: formatAccuracy(accuracy / 100, 1) },
+    ]
+  }
   const notes = zenCuts.value + zenBad.value
-  return notes > 0 ? ((zenSum.value / (115 * notes)) * 100).toFixed(1) : null
+  return [
+    { label: 'Cuts', value: String(zenCuts.value) },
+    { label: 'Score', value: zenSum.value.toLocaleString() },
+    { label: 'Accuracy', value: formatAccuracy(notes > 0 ? zenSum.value / (115 * notes) : null, 1) },
+  ]
 })
 const hint =
   window.matchMedia('(pointer: coarse)').matches
-    ? 'Swipe through a bloq'
-    : 'Swing your cursor through a bloq'
+    ? 'Swipe a bloq to slice it'
+    : 'Slice a bloq with your cursor'
 
 const localBest = computed(() => topScores.value[0] ?? null)
 const top10 = computed(() => topScores.value.slice(0, 10))
@@ -61,30 +79,24 @@ const canSave = computed(() => {
   const name = playerName.value.trim()
   return name.length > 0 && name.length <= 24
 })
-const finalLine = computed(() => {
-  const s = finalSnap.value
-  if (!s) return ''
-  return `score ${s.score.toLocaleString()} · level ${s.level} · acc ${s.accuracy.toFixed(1)}%`
-})
-
 function setMode(next: RangeMode) {
   if (mode.value === next) return
   mode.value = next
+  snap.value = FRESH_GAME
   gameState.value = 'idle'
   scene.setMode(next)
 }
 
 function startGame() {
-  snap.value = { lives: 3, level: 1, score: 0, badCuts: 0, bombHits: 0, accuracy: 100 }
-  finalSnap.value = null
+  snap.value = FRESH_GAME
   saved.value = false
   gameState.value = 'playing'
   scene.start()
 }
 
 function saveScore() {
-  const s = finalSnap.value
-  if (!s || !canSave.value || saved.value) return
+  const s = snap.value
+  if (!canSave.value || saved.value) return
   const name = playerName.value.trim()
   saveLastName(name)
   const entry: PracticeScoreSubmission = {
@@ -113,34 +125,15 @@ function onPointer(e: PointerEvent) {
 <template>
   <section class="range" aria-label="Practice range">
     <header class="range__bar">
-      <div class="range__modes" role="tablist" aria-label="Range mode">
-        <button
-          class="range__mode"
-          :class="{ 'range__mode--active': mode === 'zen' }"
-          role="tab"
-          :aria-selected="mode === 'zen'"
-          @click="setMode('zen')"
-        >
-          Zen
-        </button>
-        <button
-          class="range__mode"
-          :class="{ 'range__mode--active': mode === 'game' }"
-          role="tab"
-          :aria-selected="mode === 'game'"
-          @click="setMode('game')"
-        >
-          Minigame
-        </button>
-      </div>
-      <span v-if="mode === 'zen' && zenSliced" class="range__stats">
-        {{ zenCuts }} cuts<template v-if="zenBad"> · {{ zenBad }} bad</template
-        ><template v-if="zenAvg"> · avg {{ zenAvg }}</template
-        ><template v-if="zenAcc"> · acc {{ zenAcc }}%</template
-        ><template v-if="zenSum"> · score {{ zenSum.toLocaleString() }}</template>
-      </span>
-      <span v-else-if="mode === 'game' && gameState !== 'idle'" class="range__hud">
-        <span class="range__lives" aria-label="Lives">
+      <BaseTabs
+        :tabs="MODE_TABS"
+        :model-value="mode"
+        variant="segmented"
+        label="Range mode"
+        @update:model-value="setMode($event as RangeMode)"
+      />
+      <div class="range__stats">
+        <span v-if="mode === 'game'" class="range__lives" role="img" :aria-label="`${snap.lives} of 3 lives`">
           <svg
             v-for="i in 3"
             :key="i"
@@ -154,8 +147,8 @@ function onPointer(e: PointerEvent) {
             />
           </svg>
         </span>
-        LV {{ snap.level }} · {{ snap.score.toLocaleString() }} · {{ snap.accuracy.toFixed(1) }}%
-      </span>
+        <StatBlock v-for="stat in stats" :key="stat.label" v-bind="stat" class="range__stat" />
+      </div>
     </header>
     <div class="range__stage">
       <canvas
@@ -167,21 +160,20 @@ function onPointer(e: PointerEvent) {
       />
       <p v-if="mode === 'zen' && !zenSliced" class="range__hint" aria-hidden="true">{{ hint }}</p>
       <div v-if="mode === 'game' && gameState === 'idle'" class="range__overlay">
-        <p class="range__overlay-title">Three lives. Don't let a bloq slip past.</p>
+        <p class="card-title">You have 3 lives</p>
         <p class="range__overlay-line">
-          Wrong-direction cuts and bombs cost a life and hearts give one back while it all gets faster.
+          Misses, bad cuts and bombs take one away, hearts give one back. It gets faster too!
         </p>
-        <p v-if="localBest" class="range__overlay-note">
+        <p v-if="localBest" class="caption">
           Local best: {{ localBest.score.toLocaleString() }} by {{ localBest.name }}
         </p>
-        <BaseButton size="sm" variant="primary" @click="startGame">Start</BaseButton>
+        <BaseButton variant="primary" @click="startGame">Start</BaseButton>
       </div>
       <div v-else-if="mode === 'game' && gameState === 'over'" class="range__overlay">
-        <p class="range__overlay-title">Game over</p>
-        <p class="range__overlay-line">{{ finalLine }}</p>
+        <p class="card-title">Game over</p>
         <form v-if="!saved" class="range__save" @submit.prevent="saveScore">
           <BaseInput v-model="playerName" placeholder="Your name" maxlength="24" aria-label="Your name" />
-          <BaseButton size="sm" variant="primary" :disabled="!canSave">Save score</BaseButton>
+          <BaseButton variant="primary" :disabled="!canSave">Save score</BaseButton>
         </form>
         <ol v-else class="range__board">
           <li
@@ -195,7 +187,7 @@ function onPointer(e: PointerEvent) {
             <span class="range__board-score">{{ row.score.toLocaleString() }}</span>
           </li>
         </ol>
-        <BaseButton size="sm" @click="startGame">Play again</BaseButton>
+        <BaseButton @click="startGame">Play again</BaseButton>
       </div>
     </div>
   </section>
@@ -203,8 +195,7 @@ function onPointer(e: PointerEvent) {
 
 <style scoped>
 .range {
-  border: 1px solid var(--bg-overlay);
-  border-radius: var(--radius-modal);
+  border-radius: var(--radius-card);
   background: var(--bg-surface);
   overflow: hidden;
 }
@@ -213,46 +204,21 @@ function onPointer(e: PointerEvent) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-sm) var(--space-md);
-  border-bottom: 1px solid var(--bg-overlay);
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-md);
 }
 
-.range__modes {
+.range__stats {
   display: flex;
+  align-items: center;
   gap: var(--space-md);
 }
 
-.range__mode {
-  background: none;
-  border: none;
-  padding: 2px 0;
-  cursor: pointer;
-  font-size: var(--text-caption);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-tertiary);
-  border-bottom: 2px solid transparent;
-}
-
-.range__mode--active {
-  color: var(--text-primary);
-  border-bottom-color: var(--page-accent, var(--accent));
-}
-
-.range__stats,
-.range__hud {
-  font-family: var(--font-mono);
-  font-size: var(--text-body);
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.range__hud {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
+.range__stat {
+  min-width: 72px;
+  padding: 0;
+  text-align: left;
 }
 
 .range__lives {
@@ -279,7 +245,7 @@ function onPointer(e: PointerEvent) {
 .range__canvas {
   display: block;
   width: 100%;
-  height: clamp(240px, 36vh, 330px);
+  height: clamp(280px, 40vh, 440px);
   cursor: crosshair;
   touch-action: none;
 }
@@ -288,7 +254,8 @@ function onPointer(e: PointerEvent) {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: end center;
+  padding-bottom: var(--space-sm);
   pointer-events: none;
   font-size: var(--text-caption);
   color: var(--text-tertiary);
@@ -307,20 +274,9 @@ function onPointer(e: PointerEvent) {
   background: color-mix(in srgb, var(--bg-surface) 84%, transparent);
 }
 
-.range__overlay-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
 .range__overlay-line {
   font-size: var(--text-body);
   color: var(--text-secondary);
-}
-
-.range__overlay-note {
-  font-size: var(--text-caption);
-  color: var(--text-tertiary);
 }
 
 .range__save {
@@ -332,8 +288,9 @@ function onPointer(e: PointerEvent) {
 .range__board {
   list-style: none;
   width: min(320px, 100%);
-  max-height: 150px;
+  min-height: 0;
   overflow-y: auto;
+  padding-right: var(--space-sm);
   font-size: var(--text-caption);
 }
 

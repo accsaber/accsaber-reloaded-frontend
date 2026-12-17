@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import MapRow from '@/components/domain/MapRow.vue'
+import { useCategoryStore } from '@/stores/categories'
 import type { MapDifficultyRef } from '@/types/api/common'
 import type { PlayerScope } from '@/types/api/relations'
 import type { CampaignNodeDifficultyResponse } from '@/types/api/statistics'
 import type { TableColumn } from '@/types/display'
 import { formatUserValue, requirementLabel } from '@/utils/campaignLayout'
+import { buildDifficultyRoute } from '@/utils/mapRoute'
 import { ref, watch } from 'vue'
 import StatsDetail from './StatsDetail.vue'
-import StatsMapCell from './StatsMapCell.vue'
 import StatsTable from './StatsTable.vue'
 import { fmt, numCol, rateCol } from './statsFormat'
 import { useLocalPages } from './useStatsBoard'
@@ -18,6 +20,16 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ close: [] }>()
+
+const categoryStore = useCategoryStore()
+
+function mapProps(map: MapDifficultyRef) {
+  return {
+    map,
+    to: buildDifficultyRoute(map),
+    categoryCode: map.categoryId ? categoryStore.getCategoryCode(map.categoryId) : null,
+  }
+}
 
 function requirement(node: CampaignNodeDifficultyResponse): string {
   const parts = [
@@ -78,7 +90,7 @@ watch(() => JSON.stringify([props.campaignId, props.scope]), fetchNodes, { immed
     <StatsTable v-model:page="page" :columns="COLUMNS" :rows="pageItems" :loading="loading"
       :total-pages="totalPages" row-key="campaignDifficultyId" empty-message="No node data yet">
       <template #cell-map="{ row }">
-        <StatsMapCell :map="(row.map as MapDifficultyRef)" />
+        <MapRow v-bind="mapProps(row.map as MapDifficultyRef)" :size="32" @click.stop />
       </template>
     </StatsTable>
   </StatsDetail>

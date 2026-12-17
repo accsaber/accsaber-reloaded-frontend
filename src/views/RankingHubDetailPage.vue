@@ -18,7 +18,7 @@ import { useWithdrawSuggestion } from '@/composables/useWithdrawSuggestion'
 import { useAuthStore } from '@/stores/auth'
 import { useCategoryStore } from '@/stores/categories'
 import type { PublicMapDifficultyResponse, VoteListResponse } from '@/types/api/maps'
-import { buildHubRoute, buildMapRoute, isUuid, slugToDifficulty } from '@/utils/mapRoute'
+import { buildDifficultyRoute, buildHubRoute, isUuid, slugToDifficulty } from '@/utils/mapRoute'
 import { pickCoverFallback, pickCoverUrl } from '@/utils/media'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -81,7 +81,7 @@ async function load() {
   if (path !== route.fullPath) return
   const fetched = hub?.difficulty ?? null
   if (fetched && !fetched.deactivatedAt && (fetched.status === 'RANKED' || fetched.status === 'CAMPAIGN')) {
-    void router.replace(buildMapRoute({ ...fetched, difficultyId: fetched.id }))
+    void router.replace(buildDifficultyRoute(fetched))
     return
   }
   if (hub) {

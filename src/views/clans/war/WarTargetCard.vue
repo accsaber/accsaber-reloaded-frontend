@@ -3,6 +3,7 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import HintTooltip from '@/components/common/HintTooltip.vue'
 import IconButton from '@/components/common/IconButton.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
+import MapRow from '@/components/domain/MapRow.vue'
 import type {
   ClanWarParticipantResponse,
   ClanWarPoolEntryResponse,
@@ -11,11 +12,11 @@ import type {
 } from '@/types/api/clans'
 import { formatStanding, warSideStyles, warTeamOf, type WarWipe } from '@/utils/clans'
 import { formatAccuracy, formatDuration, formatSigned } from '@/utils/formatters'
+import { buildDifficultyRoute } from '@/utils/mapRoute'
 import { computed, defineAsyncComponent, ref } from 'vue'
 import StrikeLines from './StrikeLines.vue'
 import type { WarMapBoard } from './useWarMapBoards'
 import WarMapCalc from './WarMapCalc.vue'
-import WarMapRow from './WarMapRow.vue'
 import { formatDamage, hitBreakdown, minChip, minHit, penaltyPercent, repeatShare, repeatTitle } from './warStrike'
 
 const props = defineProps<{
@@ -144,7 +145,9 @@ const rows = computed(() => props.pool.map((entry) => ({ entry, plan: plan(entry
       <tbody>
         <template v-for="({ entry, plan: p, scores: sc }, index) in rows" :key="entry.difficulty.id">
           <tr class="target__row" :class="{ 'target__row--alt': index % 2 === 1 }" @click="emit('toggle', entry.difficulty.id)">
-            <th scope="row" class="target__map"><WarMapRow :difficulty="entry.difficulty" plain /></th>
+            <th scope="row" class="target__map">
+              <MapRow :map="entry.difficulty" :to="buildDifficultyRoute(entry.difficulty)" />
+            </th>
             <td class="target__num" data-label="Hit At">
               <SkeletonLoader v-if="pending" class="target__ghost" width="56px" height="14px" />
               <template v-else-if="p">{{ p.noScore ? 'Any play' : (p.hit ?? '-') }}</template>
@@ -196,7 +199,7 @@ const rows = computed(() => props.pool.map((entry) => ({ entry, plan: plan(entry
             </td>
           </tr>
           <tr v-if="entry.difficulty.maxScore != null" class="target__board">
-            <td colspan="7">
+            <td colspan="6">
               <Transition name="collapse">
                 <div v-if="expanded === entry.difficulty.id" class="collapsible">
                   <div class="target__board-body">

@@ -339,7 +339,7 @@ export function createPracticeRange(onEvent: (ev: RangeEvent) => void): Practice
     const nextLevel = 1 + Math.floor(goodCuts / CUTS_PER_LEVEL)
     if (nextLevel > level) {
       level = nextLevel
-      addPop(width / 2, height * 0.24, `LEVEL ${level}`, trailColor, true, now)
+      addPop(width / 2, height * 0.24, `Level ${level}`, trailColor, true, now)
     }
     emitGame()
   }

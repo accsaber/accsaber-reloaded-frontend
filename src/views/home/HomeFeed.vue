@@ -3,14 +3,14 @@ import { getRelationScores } from '@/api/relations'
 import PaginationControls from '@/components/common/PaginationControls.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SwapList from '@/components/common/SwapList.vue'
-import ScoreDetailModal from '@/components/domain/ScoreDetailModal.vue'
 import ScoreFeedCard from '@/components/domain/ScoreFeedCard.vue'
 import { useNow } from '@/composables/useNow'
+import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import { useCategoryStore } from '@/stores/categories'
 import { useModifierStore } from '@/stores/modifiers'
 import type { RelationFilterType } from '@/types/api/relations'
 import type { ScoreResponse } from '@/types/api/users'
-import type { CategoryCode, ScoreDisplay, ScoreFeedEntry } from '@/types/display'
+import type { CategoryCode, ScoreFeedEntry } from '@/types/display'
 import type { Page } from '@/types/pagination'
 import { feedEntryToScoreDisplay, toScoreFeedEntry } from '@/utils/mappers'
 import { computed, ref, watch } from 'vue'
@@ -37,14 +37,10 @@ const entries = computed<ScoreFeedEntry[]>(
   )) ?? [],
 )
 
-const modalOpen = ref(false)
-const modalScore = ref<ScoreDisplay | null>(null)
-const modalUserId = ref('')
+const { scoreDetail, showScore } = useScoreDetail()
 
 function onSelectScore(entry: ScoreFeedEntry) {
-  modalScore.value = feedEntryToScoreDisplay(entry)
-  modalUserId.value = entry.userId
-  modalOpen.value = true
+  showScore(feedEntryToScoreDisplay(entry), entry.userId)
 }
 
 let request = 0
@@ -102,7 +98,7 @@ watch(page, fetchScores, { immediate: true })
       @update:page="page = $event"
     />
 
-    <ScoreDetailModal :open="modalOpen" :score="modalScore" :user-id="modalUserId" @close="modalOpen = false" />
+    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" />
   </section>
 </template>
 

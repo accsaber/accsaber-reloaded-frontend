@@ -3,13 +3,13 @@ import { parseApiError } from '@/api/client'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseTabs from '@/components/common/BaseTabs.vue'
+import CoverImage from '@/components/common/CoverImage.vue'
 import PaginationControls from '@/components/common/PaginationControls.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SwapList from '@/components/common/SwapList.vue'
 import { buildMapRoute } from '@/utils/mapRoute'
 import ClanTag from '@/components/domain/ClanTag.vue'
 import UserChip from '@/components/domain/UserChip.vue'
-import { pickCoverUrl } from '@/utils/media'
 import type { ClanWarHitResponse, ClanWarParticipantResponse, ClanWarResponse } from '@/types/api/clans'
 import type { Page } from '@/types/pagination'
 import { formatStanding, WAR_TEAMS, warClan, warSideStyles, warTeamOf } from '@/utils/clans'
@@ -192,7 +192,7 @@ watch([page, () => props.war.id], fetchHits, { immediate: true })
             </template>
           </span>
           <RouterLink class="war-hits__map" :to="buildMapRoute(hit.map)">
-            <img class="war-hits__cover" :src="pickCoverUrl(hit.map)" alt="" loading="lazy" decoding="async" />
+            <CoverImage :source="hit.map" :size="20" />
             <span class="war-hits__song">{{ hit.map.songName }}</span>
             <span v-if="hit.missingScore" class="war-hits__flag">no score</span>
           </RouterLink>
@@ -299,14 +299,6 @@ watch([page, () => props.war.id], fetchHits, { immediate: true })
 
 .war-hits__map:hover {
   color: var(--page-accent, var(--accent));
-}
-
-.war-hits__cover {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  object-fit: cover;
-  border-radius: var(--radius-xs);
 }
 
 .war-hits__song {

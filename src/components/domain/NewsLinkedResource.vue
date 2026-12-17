@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import CoverImage from '@/components/common/CoverImage.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import BatchListView from '@/components/domain/BatchListView.vue'
+import MapRow from '@/components/domain/MapRow.vue'
 import MilestoneCard from '@/components/domain/MilestoneCard.vue'
 import type { PublicBatchResponse } from '@/types/api/batches'
 import type { CampaignDetailResponse } from '@/types/api/campaigns'
@@ -11,7 +11,6 @@ import type { PublicNewsResponse } from '@/types/api/news'
 import { campaignBadges } from '@/utils/campaignBadges'
 import { campaignDifficultyLabel } from '@/utils/campaignDifficulty'
 import { requirementGoalText } from '@/utils/campaignLayout'
-import { formatDifficulty } from '@/utils/mappers'
 import { buildMapRoute } from '@/utils/mapRoute'
 import { computed, ref, watch } from 'vue'
 
@@ -97,13 +96,7 @@ const campaignMeta = computed(() => {
 const campaignNodes = computed(() => {
   if (resource.value?.kind !== 'campaign') return []
   return resource.value.data.difficulties.map((d) => ({
-    id: d.id,
-    songName: d.songName,
-    songAuthor: d.songAuthor,
-    mapAuthor: d.mapAuthor,
-    coverUrl: d.coverUrl,
-    cdnCoverUrl: d.cdnCoverUrl,
-    difficultyLabel: formatDifficulty(d.difficulty),
+    map: d,
     goal: d.targets
       .map((t) => requirementGoalText(t.requirementType, t.requirementValue, t.requirementValueMax))
       .join(d.targetMode === 'OR' ? ' / ' : ' + '),
@@ -153,16 +146,11 @@ function mapRouteTo(m: { id: string; difficultyId?: string; difficulty?: string;
       <div class="campaign-rows">
         <router-link
           v-for="node in campaignNodes"
-          :key="node.id"
+          :key="node.map.id"
           :to="campaignMeta!.to"
           class="campaign-row"
         >
-          <CoverImage :source="node" :alt="node.songName" :size="36" />
-          <div class="campaign-row__info">
-            <span class="campaign-row__song">{{ node.songName }}</span>
-            <span class="campaign-row__sub">{{ node.songAuthor }} · {{ node.mapAuthor }}</span>
-          </div>
-          <span class="campaign-row__diff">{{ node.difficultyLabel }}</span>
+          <MapRow class="campaign-row__map" :map="node.map" />
           <span v-if="node.goal" class="campaign-row__req">{{ node.goal }}</span>
           <span class="campaign-row__xp">+{{ node.xp }} XP</span>
         </router-link>
@@ -287,29 +275,10 @@ function mapRouteTo(m: { id: string; difficultyId?: string; difficulty?: string;
   background: var(--bg-elevated);
 }
 
-.campaign-row__info {
-  display: flex;
-  flex-direction: column;
+.campaign-row__map {
   flex: 1;
-  min-width: 0;
 }
 
-.campaign-row__song {
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.campaign-row__sub {
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.campaign-row__diff,
 .campaign-row__req {
   font-size: var(--text-caption);
   font-family: var(--font-mono);

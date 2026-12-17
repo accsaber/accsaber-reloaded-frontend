@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MapRow from '@/components/domain/MapRow.vue'
 import type { PublicMapDifficultyResponse } from '@/types/api/maps'
 import { pickCoverUrl } from '@/utils/media'
 import { computed } from 'vue'
@@ -48,24 +49,12 @@ const overflow = computed(() => Math.max(0, props.total - tiles.value.length))
     </div>
 
     <div v-if="picked" class="pool__picked">
-      <img
-        v-if="pickCoverUrl(picked)"
-        class="pool__picked-cover"
-        :src="pickCoverUrl(picked) ?? undefined"
-        alt=""
-        loading="lazy"
-      />
-      <span class="pool__picked-text">
-        <span class="pool__picked-song">{{ picked.songName }}</span>
-        <span class="caption">
-          {{ picked.songAuthor }} · mapped by {{ picked.mapAuthor }}
-        </span>
-        <span class="caption pool__picked-stats">
-          {{ picked.difficulty }} · complexity {{ (picked.complexity ?? 0).toFixed(2) }}
-          <template v-if="picked.statistics?.maxAp">
-            · best on record {{ Math.round(picked.statistics.maxAp).toLocaleString() }} AP
-          </template>
-        </span>
+      <MapRow class="pool__picked-map" :map="picked" />
+      <span class="caption pool__picked-stats">
+        complexity {{ (picked.complexity ?? 0).toFixed(2) }}
+        <template v-if="picked.statistics?.maxAp">
+          · best on record {{ Math.round(picked.statistics.maxAp).toLocaleString() }} AP
+        </template>
       </span>
     </div>
   </div>
@@ -119,6 +108,7 @@ const overflow = computed(() => Math.max(0, props.total - tiles.value.length))
 
 .pool__picked {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-md);
@@ -126,24 +116,8 @@ const overflow = computed(() => Math.max(0, props.total - tiles.value.length))
   background: var(--bg-base);
 }
 
-.pool__picked-cover {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-btn);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.pool__picked-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.pool__picked-song {
-  font-weight: 600;
-  color: var(--text-primary);
+.pool__picked-map {
+  flex: 1 1 240px;
 }
 
 .pool__picked-stats {

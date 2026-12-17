@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VoteResponse } from '@/types/api/maps'
 import type { VoteType } from '@/types/enums'
-import { pickAvatarUrl } from '@/utils/media'
+import UserAvatar from '@/components/domain/UserAvatar.vue'
 import VoteIcon from '@/components/domain/VoteIcon.vue'
 
 defineProps<{
@@ -19,15 +19,13 @@ const VOTE: Record<VoteType, { label: string; criteria: string; tone: string }> 
 
 <template>
   <div class="vote-body">
-    <img v-if="pickAvatarUrl(vote.staff)" class="vote-body__avatar" :src="pickAvatarUrl(vote.staff)" alt=""
-      loading="lazy" decoding="async" />
-    <span v-else class="vote-body__avatar">
+    <UserAvatar :user="vote.staff">
       <svg v-if="!vote.staff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
         <circle cx="12" cy="7" r="4" />
       </svg>
-    </span>
+    </UserAvatar>
     <div class="vote-body__text">
       <div class="vote-body__line">
         <span class="vote-body__name">{{ vote.staff ? (vote.staff.username ?? 'Unknown') : `Anonymous ${nickname}` }}</span>
@@ -52,17 +50,6 @@ const VOTE: Record<VoteType, { label: string; criteria: string; tone: string }> 
   align-items: center;
   gap: var(--space-md);
   min-width: 0;
-}
-
-.vote-body__avatar {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  object-fit: cover;
-  color: var(--text-secondary);
-  background: var(--bg-overlay);
-  border-radius: var(--radius-avatar);
 }
 
 .vote-body__text {

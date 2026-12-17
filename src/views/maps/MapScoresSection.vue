@@ -2,16 +2,16 @@
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import SearchBox from '@/components/common/SearchBox.vue'
 import RelationFilter from '@/components/domain/RelationFilter.vue'
-import ScoreDetailModal from '@/components/domain/ScoreDetailModal.vue'
 import ScoreRowActions from '@/components/domain/ScoreRowActions.vue'
 import ScoreTable from '@/components/domain/ScoreTable.vue'
 import UserChip from '@/components/domain/UserChip.vue'
 import { useAppearance } from '@/composables/useAppearance'
 import { usePageableRoute } from '@/composables/usePageableRoute'
+import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import { useAuthStore } from '@/stores/auth'
 import { useModifierStore } from '@/stores/modifiers'
 import type { RelationFilterType } from '@/types/api/relations'
-import type { CategoryCode, DifficultyScoreDisplay, ScoreDisplay, UserRefDisplay } from '@/types/display'
+import type { CategoryCode, DifficultyScoreDisplay, UserRefDisplay } from '@/types/display'
 import { countryOptionsFor } from '@/utils/countries'
 import { formatAccuracy, formatPlayCount, formatRelativeDate } from '@/utils/formatters'
 import { toDifficultyScoreDisplay } from '@/utils/mappers'
@@ -84,9 +84,7 @@ const totalPages = ref(0)
 const loading = ref(true)
 const refreshing = ref(false)
 
-const detailOpen = ref(false)
-const detailScore = ref<ScoreDisplay | null>(null)
-const detailUserId = ref('')
+const { scoreDetail, showScore } = useScoreDetail()
 
 const filtering = computed(() => !!countryFilter.value || !!relationFilter.value)
 
@@ -134,8 +132,7 @@ function playerRowTo(row: Record<string, unknown>) {
 function openDetail(userId: string) {
   const s = scores.value.find((sc) => sc.userId === userId)
   if (!s) return
-  detailUserId.value = s.userId
-  detailScore.value = {
+  showScore({
     scoreId: s.id,
     mapId: props.mapId,
     mapDifficultyId: props.difficultyId,
@@ -170,8 +167,7 @@ function openDetail(userId: string) {
     ssScoreId: s.ssScoreId,
     mapAuthor: props.mapAuthor,
     userName: s.player.name,
-  }
-  detailOpen.value = true
+  }, s.userId)
 }
 
 const scoresRequest = computed(() => ({
@@ -309,7 +305,7 @@ watch(() => JSON.stringify(scoresRequest.value), () => {
       </template>
     </ScoreTable>
 
-    <ScoreDetailModal :open="detailOpen" :score="detailScore" :user-id="detailUserId" @close="detailOpen = false" />
+    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" />
   </div>
 </template>
 

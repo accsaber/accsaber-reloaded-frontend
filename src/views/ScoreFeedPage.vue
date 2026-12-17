@@ -2,13 +2,13 @@
 import BaseTabs from '@/components/common/BaseTabs.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageHeaderBleed from '@/components/common/PageHeaderBleed.vue'
-import ScoreDetailModal from '@/components/domain/ScoreDetailModal.vue'
 import ScoreFeedCard from '@/components/domain/ScoreFeedCard.vue'
 import { useNow } from '@/composables/useNow'
 import { usePageMeta } from '@/composables/usePageMeta'
+import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import { useScoreWebSocket } from '@/composables/useScoreWebSocket'
 import { useCategoryStore } from '@/stores/categories'
-import type { ScoreDisplay, ScoreFeedEntry } from '@/types/display'
+import type { ScoreFeedEntry } from '@/types/display'
 import { feedEntryToScoreDisplay } from '@/utils/mappers'
 import { computed, ref } from 'vue'
 
@@ -39,14 +39,10 @@ const statusNote = computed(() => {
   return ''
 })
 
-const modalOpen = ref(false)
-const modalScore = ref<ScoreDisplay | null>(null)
-const modalUserId = ref('')
+const { scoreDetail, showScore } = useScoreDetail()
 
 function onSelectScore(entry: ScoreFeedEntry) {
-  modalScore.value = feedEntryToScoreDisplay(entry)
-  modalUserId.value = entry.userId
-  modalOpen.value = true
+  showScore(feedEntryToScoreDisplay(entry), entry.userId)
 }
 </script>
 
@@ -65,7 +61,7 @@ function onSelectScore(entry: ScoreFeedEntry) {
       <EmptyState v-if="filteredScores.length === 0" message="Waiting for scores..." />
     </div>
 
-    <ScoreDetailModal :open="modalOpen" :score="modalScore" :user-id="modalUserId" @close="modalOpen = false" />
+    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" />
   </div>
 </template>
 

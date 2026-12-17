@@ -10,13 +10,13 @@ defineProps<{
 </script>
 
 <template>
-  <div class="map-name">
+  <span class="map-name">
     <SongTitle class="map-name__song" :name="name" :sub-name="subName" />
     <span class="map-name__line">
       <span class="map-name__credits">{{ artist }} · {{ mapper }}</span>
       <slot />
     </span>
-  </div>
+  </span>
 </template>
 
 <style scoped>
@@ -36,7 +36,7 @@ defineProps<{
 
 .map-name__line {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-sm);
   min-width: 0;
 }

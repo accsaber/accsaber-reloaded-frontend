@@ -102,7 +102,7 @@ onUnmounted(() => {
 
 <template>
   <Teleport to="body">
-    <Transition name="modal" @enter="onEnter">
+    <Transition name="modal" appear @enter="onEnter">
       <div v-if="open" class="modal-backdrop" @click.self="onBackdropClick">
         <div class="modal" :style="{ maxWidth: maxWidth ?? '560px', height }" role="dialog" aria-modal="true">
           <div v-if="title" class="modal__header">

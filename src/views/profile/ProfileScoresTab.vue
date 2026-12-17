@@ -3,12 +3,13 @@ import CoverImage from '@/components/common/CoverImage.vue'
 import DifficultyBadge from '@/components/domain/DifficultyBadge.vue'
 import ApTweaker from '@/components/domain/ApTweaker.vue'
 import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
-import ScoreDetailModal, { type ScoreDetailPlayer } from '@/components/domain/ScoreDetailModal.vue'
+import type { ScoreDetailPlayer } from '@/components/domain/ScoreDetailModal.vue'
 import ScoreRowActions from '@/components/domain/ScoreRowActions.vue'
 import ScoreTable from '@/components/domain/ScoreTable.vue'
 import SongTitle from '@/components/domain/SongTitle.vue'
 import { useAppearance } from '@/composables/useAppearance'
 import { usePageableRoute } from '@/composables/usePageableRoute'
+import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import { useCategoryStore } from '@/stores/categories'
 import { useModifierStore } from '@/stores/modifiers'
 import type { ScoreResponse, UserScoresParams } from '@/types/api/users'
@@ -82,8 +83,7 @@ const loading = ref(false)
 const refreshing = ref(false)
 const scoreData = ref<Page<ScoreResponse> | null>(null)
 
-const detailOpen = ref(false)
-const detailScore = ref<ScoreDisplay | null>(null)
+const { scoreDetail, showScore } = useScoreDetail()
 
 const tweakerOpenId = ref<string | null>(null)
 const tweakerAnchor = ref<HTMLElement | null>(null)
@@ -203,8 +203,8 @@ function handleRowClick(row: Record<string, unknown>) {
 }
 
 function openDetail(diffId: string) {
-  detailScore.value = scores.value.find((s) => s.mapDifficultyId === diffId) ?? null
-  detailOpen.value = true
+  const score = scores.value.find((s) => s.mapDifficultyId === diffId)
+  if (score) showScore(score, props.userId)
 }
 
 watch(
@@ -343,8 +343,7 @@ watch(
       :weighted-ap="tweakerScore.score.weightedAp" :curve-id="tweakerScore.curveId" :anchor-el="tweakerAnchor"
       :sibling-aps="tweakerScore.siblingAps" @update:open="closeTweaker" />
 
-    <ScoreDetailModal :open="detailOpen" :score="detailScore" :user-id="userId" :player="player"
-      @close="detailOpen = false" />
+    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" :player="player" />
   </div>
 </template>
 

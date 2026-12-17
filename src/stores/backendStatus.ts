@@ -18,7 +18,6 @@ export const useBackendStatusStore = defineStore('backendStatus', () => {
   const reason = ref<OfflineReason>('backend')
   const checking = ref(false)
   const nextProbeAt = ref<number | null>(null)
-  const lastCheckedAt = ref<number | null>(null)
 
   let retryTimer: ReturnType<typeof setTimeout> | null = null
   let firstRetry = true
@@ -29,10 +28,7 @@ export const useBackendStatusStore = defineStore('backendStatus', () => {
   }
 
   async function probe(): Promise<boolean> {
-    if (forced) {
-      lastCheckedAt.value = Date.now()
-      return false
-    }
+    if (forced) return false
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS)
     try {
@@ -45,7 +41,6 @@ export const useBackendStatusStore = defineStore('backendStatus', () => {
       return false
     } finally {
       clearTimeout(timeout)
-      lastCheckedAt.value = Date.now()
     }
   }
 
@@ -126,7 +121,6 @@ export const useBackendStatusStore = defineStore('backendStatus', () => {
     reason,
     checking,
     nextProbeAt,
-    lastCheckedAt,
     reportUnreachable,
     reportReachable,
     checkNow,

@@ -105,7 +105,7 @@ function setDiscord(types: string[], value: boolean) {
       <div v-for="control in CONTROLS" :key="control.key" class="notify-row" :class="{ 'notify-row--discord': hasDiscord }">
         <span class="settings-row__title">{{ control.title }}</span>
         <SettingsPicker :model-value="settings[control.key] as boolean" :options="ON_OFF_OPTIONS"
-          :aria-label="control.title" :disabled="saving"
+          :ariaLabel="control.title" :disabled="saving"
           @update:model-value="(v) => setToggle(control.key, v as boolean)" />
         <BaseSwitch v-if="hasDiscord && control.discord" class="notify-row__discord"
           :model-value="onDiscord(control.discord)" :disabled="saving || !settings[control.key]"

@@ -8,7 +8,7 @@ import { useCategoryStore } from '@/stores/categories'
 import type { SnipeComparisonResponse } from '@/types/api/snipe'
 import type { ScoreResponse } from '@/types/api/users'
 import { formatAccuracy, formatCount, formatRelativeDate, formatSigned } from '@/utils/formatters'
-import { buildMapRoute } from '@/utils/mapRoute'
+import { buildDifficultyRoute } from '@/utils/mapRoute'
 import { getRankClass } from '@/utils/ranking'
 import { computed } from 'vue'
 
@@ -29,7 +29,7 @@ const row = computed(() => {
   const accuracy = sniperScore?.accuracy ?? 0
   return {
     map,
-    to: buildMapRoute({ ...map, difficultyId: map.id }),
+    to: buildDifficultyRoute(map),
     category: categoryStore.getShortName(code),
     accent: categoryStore.getAccent(code),
     sides: [

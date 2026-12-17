@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import CoverImage from '@/components/common/CoverImage.vue'
 import IconButton from '@/components/common/IconButton.vue'
 import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
 import CriteriaVerdict from '@/components/domain/CriteriaVerdict.vue'
-import DifficultyBadge from '@/components/domain/DifficultyBadge.vue'
-import SongTitle from '@/components/domain/SongTitle.vue'
+import MapRow from '@/components/domain/MapRow.vue'
 import type { MapDifficultyResponse } from '@/types/api/maps'
 import { nextTick, ref } from 'vue'
 import { buildRankingMapRoute } from '@/utils/mapRoute'
@@ -43,13 +41,7 @@ function commit() {
 
 <template>
   <div class="batch-card">
-    <RouterLink class="batch-card__map" :to="buildRankingMapRoute(diff)">
-      <CoverImage :source="diff" :alt="diff.songName" :size="40" />
-      <span class="batch-card__name">
-        <SongTitle class="batch-card__song" :name="diff.songName" :sub-name="diff.songSubName" />
-        <DifficultyBadge :difficulty="diff.difficulty" />
-      </span>
-    </RouterLink>
+    <MapRow :map="diff" :to="buildRankingMapRoute(diff)" />
 
     <input
       v-if="editing"
@@ -98,29 +90,6 @@ function commit() {
   padding: var(--space-sm);
   background: var(--bg-elevated);
   border-radius: var(--radius-btn);
-}
-
-.batch-card__map {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.batch-card__name {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.batch-card__song {
-  font-weight: 500;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .batch-card__complexity {

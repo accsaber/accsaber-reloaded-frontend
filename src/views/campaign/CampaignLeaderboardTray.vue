@@ -10,7 +10,7 @@ import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SwapList from '@/components/common/SwapList.vue'
 import CountryFlag from '@/components/domain/CountryFlag.vue'
 import SongTitle from '@/components/domain/SongTitle.vue'
-import { onImageError, pickAvatarFallback, pickAvatarUrl } from '@/utils/media'
+import UserAvatar from '@/components/domain/UserAvatar.vue'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import type {
   CampaignDetailResponse,
@@ -343,14 +343,7 @@ function isSpectating(player: PlayerRef): boolean {
               @click="emit('spectate', row.player)"
             >
               <span v-if="row.rank != null" class="rank lb__rank" :class="getRankClass(row.rank)">#{{ row.rank }}</span>
-              <img
-                class="lb__avatar"
-                :src="pickAvatarUrl(row.player)"
-                :alt="row.player.name"
-                loading="lazy"
-                decoding="async"
-                @error="onImageError(pickAvatarFallback(row.player))($event)"
-              />
+              <UserAvatar :user="row.player" :size="28" />
               <span class="lb__who">
                 <span class="lb__name">
                   {{ row.player.name }}
@@ -510,15 +503,6 @@ function isSpectating(player: PlayerRef): boolean {
   min-width: 30px;
   text-align: right;
   font-size: var(--text-caption);
-}
-
-.lb__avatar {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  border-radius: var(--radius-avatar);
-  object-fit: cover;
-  background: var(--bg-elevated);
 }
 
 .lb__who {

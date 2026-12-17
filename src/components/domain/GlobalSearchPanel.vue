@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
-import CategoryBadge from '@/components/domain/CategoryBadge.vue'
 import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
-import DifficultyBadge from '@/components/domain/DifficultyBadge.vue'
+import MapRow from '@/components/domain/MapRow.vue'
 import UserChip from '@/components/domain/UserChip.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { useCategoryStore } from '@/stores/categories'
 import type { PublicMapDifficultyResponse } from '@/types/api/maps'
 import type { LeaderboardResponse } from '@/types/api/users'
 import { formatFixed } from '@/utils/formatters'
-import { buildMapRoute } from '@/utils/mapRoute'
+import { buildDifficultyRoute } from '@/utils/mapRoute'
 import { toUserRef } from '@/utils/mappers'
-import { onImageError, pickCoverFallback, pickCoverUrl } from '@/utils/media'
 import { getRankClass } from '@/utils/ranking'
 import { isStaffSubdomain, mainSiteUrl, playerProfileHref } from '@/utils/subdomain'
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
@@ -91,18 +89,8 @@ function playerHref(userId: string): string {
   return router.resolve({ name: 'player-profile', params: { userId } }).href
 }
 
-function difficultyRoute(diff: PublicMapDifficultyResponse) {
-  return buildMapRoute({
-    beatsaverCode: diff.beatsaverCode,
-    mapId: diff.mapId,
-    difficulty: diff.difficulty,
-    difficultyId: diff.id,
-    characteristic: diff.characteristic,
-  })
-}
-
 function diffHref(diff: PublicMapDifficultyResponse): string {
-  const target = difficultyRoute(diff) as {
+  const target = buildDifficultyRoute(diff) as {
     path: string
     query: Record<string, string>
   }
@@ -126,11 +114,7 @@ function goToPlayer(userId: string, event: MouseEvent) {
 function goToDifficulty(diff: PublicMapDifficultyResponse, event: MouseEvent) {
   if (!isPlainClick(event)) return
   event.preventDefault()
-  void router.push(difficultyRoute(diff))
-}
-
-function categoryCode(diff: PublicMapDifficultyResponse): string {
-  return categoryStore.getCategoryCode(diff.categoryId) ?? 'overall'
+  void router.push(buildDifficultyRoute(diff))
 }
 </script>
 
@@ -153,7 +137,7 @@ function categoryCode(diff: PublicMapDifficultyResponse): string {
         <h3 class="field-label search-panel__label">{{ section === 'players' ? 'Players' : 'Maps' }}</h3>
 
         <template v-if="loading">
-          <SkeletonLoader v-for="i in 3" :key="i" width="100%" height="52px" />
+          <SkeletonLoader v-for="i in 3" :key="i" width="100%" height="56px" />
         </template>
 
         <template v-else-if="section === 'players'">
@@ -170,20 +154,8 @@ function categoryCode(diff: PublicMapDifficultyResponse): string {
           <p v-if="!difficulties.length" class="caption search-panel__note">No maps</p>
           <a v-for="diff in difficulties" :key="diff.id" :href="diffHref(diff)" class="search-panel__row"
             @click="goToDifficulty(diff, $event)">
-            <img :src="pickCoverUrl(diff)" :alt="diff.songName" class="search-panel__cover" width="36" height="36"
-              loading="lazy" decoding="async" @error="onImageError(pickCoverFallback(diff))($event)" />
-            <span class="search-panel__main">
-              <span class="search-panel__title">
-                <span class="search-panel__song">{{ diff.songName }}</span>
-                <DifficultyBadge :difficulty="diff.difficulty" />
-                <ComplexityBadge :complexity="diff.complexity ?? 0" />
-                <span v-if="diff.characteristic && diff.characteristic !== 'Standard'" class="caption">
-                  {{ diff.characteristic }}
-                </span>
-              </span>
-              <span class="caption search-panel__sub">{{ diff.songAuthor }}, mapped by {{ diff.mapAuthor }}</span>
-            </span>
-            <CategoryBadge :category="categoryCode(diff)" size="sm" />
+            <MapRow class="search-panel__main" :map="diff" :category-code="categoryStore.getCategoryCode(diff.categoryId)" />
+            <ComplexityBadge v-if="diff.complexity != null" :complexity="diff.complexity" />
           </a>
         </template>
       </section>
@@ -257,7 +229,7 @@ function categoryCode(diff: PublicMapDifficultyResponse): string {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  min-height: 52px;
+  min-height: 56px;
   padding: var(--space-sm);
   border-radius: var(--radius-btn);
   color: var(--text-primary);
@@ -276,45 +248,13 @@ function categoryCode(diff: PublicMapDifficultyResponse): string {
   text-align: right;
 }
 
-.search-panel__cover {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-card);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
 .search-panel__player {
   flex: 1;
   min-width: 0;
 }
 
 .search-panel__main {
-  display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.search-panel__title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-sm);
-  min-width: 0;
-}
-
-.search-panel__song {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-}
-
-.search-panel__sub {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .search-panel__ap {

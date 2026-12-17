@@ -22,31 +22,19 @@ const now = useNow(500)
 const isNetwork = computed(() => status.reason === 'network')
 const showRange = computed(() => !reduced.value)
 
-const title = computed(() => (isNetwork.value ? "You're offline." : "We're under maintenance."))
+const title = computed(() => (isNetwork.value ? "You're offline" : "We're under maintenance!"))
 
 const lede = computed(() => {
   const base = isNetwork.value
-    ? "Your connection dropped. We'll pick everything back up the moment it returns."
-    : "The backend isn't answering, which usually means we're shipping something new. Your scores are safe and will sync once we're back."
-  return showRange.value ? `${base} In the meantime, the practice range is open.` : base
+    ? "Seems like your internet dropped. The page reloads by itself when it's back."
+    : "We're probably updating something, so the site should be back in a bit. Your scores will show up once it is."
+  return showRange.value ? `${base} You can slice some bloqs while you wait!` : base
 })
-
-const retryInSec = computed(() => {
-  if (status.nextProbeAt === null) return null
-  return Math.max(0, Math.ceil((status.nextProbeAt - now.value) / 1000))
-})
-
-const lastChecked = computed(() =>
-  status.lastCheckedAt !== null ? new Date(status.lastCheckedAt).toLocaleTimeString() : null,
-)
 
 const statusText = computed(() => {
-  if (status.recovering) return 'Back online. Reloading…'
-  if (status.checking) return 'Checking…'
-  const parts: string[] = []
-  if (retryInSec.value !== null) parts.push(`Retrying in ${retryInSec.value}s`)
-  if (lastChecked.value !== null) parts.push(`last checked ${lastChecked.value}`)
-  return parts.join(' · ') || 'Waiting to retry'
+  if (status.recovering) return "We're back! Reloading..."
+  if (status.checking || status.nextProbeAt === null) return 'Checking...'
+  return `Trying again in ${Math.max(0, Math.ceil((status.nextProbeAt - now.value) / 1000))}s`
 })
 </script>
 
@@ -55,7 +43,7 @@ const statusText = computed(() => {
     <div class="offline__inner">
       <img :src="logoUrl" alt="AccSaber" class="offline__logo" />
       <p class="offline__face" aria-hidden="true">:(</p>
-      <h1 class="offline__title">{{ title }}</h1>
+      <h1>{{ title }}</h1>
       <p class="offline__lede">{{ lede }}</p>
 
       <PracticeRange v-if="showRange" class="offline__range" />
@@ -64,7 +52,6 @@ const statusText = computed(() => {
         <p class="offline__status-text" role="status">{{ statusText }}</p>
         <div class="offline__actions">
           <BaseButton
-            size="sm"
             variant="primary"
             :loading="status.checking"
             :disabled="status.recovering"
@@ -72,7 +59,7 @@ const statusText = computed(() => {
           >
             Check now
           </BaseButton>
-          <BaseButton size="sm" :href="DISCORD_URL">Discord</BaseButton>
+          <BaseButton :href="DISCORD_URL">Discord</BaseButton>
         </div>
       </div>
     </div>
@@ -111,15 +98,12 @@ const statusText = computed(() => {
   color: var(--text-primary);
 }
 
-.offline__title {
-  font-size: 1.75rem;
-}
-
 .offline__lede {
   font-size: var(--text-body);
   line-height: 1.6;
   color: var(--text-secondary);
   max-width: 62ch;
+  text-wrap: balance;
 }
 
 .offline__range {

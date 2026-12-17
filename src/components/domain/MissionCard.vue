@@ -4,7 +4,7 @@ import ProgressBar from '@/components/common/ProgressBar.vue'
 import MissionRewards from '@/components/domain/MissionRewards.vue'
 import { useCategoryStore } from '@/stores/categories'
 import type { MissionResponse } from '@/types/api/missions'
-import { buildMapRoute } from '@/utils/mapRoute'
+import { buildDifficultyRoute } from '@/utils/mapRoute'
 import { BAND_LABEL, missionProgressLabel, normalizeDifficulties } from '@/utils/missions'
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
@@ -97,13 +97,7 @@ const segments = computed<Segment[]>(() => {
   )
   const map = m.targetMap
   const mapTo: RouteLocationRaw | null = map?.mapId
-    ? buildMapRoute({
-      beatsaverCode: map.beatsaverCode,
-      mapId: map.mapId,
-      difficulty: map.difficulty,
-      difficultyId: map.id,
-      characteristic: map.characteristic,
-    })
+    ? buildDifficultyRoute(map)
     : null
   out = inlineLink(out, map?.songName, mapTo)
   return inlineHint(out)

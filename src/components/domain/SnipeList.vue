@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import SwapList from '@/components/common/SwapList.vue'
 import SnipeComparisonRow from '@/components/domain/SnipeComparisonRow.vue'
-import { useCategoryStore } from '@/stores/categories'
-import { useModifierStore } from '@/stores/modifiers'
+import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import type { SnipeComparisonResponse } from '@/types/api/snipe'
-import type { ScoreResponse } from '@/types/api/users'
-import type { ScoreDisplay } from '@/types/display'
-import { toScoreDisplay } from '@/utils/mappers'
-import { defineAsyncComponent, ref } from 'vue'
 
 defineProps<{
   comparisons: SnipeComparisonResponse[]
@@ -16,24 +11,7 @@ defineProps<{
   placeholders?: number
 }>()
 
-const ScoreDetailModal = defineAsyncComponent(() => import('@/components/domain/ScoreDetailModal.vue'))
-
-const categoryStore = useCategoryStore()
-const modifierStore = useModifierStore()
-
-const detailOpen = ref(false)
-const detailScore = ref<ScoreDisplay | null>(null)
-const detailUserId = ref('')
-
-function openDetail(score: ScoreResponse) {
-  detailScore.value = toScoreDisplay(
-    score,
-    modifierStore.resolveModifierCodes(score.modifierIds),
-    categoryStore.getCategoryCode(score.categoryId),
-  )
-  detailUserId.value = score.userId
-  detailOpen.value = true
-}
+const { scoreDetail, showScoreResponse } = useScoreDetail()
 </script>
 
 <template>
@@ -44,12 +22,11 @@ function openDetail(score: ScoreResponse) {
         <SnipeComparisonRow class="placeholder" aria-hidden="true" />
       </template>
       <template #default="{ item, swap }">
-        <SnipeComparisonRow :comparison="item" v-bind="swap" @open-detail="openDetail" />
+        <SnipeComparisonRow :comparison="item" v-bind="swap" @open-detail="showScoreResponse" />
       </template>
     </SwapList>
 
-    <ScoreDetailModal v-if="detailScore" :open="detailOpen" :score="detailScore" :user-id="detailUserId"
-      @close="detailOpen = false" />
+    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" />
   </div>
 </template>
 

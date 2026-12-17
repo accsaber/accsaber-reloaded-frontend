@@ -28,6 +28,7 @@ import BaseInput from '@/components/common/BaseInput.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseSwitch from '@/components/common/BaseSwitch.vue'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
+import DataTable from '@/components/common/DataTable.vue'
 import IconButton from '@/components/common/IconButton.vue'
 import ImageUploader from '@/components/common/ImageUploader.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
@@ -45,9 +46,10 @@ import type {
   UnusualEffectResponse,
   UpdateItemRequest,
 } from '@/types/api/items'
+import type { TableColumn } from '@/types/display'
 import { createCrateRoller, type CrateRoll } from '@/utils/crateRoll'
 import { isoToLocalInput, localInputToIso } from '@/utils/events'
-import { isItemObtainable, RARITY_ORDER } from '@/utils/items'
+import { isItemObtainable, rarityClass, RARITY_ORDER } from '@/utils/items'
 import { decimalToPercent, percentToDecimal } from '@/utils/modifiers'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -98,6 +100,29 @@ const form = ref({
   missionPoolable: false,
   obtainableUntil: '',
 })
+
+const ACTION_COLUMN: TableColumn = { key: 'action', label: '', align: 'right', width: '60px' }
+const POOL_COLUMNS: TableColumn[] = [
+  { key: 'name', label: 'Name', width: '160px', flex: true },
+  { key: 'rarity', label: 'Rarity', width: '120px' },
+  { key: 'weight', label: 'Weight', width: '192px' },
+  { key: 'dropChance', label: 'Chance', align: 'right', width: '92px', mono: true, format: (value) => formatAccuracy(value as number) },
+  ACTION_COLUMN,
+]
+const MODIFIER_COLUMNS: TableColumn[] = [
+  { key: 'name', label: 'Name', width: '160px', flex: true },
+  { key: 'chance', label: 'Chance', width: '160px' },
+  ACTION_COLUMN,
+]
+const EFFECT_COLUMNS: TableColumn[] = [{ key: 'name', label: 'Name', width: '160px', flex: true }, ACTION_COLUMN]
+
+const poolRows = computed(() => contents.value.map((c) => ({ ...c, id: c.rewardItem.id })))
+const modifierRows = computed(() => attachedModifiers.value.map((m) => ({ ...m, id: m.modifier.id })))
+const effectRows = computed(() => attachedEffects.value.map((e) => ({ ...e })))
+
+const rewardOf = (row: Record<string, unknown>) => row as unknown as CrateContentResponse
+const modifierOf = (row: Record<string, unknown>) => row as unknown as CrateModifierResponse
+const effectOf = (row: Record<string, unknown>) => row as unknown as UnusualEffectResponse
 
 const rarityOptions = RARITY_ORDER.map((r) => ({ value: r, label: r.charAt(0).toUpperCase() + r.slice(1) }))
 
@@ -649,15 +674,13 @@ watch(crateId, refresh)
                   <button type="button" class="crate-editor__picker-item"
                     :class="{ 'crate-editor__picker-item--added': rewardIds.has(item.id) }"
                     :disabled="rewardIds.has(item.id) || rowBusy[item.id]" @click="addReward(item)">
-                    <div class="crate-editor__picker-icon">
-                      <img v-if="item.iconUrl" :src="item.iconUrl" alt="" loading="lazy" decoding="async" />
-                      <span v-else class="crate-editor__picker-icon-placeholder" />
-                    </div>
+                    <img v-if="item.iconUrl" class="crate-editor__icon" :src="item.iconUrl" alt="" loading="lazy" decoding="async" />
+                    <span v-else class="crate-editor__icon" />
                     <div class="crate-editor__picker-meta">
                       <div class="crate-editor__picker-name">{{ item.name }}</div>
                       <div class="crate-editor__picker-sub">
                         <span class="crate-editor__picker-type">{{ item.typeKey }}</span>
-                        <span class="crate-editor__rarity" :class="`rarity--${item.rarity}`">
+                        <span class="rarity-text" :class="rarityClass(item.rarity)">
                           {{ item.rarity }}
                         </span>
                       </div>
@@ -675,62 +698,43 @@ watch(crateId, refresh)
             <header class="crate-editor__pane-header">
               <div class="field-label">Current Pool</div>
             </header>
-            <div v-if="contents.length === 0" class="crate-editor__pool-empty">
-              <p class="caption">Pick rewards on the left</p>
-            </div>
-            <table v-else class="crate-editor__pool-table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Name</th>
-                  <th>Rarity</th>
-                  <th>Weight</th>
-                  <th class="right">Chance</th>
-                  <th class="right"></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="c in contents" :key="c.rewardItem.id">
-                  <td class="crate-editor__pool-icon">
-                    <img v-if="c.rewardItem.iconUrl" :src="c.rewardItem.iconUrl" alt="" loading="lazy" decoding="async" />
-                    <span v-else class="crate-editor__picker-icon-placeholder" />
-                  </td>
-                  <td>
-                    <div class="crate-editor__pool-name">{{ c.rewardItem.name }}</div>
-                    <div class="crate-editor__pool-type">{{ c.rewardItem.typeKey }}</div>
-                  </td>
-                  <td>
-                    <span class="crate-editor__rarity" :class="`rarity--${c.rewardItem.rarity}`">
-                      {{ c.rewardItem.rarity }}
-                    </span>
-                  </td>
-                  <td class="crate-editor__pool-weight">
-                    <input type="number" min="1" step="1" class="crate-editor__weight-input"
-                      :value="String(c.dropWeight)"
-                      :disabled="rowBusy[c.rewardItem.id]"
-                      @change="commitWeight(c.rewardItem.id, ($event.target as HTMLInputElement).value)" />
-                    <div class="crate-editor__preset-row">
-                      <button v-for="p in [1, 10, 100, 1000]" :key="p" type="button" class="crate-editor__preset"
-                        :class="{ 'crate-editor__preset--active': c.dropWeight === p }"
-                        @click="commitWeight(c.rewardItem.id, p)">
-                        {{ p }}
-                      </button>
-                    </div>
-                    <div v-if="weightErrors[c.rewardItem.id]" class="crate-editor__weight-err">
-                      {{ weightErrors[c.rewardItem.id] }}
-                    </div>
-                  </td>
-                  <td class="right mono">{{ formatAccuracy(c.dropChance) }}</td>
-                  <td class="right">
-                    <IconButton icon="close" label="Remove" :disabled="rowBusy[c.rewardItem.id]" @click="removeReward(c.rewardItem.id)" />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <div v-if="contents.length > 0" class="crate-editor__pool-footer">
-              Total weight: <span class="mono">{{ totalWeight }}</span> -
-              Reward count: <span class="mono">{{ contents.length }}</span>
-            </div>
+            <DataTable :columns="POOL_COLUMNS" :rows="poolRows" row-key="id" empty-message="No rewards yet">
+              <template #cell-name="{ row }">
+                <div class="crate-editor__reward">
+                  <img v-if="rewardOf(row).rewardItem.iconUrl" class="crate-editor__icon" :src="rewardOf(row).rewardItem.iconUrl!"
+                    alt="" loading="lazy" decoding="async" />
+                  <span v-else class="crate-editor__icon" />
+                  <div>
+                    <div class="crate-editor__pool-name">{{ rewardOf(row).rewardItem.name }}</div>
+                    <div class="crate-editor__pool-type">{{ rewardOf(row).rewardItem.typeKey }}</div>
+                  </div>
+                </div>
+              </template>
+              <template #cell-rarity="{ row }">
+                <span class="rarity-text" :class="rarityClass(rewardOf(row).rewardItem.rarity)">{{ rewardOf(row).rewardItem.rarity }}</span>
+              </template>
+              <template #cell-weight="{ row }">
+                <input type="number" min="1" step="1" class="crate-editor__weight-input"
+                  :aria-label="`Weight of ${rewardOf(row).rewardItem.name}`"
+                  :value="String(rewardOf(row).dropWeight)"
+                  :disabled="rowBusy[rewardOf(row).rewardItem.id]"
+                  @change="commitWeight(rewardOf(row).rewardItem.id, ($event.target as HTMLInputElement).value)" />
+                <div class="crate-editor__preset-row">
+                  <button v-for="p in [1, 10, 100, 1000]" :key="p" type="button" class="crate-editor__preset"
+                    :class="{ 'crate-editor__preset--active': rewardOf(row).dropWeight === p }"
+                    @click="commitWeight(rewardOf(row).rewardItem.id, p)">
+                    {{ p }}
+                  </button>
+                </div>
+                <div v-if="weightErrors[rewardOf(row).rewardItem.id]" class="crate-editor__weight-err">
+                  {{ weightErrors[rewardOf(row).rewardItem.id] }}
+                </div>
+              </template>
+              <template #cell-action="{ row }">
+                <IconButton icon="close" label="Remove" :disabled="rowBusy[rewardOf(row).rewardItem.id]"
+                  @click="removeReward(rewardOf(row).rewardItem.id)" />
+              </template>
+            </DataTable>
           </div>
         </div>
       </section>
@@ -775,60 +779,37 @@ watch(crateId, refresh)
         </div>
         <p v-if="modifierError" class="crate-editor__weight-err">{{ modifierError }}</p>
 
-        <div v-if="attachedModifiers.length === 0" class="crate-editor__pool-empty">
-          <p class="caption">No modifiers attached</p>
-        </div>
-        <table v-else class="crate-editor__pool-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>Name</th>
-              <th>Chance</th>
-              <th class="right"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="m in attachedModifiers" :key="m.modifier.id">
-              <td class="crate-editor__mod-chip-cell">
-                <span
-                  class="crate-editor__mod-chip"
-                  :style="{ background: m.modifier.colorHex }"
-                  aria-hidden="true"
-                />
-              </td>
-              <td>
-                <div class="crate-editor__pool-name">{{ m.modifier.name }}</div>
+        <DataTable :columns="MODIFIER_COLUMNS" :rows="modifierRows" row-key="id" empty-message="No modifiers attached">
+          <template #cell-name="{ row }">
+            <div class="crate-editor__reward">
+              <span class="crate-editor__mod-chip" :style="{ background: modifierOf(row).modifier.colorHex }" aria-hidden="true" />
+              <div>
+                <div class="crate-editor__pool-name">{{ modifierOf(row).modifier.name }}</div>
                 <div class="crate-editor__pool-type">
-                  {{ modifierDescription(m.modifier.id) ?? m.modifier.key }}
+                  {{ modifierDescription(modifierOf(row).modifier.id) ?? modifierOf(row).modifier.key }}
                 </div>
-                <div v-if="isSeasonalById(m.modifier.id)" class="crate-editor__mod-season-tag">
-                  Seasonal
-                </div>
-              </td>
-              <td class="crate-editor__pool-weight">
-                <div class="crate-editor__mod-chance-edit">
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="any"
-                    class="crate-editor__weight-input"
-                    :value="String(decimalToPercent(m.dropChance))"
-                    :disabled="modRowBusy[m.modifier.id]"
-                    @change="commitModChance(m.modifier.id, ($event.target as HTMLInputElement).value)"
-                  />
-                  <span class="crate-editor__mod-pct">%</span>
-                </div>
-                <div v-if="modChanceErrors[m.modifier.id]" class="crate-editor__weight-err">
-                  {{ modChanceErrors[m.modifier.id] }}
-                </div>
-              </td>
-              <td class="right">
-                <IconButton icon="close" label="Detach modifier" :disabled="modRowBusy[m.modifier.id]" @click="detachModifier(m.modifier.id)" />
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                <div v-if="isSeasonalById(modifierOf(row).modifier.id)" class="crate-editor__mod-season-tag">Seasonal</div>
+              </div>
+            </div>
+          </template>
+          <template #cell-chance="{ row }">
+            <div class="crate-editor__mod-chance-edit">
+              <input type="number" min="0" max="100" step="any" class="crate-editor__weight-input"
+                :aria-label="`Chance of ${modifierOf(row).modifier.name}`"
+                :value="String(decimalToPercent(modifierOf(row).dropChance))"
+                :disabled="modRowBusy[modifierOf(row).modifier.id]"
+                @change="commitModChance(modifierOf(row).modifier.id, ($event.target as HTMLInputElement).value)" />
+              <span class="crate-editor__mod-pct">%</span>
+            </div>
+            <div v-if="modChanceErrors[modifierOf(row).modifier.id]" class="crate-editor__weight-err">
+              {{ modChanceErrors[modifierOf(row).modifier.id] }}
+            </div>
+          </template>
+          <template #cell-action="{ row }">
+            <IconButton icon="close" label="Detach modifier" :disabled="modRowBusy[modifierOf(row).modifier.id]"
+              @click="detachModifier(modifierOf(row).modifier.id)" />
+          </template>
+        </DataTable>
       </section>
 
       <section class="crate-editor__panel">
@@ -866,28 +847,17 @@ watch(crateId, refresh)
         </div>
         <p v-if="effectError" class="crate-editor__weight-err">{{ effectError }}</p>
 
-        <div v-if="attachedEffects.length === 0" class="crate-editor__pool-empty">
-          <p class="caption">No effects attached, the default sparkle is used</p>
-        </div>
-        <table v-else class="crate-editor__pool-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th class="right"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="e in attachedEffects" :key="e.id">
-              <td>
-                <div class="crate-editor__pool-name">{{ e.name }}</div>
-                <div class="crate-editor__pool-type">{{ e.description ?? e.key }}</div>
-              </td>
-              <td class="right">
-                <IconButton icon="close" label="Detach effect" :disabled="effectRowBusy[e.id]" @click="detachEffect(e.id)" />
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <DataTable :columns="EFFECT_COLUMNS" :rows="effectRows" row-key="id"
+          empty-message="No effects attached, the default sparkle is used">
+          <template #cell-name="{ row }">
+            <div class="crate-editor__pool-name">{{ effectOf(row).name }}</div>
+            <div class="crate-editor__pool-type">{{ effectOf(row).description ?? effectOf(row).key }}</div>
+          </template>
+          <template #cell-action="{ row }">
+            <IconButton icon="close" label="Detach effect" :disabled="effectRowBusy[effectOf(row).id]"
+              @click="detachEffect(effectOf(row).id)" />
+          </template>
+        </DataTable>
       </section>
 
       <section class="crate-editor__panel">
@@ -1075,11 +1045,13 @@ watch(crateId, refresh)
   gap: var(--space-lg);
 }
 
-@media (max-width: 880px) {
+@media (max-width: 1240px) {
   .crate-editor__split {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
+@media (max-width: 880px) {
   .crate-editor__meta-grid {
     grid-template-columns: 1fr;
   }
@@ -1114,8 +1086,7 @@ watch(crateId, refresh)
   padding: var(--space-sm);
 }
 
-.crate-editor__picker-empty,
-.crate-editor__pool-empty {
+.crate-editor__picker-empty {
   padding: var(--space-xl) var(--space-md);
   color: var(--text-tertiary);
   text-align: center;
@@ -1159,28 +1130,16 @@ watch(crateId, refresh)
   opacity: 0.45;
 }
 
-.crate-editor__picker-icon,
-.crate-editor__pool-icon img {
+.crate-editor__icon {
+  display: block;
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
   border-radius: var(--radius-avatar);
   object-fit: cover;
-  display: block;
 }
 
-.crate-editor__picker-icon img {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-avatar);
-  object-fit: cover;
-  display: block;
-}
-
-.crate-editor__picker-icon-placeholder {
-  display: inline-block;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-avatar);
+span.crate-editor__icon {
   background: var(--bg-overlay);
 }
 
@@ -1212,46 +1171,17 @@ watch(crateId, refresh)
   color: var(--text-tertiary);
 }
 
-.crate-editor__rarity {
-  text-transform: capitalize;
-  color: var(--rarity-color, var(--text-primary));
-  font-weight: 500;
-}
-
-.crate-editor__pool-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-body);
-}
-
-.crate-editor__pool-table th {
+.crate-editor__reward {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
   text-align: left;
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
-  padding: var(--space-sm) var(--space-md);
-  border-bottom: 1px solid var(--bg-overlay);
+  white-space: normal;
 }
 
-.crate-editor__pool-table th.right,
-.crate-editor__pool-table td.right {
-  text-align: right;
-}
-
-.crate-editor__pool-table td {
-  padding: var(--space-sm) var(--space-md);
-  border-bottom: 1px solid var(--bg-overlay);
-  vertical-align: middle;
-}
-
-.crate-editor__pool-table tr:last-child td {
-  border-bottom: none;
-}
-
-.crate-editor__pool-icon img,
-.crate-editor__pool-icon .crate-editor__picker-icon-placeholder {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-avatar);
+.crate-editor__reward > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .crate-editor__pool-name {
@@ -1260,6 +1190,7 @@ watch(crateId, refresh)
 }
 
 .crate-editor__pool-type {
+  white-space: normal;
   font-size: var(--text-caption);
   color: var(--text-tertiary);
 }
@@ -1308,16 +1239,10 @@ watch(crateId, refresh)
 }
 
 .crate-editor__weight-err {
+  white-space: normal;
   margin-top: var(--space-xs);
   font-size: var(--text-caption);
   color: var(--error);
-}
-
-.crate-editor__pool-footer {
-  padding: var(--space-md);
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
-  border-top: 1px solid var(--bg-overlay);
 }
 
 .crate-editor__test-actions {
@@ -1360,12 +1285,8 @@ watch(crateId, refresh)
   line-height: 1.4;
 }
 
-.crate-editor__mod-chip-cell {
-  width: 28px;
-}
-
 .crate-editor__mod-chip {
-  display: inline-block;
+  flex-shrink: 0;
   width: 14px;
   height: 14px;
   border-radius: var(--radius-badge);

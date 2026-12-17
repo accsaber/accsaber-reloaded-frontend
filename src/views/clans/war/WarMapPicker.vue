@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import BaseButton from '@/components/common/BaseButton.vue'
+import IconButton from '@/components/common/IconButton.vue'
+import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
 import MapPickerModal, { type FixedMapFilters } from '@/components/domain/MapPickerModal.vue'
+import MapRow from '@/components/domain/MapRow.vue'
+import { useCategoryStore } from '@/stores/categories'
 import type { PublicMapDifficultyResponse } from '@/types/api/maps'
+import { buildDifficultyRoute } from '@/utils/mapRoute'
 import { computed, ref } from 'vue'
-import WarMapRow from './WarMapRow.vue'
 
 const props = defineProps<{
   count: number
@@ -15,6 +19,8 @@ const props = defineProps<{
 }>()
 
 const picks = defineModel<PublicMapDifficultyResponse[]>({ required: true })
+
+const categoryStore = useCategoryStore()
 
 const pickerOpen = ref(false)
 
@@ -69,10 +75,11 @@ function remove(id: string) {
 
     <ul v-if="picks.length" class="map-picks__list">
       <li v-for="row in rows" :key="row.diff.id" class="map-picks__row">
-        <WarMapRow :difficulty="row.diff">
-          <span v-if="row.flag" class="map-picks__flag" role="alert">{{ row.flag }}</span>
-          <BaseButton :disabled="disabled" @click="remove(row.diff.id)">Remove</BaseButton>
-        </WarMapRow>
+        <MapRow class="map-picks__map" :map="row.diff" :to="buildDifficultyRoute(row.diff)"
+          :category-code="categoryStore.getCategoryCode(row.diff.categoryId)" />
+        <ComplexityBadge v-if="row.diff.complexity != null" :complexity="row.diff.complexity" />
+        <span v-if="row.flag" class="map-picks__flag" role="alert">{{ row.flag }}</span>
+        <IconButton icon="close" :label="`Remove ${row.diff.songName}`" :disabled="disabled" @click="remove(row.diff.id)" />
       </li>
     </ul>
     <p v-else class="caption">No maps picked yet</p>
@@ -134,8 +141,15 @@ function remove(id: string) {
 }
 
 .map-picks__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   border-bottom: 1px solid var(--bg-overlay);
+}
+
+.map-picks__map {
+  flex: 1;
 }
 
 .map-picks__row:last-child {

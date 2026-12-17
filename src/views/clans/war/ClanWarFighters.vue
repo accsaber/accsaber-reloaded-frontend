@@ -19,7 +19,7 @@ import type {
 import type { SortDirection } from '@/types/display'
 import { CLAN_WAR_TEAM_LABEL, formatStanding, guardBackAt, OPPOSING_TEAM, outmatchedWorth, WAR_TEAMS, warSideStyles, warTeamOf, type WarWipe } from '@/utils/clans'
 import { useNow } from '@/composables/useNow'
-import { formatFixed, formatRelativeDate } from '@/utils/formatters'
+import { formatFixed, formatRelativeDate, formatSortGlyph } from '@/utils/formatters'
 import { computed, ref } from 'vue'
 import WarGuard from './WarGuard.vue'
 import WarSection from './WarSection.vue'
@@ -195,10 +195,15 @@ function toggleSort(team: ClanWarTeam, key: SortKey) {
   sorts.value[team] = { key, direction: current?.key === key && current.direction === first ? (first === 'asc' ? 'desc' : 'asc') : first }
 }
 
-function ariaSort(team: ClanWarTeam, key: SortKey): 'ascending' | 'descending' | 'none' {
+function directionOf(team: ClanWarTeam, key: SortKey): SortDirection | null {
   const current = sorts.value[team]
-  if (current?.key !== key) return 'none'
-  return current.direction === 'asc' ? 'ascending' : 'descending'
+  return current?.key === key ? current.direction : null
+}
+
+function ariaSort(team: ClanWarTeam, key: SortKey): 'ascending' | 'descending' | 'none' {
+  const direction = directionOf(team, key)
+  if (!direction) return 'none'
+  return direction === 'asc' ? 'ascending' : 'descending'
 }
 
 function aimable(fighter: ClanWarParticipantResponse): boolean {
@@ -277,13 +282,13 @@ function everyone(next: ClanWarOrder) {
               <th scope="col">Player</th>
               <th scope="col">Guard</th>
               <th v-if="t.standing" scope="col" class="roster__num" :aria-sort="ariaSort(t.team, 'standing')">
-                <button type="button" class="roster__sort" @click="toggleSort(t.team, 'standing')">Standing</button>
+                <button type="button" class="roster__sort" @click="toggleSort(t.team, 'standing')">Standing <span aria-hidden="true">{{ formatSortGlyph(directionOf(t.team, 'standing')) }}</span></button>
               </th>
               <th v-if="t.bounty" scope="col" class="roster__num" :aria-sort="ariaSort(t.team, 'bounty')">
-                <button type="button" class="roster__sort" @click="toggleSort(t.team, 'bounty')">Bounty</button>
+                <button type="button" class="roster__sort" @click="toggleSort(t.team, 'bounty')">Bounty <span aria-hidden="true">{{ formatSortGlyph(directionOf(t.team, 'bounty')) }}</span></button>
               </th>
               <th v-if="t.strikes" scope="col" class="roster__num" :aria-sort="ariaSort(t.team, 'hits')">
-                <button type="button" class="roster__sort" @click="toggleSort(t.team, 'hits')">Hits to Break</button>
+                <button type="button" class="roster__sort" @click="toggleSort(t.team, 'hits')">Hits to Break <span aria-hidden="true">{{ formatSortGlyph(directionOf(t.team, 'hits')) }}</span></button>
               </th>
               <th v-if="t.aim" scope="col"><span class="roster__sr">Aim</span></th>
               <th v-if="t.orders" scope="col">Orders</th>
@@ -498,18 +503,6 @@ function everyone(next: ClanWarOrder) {
 
 .roster__sort:hover {
   color: var(--text-primary);
-}
-
-.roster__sort::after {
-  content: ' ↕';
-}
-
-[aria-sort='ascending'] .roster__sort::after {
-  content: ' ↑';
-}
-
-[aria-sort='descending'] .roster__sort::after {
-  content: ' ↓';
 }
 
 .roster__table .roster__who {

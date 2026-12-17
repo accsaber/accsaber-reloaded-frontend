@@ -43,6 +43,10 @@ export interface HubRouteInput {
   characteristic: string
 }
 
+export function buildDifficultyRoute(input: HubRouteInput & { mapId: string }): RouteLocationRaw {
+  return buildMapRoute({ ...input, difficultyId: input.id })
+}
+
 export function buildHubRoute(input: HubRouteInput, byId = false): RouteLocationRaw {
   if (!input.beatsaverCode || byId) return { path: `/ranked-queue/${input.id}` }
   return { path: `/ranked-queue/${input.beatsaverCode}`, query: difficultyQuery(input) }

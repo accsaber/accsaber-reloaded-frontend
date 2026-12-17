@@ -10,9 +10,7 @@ import SearchBox from '@/components/common/SearchBox.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SwapList from '@/components/common/SwapList.vue'
 import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
-import DifficultyBadge from '@/components/domain/DifficultyBadge.vue'
-import SongTitle from '@/components/domain/SongTitle.vue'
-import { pickCoverUrl } from '@/utils/media'
+import MapRow from '@/components/domain/MapRow.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { useCategoryStore } from '@/stores/categories'
 import type { ImportCampaignMapRequest } from '@/types/api/campaigns'
@@ -158,17 +156,6 @@ watch([debounced, page, selectedCategory, complexityRange, statusFilter, () => p
   if (source.value === 'system') void search()
 })
 
-function categoryOf(diff: PublicMapDifficultyResponse) {
-  const code = categoryStore.getCategoryCode(diff.categoryId) ?? 'overall'
-  return { name: categoryStore.getCategoryInfo(code)?.name ?? code, accent: categoryStore.getAccent(code) }
-}
-
-const characteristicHint = computed(() => (diff: PublicMapDifficultyResponse) => {
-  if (!diff.characteristic) return null
-  if (diff.characteristic.toLowerCase() === 'standard') return null
-  return diff.characteristic
-})
-
 function setMulti(value: boolean) {
   multi.value = value
   if (!value) staged.value = []
@@ -289,30 +276,12 @@ function commit() {
                 :disabled="rowDisabled(diff)"
                 @click="rowClick(diff)"
               >
-                <span class="map-picker__cover">
-                  <img v-if="pickCoverUrl(diff)" :src="pickCoverUrl(diff)" :alt="diff.songName" loading="lazy" />
-                </span>
-                <span class="map-picker__meta">
-                  <SongTitle class="map-picker__title" :name="diff.songName"
-                    :sub-name="diff.songSubName" />
-                  <span class="map-picker__sub">
-                    <span>{{ diff.songAuthor }}</span>
-                    <span class="map-picker__sep" aria-hidden="true">·</span>
-                    <span>{{ diff.mapAuthor }}</span>
-                  </span>
-                </span>
+                <MapRow :map="diff" :category-code="categoryStore.getCategoryCode(diff.categoryId)" />
                 <span class="map-picker__trailing">
                   <span class="map-picker__diff">
                     <span v-if="blockedLabel?.(diff)" class="map-picker__used">{{ blockedLabel(diff) }}</span>
                     <span v-else-if="usedIds.has(diff.id)" class="map-picker__used" :title="usedTitle">
                       {{ usedLabel }}
-                    </span>
-                    <span class="map-picker__cat" :style="{ color: categoryOf(diff).accent }">
-                      {{ categoryOf(diff).name }}
-                    </span>
-                    <DifficultyBadge :difficulty="diff.difficulty" />
-                    <span v-if="characteristicHint(diff)" class="map-picker__char">
-                      {{ characteristicHint(diff) }}
                     </span>
                     <ComplexityBadge v-if="diff.complexity != null" :complexity="diff.complexity" />
                   </span>
@@ -366,15 +335,7 @@ function commit() {
 
           <ul v-if="staged.length > 0" class="map-picker__staged-list">
             <li v-for="d in staged" :key="d.id" class="map-picker__staged">
-              <span class="map-picker__cover map-picker__cover--sm">
-                <img v-if="pickCoverUrl(d)" :src="pickCoverUrl(d)" :alt="d.songName" loading="lazy" />
-              </span>
-              <span class="map-picker__staged-meta">
-                <SongTitle class="map-picker__staged-title" :name="d.songName"
-                  :sub-name="d.songSubName" />
-                <span class="map-picker__staged-sub">{{ d.songAuthor }}</span>
-              </span>
-              <DifficultyBadge :difficulty="d.difficulty" />
+              <MapRow :map="d" :size="32" />
               <IconButton icon="close" label="Remove from selection" @click="removeStaged(d.id)" />
             </li>
           </ul>
@@ -521,7 +482,7 @@ function commit() {
 
 .map-picker__ghost {
   flex-shrink: 0;
-  height: 62px;
+  height: 58px;
 }
 
 .map-picker__empty,
@@ -567,7 +528,7 @@ function commit() {
 .map-picker__row {
   width: 100%;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-sm);
   align-items: center;
   padding: var(--space-sm);
@@ -597,63 +558,6 @@ function commit() {
   cursor: not-allowed;
 }
 
-.map-picker__cover {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-btn);
-  overflow: hidden;
-  background: var(--bg-elevated);
-  flex-shrink: 0;
-}
-
-.map-picker__cover--sm {
-  width: 34px;
-  height: 34px;
-}
-
-.map-picker__cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.map-picker__meta {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2px;
-  min-width: 0;
-}
-
-.map-picker__cat {
-  font-size: var(--text-caption);
-  font-weight: 600;
-}
-
-.map-picker__title {
-  font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.map-picker__sub {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.map-picker__sep {
-  color: var(--text-tertiary);
-}
-
 .map-picker__trailing {
   display: inline-flex;
   align-items: center;
@@ -664,12 +568,6 @@ function commit() {
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-}
-
-.map-picker__char {
-  font-size: var(--text-caption);
-  font-weight: 700;
-  color: var(--text-tertiary);
 }
 
 .map-picker__used {
@@ -705,36 +603,12 @@ function commit() {
 
 .map-picker__staged {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-sm);
   align-items: center;
   padding: var(--space-sm);
   background: var(--bg-surface);
   border-radius: var(--radius-btn);
-}
-
-.map-picker__staged-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.map-picker__staged-title {
-  font-size: var(--text-caption);
-  font-weight: 600;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.map-picker__staged-sub {
-  font-size: var(--text-caption);
-  color: var(--text-tertiary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .map-picker__pagination {

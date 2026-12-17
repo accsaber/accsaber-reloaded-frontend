@@ -142,8 +142,8 @@ const appearanceCards = computed(() => [
         title: 'Number style',
         value: complexityNumberStyle.value,
         options: [
-          { value: 'colored', label: 'Colored', description: 'Tint the number by complexity tier.' },
-          { value: 'plain', label: 'Plain', description: 'Render the number in body text.' },
+          { value: 'colored' as const, label: 'Colored', description: 'Tint the number by complexity tier.' },
+          { value: 'plain' as const, label: 'Plain', description: 'Render the number in body text.' },
         ],
       },
       { key: 'appearance.complexityBar' as const, title: 'Complexity bar', value: complexityBar.value, options: ON_OFF_OPTIONS },
@@ -238,7 +238,7 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
                 <span class="settings-row__title">Primary replay service</span>
               </div>
               <SettingsPicker :model-value="primaryReplayService" :options="REPLAY_SERVICE_OPTIONS"
-                aria-label="Primary replay service" :disabled="settingsStore.appearanceSaving"
+                ariaLabel="Primary replay service" :disabled="settingsStore.appearanceSaving"
                 @update:model-value="(v) => setReplayService(v as ReplayService)" />
             </div>
 
@@ -247,7 +247,7 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
                 <span class="settings-row__title">Fallback replay service</span>
               </div>
               <SettingsPicker :model-value="rawFallbackReplayService ?? ''" :options="fallbackReplayOptions"
-                aria-label="Fallback replay service" :disabled="settingsStore.appearanceSaving"
+                ariaLabel="Fallback replay service" :disabled="settingsStore.appearanceSaving"
                 @update:model-value="(v) => setAppearance('appearance.fallbackReplayService', v === '' ? null : v as ReplayService)" />
             </div>
 
@@ -274,7 +274,7 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
               <div class="settings-row__label">
                 <span class="settings-row__title">{{ row.title }}</span>
               </div>
-              <SettingsPicker :model-value="row.value" :options="row.options" :aria-label="row.title"
+              <SettingsPicker :model-value="row.value" :options="row.options" :ariaLabel="row.title"
                 :disabled="settingsStore.appearanceSaving"
                 @update:model-value="(v) => setAppearance(row.key, v as never)" />
             </div>
@@ -303,7 +303,7 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
                 <span class="settings-row__title">{{ control.title }}</span>
               </div>
               <SettingsPicker :model-value="settingsStore.privacy[control.key]" :options="control.options"
-                :aria-label="control.title" :disabled="settingsStore.privacySaving"
+                :ariaLabel="control.title" :disabled="settingsStore.privacySaving"
                 @update:model-value="(v) => setPrivacy(control.key, v as never)" />
             </div>
 
@@ -326,7 +326,7 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
                 <span class="settings-row__title">Participate in clan wars</span>
               </div>
               <SettingsPicker :model-value="settingsStore.clans['clans.warParticipation']" :options="ON_OFF_OPTIONS"
-                aria-label="Participate in clan wars" :disabled="settingsStore.clansSaving"
+                ariaLabel="Participate in clan wars" :disabled="settingsStore.clansSaving"
                 @update:model-value="(v) => setClanSetting('clans.warParticipation', v as boolean)" />
             </div>
 
@@ -335,7 +335,7 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
                 <span class="settings-row__title">Clan chat bubble</span>
               </div>
               <SettingsPicker :model-value="clanChatBubble" :options="ON_OFF_OPTIONS"
-                aria-label="Clan chat bubble" :disabled="settingsStore.appearanceSaving"
+                ariaLabel="Clan chat bubble" :disabled="settingsStore.appearanceSaving"
                 @update:model-value="(v) => setAppearance('appearance.clanChatBubble', v as boolean)" />
             </div>
 
@@ -357,7 +357,7 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
                   Will resync on the next refresh.
                 </span>
               </div>
-              <SettingsPicker :model-value="nameSync.enabled" :options="ON_OFF_OPTIONS" aria-label="Name sync"
+              <SettingsPicker :model-value="nameSync.enabled" :options="ON_OFF_OPTIONS" ariaLabel="Name sync"
                 :disabled="nameSync.saving || nameSync.enabled === null"
                 @update:model-value="(v) => nameSync.set(v as boolean)" />
             </div>
@@ -369,7 +369,7 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
                   Will resync on the next refresh.
                 </span>
               </div>
-              <SettingsPicker :model-value="avatarSync.enabled" :options="ON_OFF_OPTIONS" aria-label="Avatar sync"
+              <SettingsPicker :model-value="avatarSync.enabled" :options="ON_OFF_OPTIONS" ariaLabel="Avatar sync"
                 :disabled="avatarSync.saving || avatarSync.enabled === null"
                 @update:model-value="(v) => avatarSync.set(v as boolean)" />
             </div>

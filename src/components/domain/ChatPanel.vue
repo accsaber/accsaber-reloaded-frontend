@@ -3,7 +3,8 @@ import IconButton from '@/components/common/IconButton.vue'
 import ApplicationMark from '@/components/domain/ApplicationMark.vue'
 import ChatAttachments from '@/components/domain/ChatAttachments.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
-import { onImageError, pickAvatarFallback, pickAvatarUrl } from '@/utils/media'
+import UserAvatar from '@/components/domain/UserAvatar.vue'
+import type { AvatarSource } from '@/utils/media'
 import { messageTimeMillis, type UseChatReturn } from '@/composables/useChat'
 import { useAuthStore } from '@/stores/auth'
 import type { ChatEvent, ChatMessageResponse } from '@/types/api/chat'
@@ -79,12 +80,8 @@ function nameOf(m: ChatMessageResponse): string {
   return m.senderName ?? m.author?.name ?? m.application?.name ?? ''
 }
 
-function avatarOf(m: ChatMessageResponse): string {
-  return m.senderName ? (m.senderAvatarUrl ?? '') : pickAvatarUrl(m.author)
-}
-
-function avatarFallbackOf(m: ChatMessageResponse): string | null {
-  return m.senderName ? null : pickAvatarFallback(m.author)
+function avatarOf(m: ChatMessageResponse): AvatarSource | null {
+  return m.senderName ? { avatarUrl: m.senderAvatarUrl } : m.author
 }
 
 function timeAt(ms: number): string {
@@ -306,16 +303,9 @@ if (!props.floating) void props.chat.loadHistory()
           :class="{ 'chat-panel__msg--self': isSelf(entry.message) }"
           :style="colorOf(entry.message) ? { '--author-color': colorOf(entry.message) } : undefined"
         >
-          <span class="chat-panel__avatar" aria-hidden="true">
-            <img
-              v-if="avatarOf(entry.message)"
-              :src="avatarOf(entry.message)"
-              :alt="nameOf(entry.message)"
-              loading="lazy"
-              @error="onImageError(avatarFallbackOf(entry.message))($event)"
-            />
-            <span v-else class="chat-panel__avatar-initial">{{ nameOf(entry.message).charAt(0) }}</span>
-          </span>
+          <UserAvatar class="chat-panel__avatar" :user="avatarOf(entry.message)" :size="28">
+            <span class="chat-panel__avatar-initial">{{ nameOf(entry.message).charAt(0) }}</span>
+          </UserAvatar>
           <div class="chat-panel__bubble">
             <div class="chat-panel__meta">
               <span class="chat-panel__author">{{ nameOf(entry.message) }}</span>
@@ -612,25 +602,9 @@ if (!props.floating) void props.chat.loadHistory()
   align-self: flex-end;
 }
 
-.chat-panel__avatar {
-  box-sizing: border-box;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-avatar);
+.chat-panel__msg .chat-panel__avatar {
   border: 2px solid var(--author-color, var(--bg-overlay));
-  overflow: hidden;
   background: var(--bg-elevated);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.chat-panel__avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 
 .chat-panel__avatar-initial {

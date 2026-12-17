@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import EssenceAmount from '@/components/domain/EssenceAmount.vue'
 import CountryFlag from '@/components/domain/CountryFlag.vue'
-import { onImageError, pickAvatarFallback, pickAvatarUrl } from '@/utils/media'
+import UserAvatar from '@/components/domain/UserAvatar.vue'
 import type { MarketBidResponse, MarketListingResponse } from '@/types/api/market'
 import { formatRelativeDate } from '@/utils/formatters'
 import { isSameMarketUser } from '@/utils/market'
@@ -51,15 +51,7 @@ const messages = computed(() => {
         <RouterLink class="bid-chat__avatar"
           :to="{ name: 'player-profile', params: { userId: msg.bid.bidder.id } }"
           :aria-label="`${msg.bid.bidder.name} profile`">
-          <img
-            v-if="pickAvatarUrl(msg.bid.bidder)"
-            data-shared="avatar"
-            :src="pickAvatarUrl(msg.bid.bidder)"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            @error="onImageError(pickAvatarFallback(msg.bid.bidder))($event)"
-          />
+          <UserAvatar data-shared="avatar" :user="msg.bid.bidder" :size="28" />
         </RouterLink>
 
         <div class="bid-chat__bubble">
@@ -114,17 +106,7 @@ const messages = computed(() => {
 
 .bid-chat__avatar {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
   border-radius: var(--radius-avatar);
-  background: var(--bg-elevated);
-  overflow: hidden;
-}
-
-.bid-chat__avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .bid-chat__bubble {

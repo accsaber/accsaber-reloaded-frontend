@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MapRow from '@/components/domain/MapRow.vue'
 import type {
   ClanWarParticipantResponse,
   ClanWarPoolEntryResponse,
@@ -6,9 +7,9 @@ import type {
   ClanWarStrikeRulesResponse,
 } from '@/types/api/clans'
 import type { WarWipe } from '@/utils/clans'
+import { buildDifficultyRoute } from '@/utils/mapRoute'
 import { defineAsyncComponent } from 'vue'
 import type { WarMapBoard } from './useWarMapBoards'
-import WarMapRow from './WarMapRow.vue'
 
 defineProps<{
   entry: ClanWarPoolEntryResponse
@@ -29,7 +30,8 @@ const WarMapBoardView = defineAsyncComponent(() => import('./WarMapBoard.vue'))
 </script>
 
 <template>
-  <WarMapRow :difficulty="entry.difficulty" plain>
+  <div class="war-entry">
+    <MapRow class="war-entry__map" :map="entry.difficulty" :to="buildDifficultyRoute(entry.difficulty)" />
     <slot />
     <button
       v-if="expandable"
@@ -44,7 +46,7 @@ const WarMapBoardView = defineAsyncComponent(() => import('./WarMapBoard.vue'))
         <path d="M6 9l6 6 6-6" />
       </svg>
     </button>
-  </WarMapRow>
+  </div>
   <Transition name="collapse">
     <div v-if="expandable && expanded === entry.difficulty.id && entry.difficulty.maxScore != null" class="collapsible">
       <div>
@@ -62,6 +64,16 @@ const WarMapBoardView = defineAsyncComponent(() => import('./WarMapBoard.vue'))
 </template>
 
 <style scoped>
+.war-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.war-entry__map {
+  flex: 1;
+}
+
 .war-entry__expand {
   display: inline-flex;
   align-items: center;

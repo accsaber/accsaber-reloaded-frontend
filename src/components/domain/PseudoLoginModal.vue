@@ -3,7 +3,7 @@ import { buildOAuthStartUrl, getDefaultCallbackUrl } from '@/api/auth'
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ProviderButton from '@/components/domain/ProviderButton.vue'
-import { onImageError, pickAvatarFallback, pickAvatarUrl } from '@/utils/media'
+import UserAvatar from '@/components/domain/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { OAuthProvider } from '@/types/api/player-auth'
 import { computed } from 'vue'
@@ -23,9 +23,6 @@ const router = useRouter()
 
 const isLoggedIn = computed(() => authStore.isLoggedIn)
 const me = computed(() => authStore.authMe?.player ?? null)
-const meAvatarUrl = computed(() => pickAvatarUrl(me.value))
-const meAvatarFallback = computed(() => pickAvatarFallback(me.value))
-const handleMeAvatarError = (e: Event) => onImageError(meAvatarFallback.value)(e)
 
 const providerLabels: Record<OAuthProvider, string> = {
   discord: 'Discord',
@@ -56,8 +53,7 @@ function goToSettings() {
     <div class="auth-modal">
       <template v-if="isLoggedIn && me">
         <div class="auth-modal__profile">
-          <img v-if="meAvatarUrl" :src="meAvatarUrl" :alt="me.name" class="auth-modal__avatar"
-            decoding="async" @error="handleMeAvatarError" />
+          <UserAvatar :user="me" :size="44" />
           <div class="auth-modal__profile-text">
             <span class="auth-modal__name">{{ me.name }}</span>
             <span v-if="me.country" class="field-label">{{ me.country }}</span>
@@ -106,13 +102,6 @@ function goToSettings() {
   background: var(--bg-surface);
   border: 1px solid var(--bg-overlay);
   border-radius: var(--radius-card);
-}
-
-.auth-modal__avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-avatar);
-  object-fit: cover;
 }
 
 .auth-modal__profile-text {

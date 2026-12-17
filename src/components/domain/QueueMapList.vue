@@ -14,6 +14,7 @@ import MapFilterSidebar from '@/components/domain/MapFilterSidebar.vue'
 import MapNameCell from '@/components/domain/MapNameCell.vue'
 import QueueVotes from '@/components/domain/QueueVotes.vue'
 import ReasonEdit from '@/components/domain/ReasonEdit.vue'
+import UserAvatar from '@/components/domain/UserAvatar.vue'
 import UserChip from '@/components/domain/UserChip.vue'
 import { usePageableRoute } from '@/composables/usePageableRoute'
 import { useQueryParams } from '@/composables/useQueryParams'
@@ -25,7 +26,6 @@ import type { Page } from '@/types/pagination'
 import { scriptNote } from '@/utils/complexity'
 import { formatRelativeDate } from '@/utils/formatters'
 import { knownCount, rememberCount } from '@/utils/knownCount'
-import { pickAvatarUrl } from '@/utils/media'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 
@@ -370,8 +370,7 @@ watch(() => JSON.stringify(request.value), fetchDifficulties, { immediate: true 
         <span class="queue__stack">
           <span>{{ cell.when(entryOf(row)) }}</span>
           <span v-if="cell.by(entryOf(row))?.username" class="caption queue__by">
-            <img v-if="pickAvatarUrl(cell.by(entryOf(row)))" class="queue__avatar" :src="pickAvatarUrl(cell.by(entryOf(row)))"
-              alt="" loading="lazy" decoding="async" />
+            <UserAvatar :user="cell.by(entryOf(row))" :size="16" />
             {{ cell.by(entryOf(row))?.username }}
           </span>
         </span>
@@ -472,13 +471,6 @@ watch(() => JSON.stringify(request.value), fetchDifficulties, { immediate: true 
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-}
-
-.queue__avatar {
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-xs);
-  object-fit: cover;
 }
 
 .queue__pages {

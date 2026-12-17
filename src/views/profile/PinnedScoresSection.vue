@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import PinnedScoreCard from '@/views/profile/PinnedScoreCard.vue'
 import StoredFold from '@/components/common/StoredFold.vue'
-import ScoreDetailModal, { type ScoreDetailPlayer } from '@/components/domain/ScoreDetailModal.vue'
+import type { ScoreDetailPlayer } from '@/components/domain/ScoreDetailModal.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SwapList from '@/components/common/SwapList.vue'
-import { useCategoryStore } from '@/stores/categories'
-import { useModifierStore } from '@/stores/modifiers'
-import type { PinnedScoreResponse, ScoreResponse } from '@/types/api/users'
-import type { ScoreDisplay } from '@/types/display'
-import { toScoreDisplay } from '@/utils/mappers'
-import { ref } from 'vue'
+import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
+import type { PinnedScoreResponse } from '@/types/api/users'
 
 defineProps<{
   pinned: PinnedScoreResponse[]
@@ -24,22 +20,7 @@ const emit = defineEmits<{
   'update-comment': [payload: { scoreId: string, comment: string | null }]
 }>()
 
-const categoryStore = useCategoryStore()
-const modifierStore = useModifierStore()
-
-const detailOpen = ref(false)
-const detailScore = ref<ScoreDisplay | null>(null)
-const detailUserId = ref('')
-
-function onOpenDetail(score: ScoreResponse) {
-  detailScore.value = toScoreDisplay(
-    score,
-    modifierStore.resolveModifierCodes(score.modifierIds),
-    categoryStore.getCategoryCode(score.categoryId),
-  )
-  detailUserId.value = score.userId
-  detailOpen.value = true
-}
+const { scoreDetail, showScoreResponse } = useScoreDetail()
 </script>
 
 <template>
@@ -54,13 +35,12 @@ function onOpenDetail(score: ScoreResponse) {
       </template>
       <template #default="{ item: pin, swap }">
         <PinnedScoreCard v-bind="swap" :score="pin.score" :comment="pin.comment" :editable="isSelfProfile"
-          @unpin="emit('unpin', $event)" @open-detail="onOpenDetail"
+          @unpin="emit('unpin', $event)" @open-detail="showScoreResponse"
           @save-comment="emit('update-comment', $event)" />
       </template>
     </SwapList>
 
-    <ScoreDetailModal :open="detailOpen" :score="detailScore" :user-id="detailUserId" :player="player"
-      @close="detailOpen = false" />
+    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" :player="player" />
   </StoredFold>
 </template>
 
