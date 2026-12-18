@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { parseApiError } from '@/api/client'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
-import IconButton from '@/components/common/IconButton.vue'
 import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
 import { useConfirmAction } from '@/composables/useConfirmAction'
 import type { MapDifficultyResponse } from '@/types/api/maps'
@@ -105,24 +104,14 @@ async function togglePin() {
     </button>
     <ComplexityBadge v-else-if="difficulty.complexity != null" :complexity="difficulty.complexity" />
 
-    <IconButton
-      v-if="editable"
-      class="complexity__pin"
-      :class="{ 'complexity__pin--on': difficulty.complexityPinned, 'complexity__pin--busy': pinning, confirm: pinChanged }"
+    <ComplexityPin
+      :class="{ confirm: pinChanged }"
+      :pinned="difficulty.complexityPinned"
+      :editable="editable"
+      :busy="pinning"
       @animationend="pinChanged = false"
-      :label="difficulty.complexityPinned ? 'Unpin Complexity' : 'Pin Complexity'"
-      :title="difficulty.complexityPinned ? 'Unpin Complexity' : 'Pin Complexity'"
-      :aria-pressed="difficulty.complexityPinned"
-      :disabled="pinning"
-      @click="togglePin"
-    >
-      <svg width="16" height="16" viewBox="0 0 24 24" :fill="difficulty.complexityPinned ? 'currentColor' : 'none'"
-        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 17v5" />
-        <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
-      </svg>
-    </IconButton>
-    <ComplexityPin v-else-if="difficulty.complexityPinned" />
+      @toggle="togglePin"
+    />
 
     <span v-if="error" class="caption complexity__error" role="alert">{{ error }}</span>
 
@@ -154,18 +143,6 @@ async function togglePin() {
   font-weight: 600;
   color: var(--text-primary);
   appearance: textfield;
-}
-
-.complexity .complexity__pin {
-  color: var(--text-tertiary);
-}
-
-.complexity .complexity__pin--busy {
-  opacity: 0.5;
-}
-
-.complexity .complexity__pin--on {
-  color: var(--page-accent, var(--accent));
 }
 
 .complexity__error {

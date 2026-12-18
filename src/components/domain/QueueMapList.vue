@@ -328,7 +328,7 @@ watch(() => JSON.stringify(request.value), fetchDifficulties, { immediate: true 
         <span class="queue__stack">
           <span v-if="entryOf(row).complexity != null" class="queue__complexity">
             <ComplexityBadge :complexity="entryOf(row).complexity!" />
-            <ComplexityPin v-if="entryOf(row).complexityPinned" />
+            <ComplexityPin :pinned="entryOf(row).complexityPinned" />
           </span>
           <span v-else class="queue__none">-</span>
           <span v-if="entryOf(row).scriptComplexity != null" class="caption" :title="entryOf(row).scriptVersion ?? undefined">

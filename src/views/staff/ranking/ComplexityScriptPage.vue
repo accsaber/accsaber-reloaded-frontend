@@ -418,6 +418,24 @@ function setMapsSort(request: ScenarioSortRequest) {
   mapsPage.value = 1
 }
 
+const pinsInFlight = new Set<string>()
+
+async function togglePin(row: ComplexityDifficultyRow) {
+  const id = row.map.id
+  if (pinsInFlight.has(id)) return
+  pinsInFlight.add(id)
+  const pinned = !row.complexityPinned
+  row.complexityPinned = pinned
+  try {
+    const { setComplexityPin } = await import('@/api/ranking/maps')
+    await setComplexityPin(id, pinned)
+  } catch (err) {
+    row.complexityPinned = !pinned
+    if (!markForbidden(err)) feedback.value = { variant: 'error', text: failure(err, 'Could not change the pin.') }
+  }
+  pinsInFlight.delete(id)
+}
+
 let leaderboardToken = 0
 
 function drillRater() {
@@ -737,7 +755,8 @@ watch(previewKey, () => {
 
       <ComplexityMapsTable v-else :rows="(tuningTab ? preview : round)?.rows ?? []" :scenario="reportScenario"
         :loading="tuningTab ? previewLoading : difficultiesLoading" :page="mapsPage"
-        :total-pages="(tuningTab ? preview : round)?.totalPages ?? 0" @select="openMap" @update:page="setMapsPage"
+        :total-pages="(tuningTab ? preview : round)?.totalPages ?? 0" :can-pin="isHead" @select="openMap"
+        @pin="togglePin" @update:page="setMapsPage"
         @update:sort="setMapsSort">
         <template #filters>
           <SearchBox class="script-page__search" :model-value="mapSearch" placeholder="Search song, artist or mapper"

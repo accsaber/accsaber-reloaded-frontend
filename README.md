@@ -1,12 +1,12 @@
 # AccSaber Frontend
 
-Web frontend for the AccSaber platform, an accuracy-based leaderboard system for Beat Saber. Built with Vue 3, TypeScript and Vite.
+The site for AccSaber, an accuracy-based leaderboard for Beat Saber. It's Vue 3, TypeScript and Vite.
 
 ## Requirements
 
 - Docker and Docker Compose (v2)
 - Git
-- Node.js 22+ (optional, for hot-reload dev server)
+- Node.js 22+ (optional, for the hot-reload dev server)
 
 ## Quick Start
 
@@ -36,19 +36,19 @@ VITE_RANKING_URL=http://localhost/ranking.html
 docker compose up -d --build
 ```
 
-Available at `http://localhost`. The container builds the frontend and serves it via nginx, which reverse-proxies `/v1/` requests to the `API_PROXY_TARGET`. No CORS issues since all requests go through the same origin.
+Available at `http://localhost`. The container builds the frontend and serves it with nginx, and nginx proxies `/v1/` requests to the `API_PROXY_TARGET`. Everything is on the same origin so you get no CORS issues.
 Rebuild after changes: `docker compose up -d --build`. Tear down: `docker compose down`.
 
 ### Hot-Reload (Development Only)
 
-For active development with hot-reload, use the Vite dev server directly instead of Docker:
+If you're actively working on the site you'll want hot-reload, so use the Vite dev server instead of Docker:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Available at `http://localhost:5173`. The dev server proxies API requests based on `API_PROXY_TARGET` in `.env.development`:
+Available at `http://localhost:5173`. The dev server proxies API requests to the `API_PROXY_TARGET` in `.env.development`:
 
 ```
 API_PROXY_TARGET=https://api.accsaber.com
@@ -64,7 +64,8 @@ API_PROXY_TARGET=http://localhost:8080
 
 ```
 src/
-  api/              One file per domain (users.ts, maps.ts, leaderboards.ts  assets/           Static assets, fonts, logo, design tokens
+  api/              One file per domain (users.ts, maps.ts, leaderboards.ts)
+  assets/           Static assets, fonts, logo, design tokens
   components/
     admin/          Admin-only components (AdminTable, MilestoneQueryBuilder)
     common/         Design system components (BaseButton, DataTable, StatBlock)
@@ -79,15 +80,17 @@ src/
     enums.ts        String union enums
   utils/            Pure helper functions (formatters, mappers, ranking, color)
   views/            Page-level components (one per route)
+  wiki/             The wiki at accsaber.com/wiki
 ```
 
 ## Configuration Reference
 
-| Variable | Both | Required | Description |
+| Variable | Used by | Required | Description |
 |---|---|---|---|
 | `API_PROXY_TARGET` | Docker | Yes | Backend URL that `/v1/` is proxied to |
 | `VITE_ADMIN_URL` | Both | Yes | Admin panel URL |
 | `VITE_RANKING_URL` | Both | Yes | Ranking staff panel URL |
+| `VITE_API_BASE` | Vite | No | Base path for API requests, `/v1` in `.env.example` |
 | `VITE_AUTH_BASE` | Vite | No | API origin |
 | `VITE_WS_BASE` | Vite | No | WebSocket **origin** (`wss://host`, no path). Falls back to `VITE_API_BASE`'s host |
 

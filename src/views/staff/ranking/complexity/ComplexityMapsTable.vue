@@ -27,6 +27,7 @@ const props = withDefaults(defineProps<{
   totalPages: number
   loading?: boolean
   emptyMessage?: string
+  canPin?: boolean
 }>(), {
   loading: false,
   emptyMessage: 'No difficulties match these filters',
@@ -34,6 +35,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   select: [row: ComplexityDifficultyRow]
+  pin: [row: ComplexityDifficultyRow]
   'update:page': [page: number]
   'update:sort': [request: ScenarioSortRequest]
 }>()
@@ -119,7 +121,13 @@ function rowClass(row: Record<string, unknown>) {
 
       <template v-for="metric in METRICS" :key="metric.name" #[`cell-${keyOf(metric.name)}`]="{ row }">
         <span class="complexity-maps__metric">
-          <ComplexityPin v-if="metric.name === 'complexity' && sourceOf(row).complexityPinned" />
+          <ComplexityPin
+            v-if="metric.name === 'complexity'"
+            :class="{ reveal: canPin && !sourceOf(row).complexityPinned }"
+            :pinned="sourceOf(row).complexityPinned"
+            :editable="canPin"
+            @toggle="emit('pin', sourceOf(row))"
+          />
           <ScenarioCell
             :entry="sourceOf(row)" :field="metric.field" :scenario="scenario"
             :decimals="metric.decimals"
