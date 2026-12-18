@@ -4,7 +4,6 @@ import { formatRelativeDate } from '@/utils/formatters'
 import { displayItemName, rarityClass } from '@/utils/items'
 import { isAuction, listingKind, listingPrice, MARKET_STATUS_LABEL } from '@/utils/market'
 import { computed } from 'vue'
-import { useModifierColor } from '@/composables/useModifierColor'
 import EssenceAmount from '@/components/domain/EssenceAmount.vue'
 import ListingCountdown from './ListingCountdown.vue'
 import MarketItemTile from './MarketItemTile.vue'
@@ -21,7 +20,6 @@ const props = defineProps<{
 }>()
 
 const modifiers = computed(() => props.listing.item.modifiers ?? [])
-const { accent } = useModifierColor(modifiers)
 const itemName = computed(() => displayItemName(modifiers.value, props.listing.item.item.name))
 
 const active = computed(() => props.listing.status === 'active')
@@ -38,11 +36,10 @@ const settledLabel = computed(() => {
 <template>
   <RouterLink
     class="market-card pressable"
-    :class="{
-      'market-card--settled': !active,
-      'market-card--alert': tag?.tone === 'error',
-    }"
-    :style="accent ? { '--card-accent': accent } : undefined"
+    :class="[
+      rarityClass(listing.item.item.rarity),
+      { 'market-card--settled': !active, 'market-card--alert': tag?.tone === 'error' },
+    ]"
     :to="{ name: 'market-listing', params: { listingId: listing.id } }"
   >
     <div class="market-card__art">
@@ -89,18 +86,12 @@ const settledLabel = computed(() => {
   display: flex;
   flex-direction: column;
   background: var(--bg-surface);
-  border: 1px solid var(--card-accent, var(--bg-overlay));
+  border: 1px solid var(--rarity-color);
   border-radius: var(--radius-card);
   overflow: hidden;
   text-decoration: none;
   color: var(--text-primary);
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
-}
-
-.market-card:hover {
-  border-color: var(--card-accent, var(--text-tertiary));
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .market-card:focus-visible {

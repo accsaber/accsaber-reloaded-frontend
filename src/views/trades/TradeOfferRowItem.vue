@@ -3,18 +3,16 @@ import HintTooltip from '@/components/common/HintTooltip.vue'
 import FragmentedItem from '@/components/cosmetics/effects/FragmentedItem.vue'
 import ItemPreview from '@/components/domain/ItemPreview.vue'
 import ModifierCompositions from '@/components/cosmetics/effects/ModifierCompositions.vue'
-import { useModifierColor } from '@/composables/useModifierColor'
-import type { ItemModifierRef } from '@/types/api/items'
+import ModifierMarks from '@/components/domain/ModifierMarks.vue'
 import type { TradeItemRef } from '@/types/api/trades'
 import { buildEffectLayers, readFragmentSpec } from '@/utils/cosmetics/effectLayers'
-import { displayItemName, isBorderTypeKey, rarityClass, sortModifiersByKey } from '@/utils/items'
+import { displayItemName, isBorderTypeKey, rarityClass } from '@/utils/items'
 import { computed } from 'vue'
 
 const props = defineProps<{
   itemRef: TradeItemRef
 }>()
 
-const sortedModifiers = computed<ItemModifierRef[]>(() => sortModifiersByKey(props.itemRef.modifiers ?? []))
 const effectLayers = computed(() =>
   buildEffectLayers(props.itemRef.modifiers, props.itemRef.unusualEffect, props.itemRef.serialNumber),
 )
@@ -24,15 +22,12 @@ const overlayLayers = computed(() => (ownFx.value ? [] : effectLayers.value))
 const tokenCtx = computed(() => ({ serial: props.itemRef.serialNumber }))
 const quantity = computed(() => props.itemRef.quantity ?? 1)
 const name = computed(() => displayItemName(props.itemRef.modifiers, props.itemRef.item.name))
-
-const { accent } = useModifierColor(sortedModifiers)
-const accentStyle = computed(() => (accent.value ? { '--cell-accent': accent.value } : undefined))
 </script>
 
 <template>
   <HintTooltip :text="name" variant="bare" :width="280">
     <template #trigger>
-      <span class="trade-row-item" :class="rarityClass(itemRef.item.rarity)" :style="accentStyle">
+      <span class="trade-row-item" :class="rarityClass(itemRef.item.rarity)">
         <FragmentedItem v-if="fragmentSpec" :item="itemRef.item" :spec="fragmentSpec" />
         <ItemPreview v-else :item="itemRef.item" :effects="effectLayers" :context="tokenCtx" :selected="false" />
         <ModifierCompositions
@@ -43,6 +38,7 @@ const accentStyle = computed(() => (accent.value ? { '--cell-accent': accent.val
           :type-key="itemRef.item.typeKey"
           measure-selector=".title-renderer, .item-preview > *"
         />
+        <ModifierMarks :modifiers="itemRef.modifiers ?? []" />
         <span v-if="itemRef.serialNumber != null" class="trade-row-item__mark trade-row-item__mark--serial">
           #{{ itemRef.serialNumber }}
         </span>
@@ -59,7 +55,6 @@ const accentStyle = computed(() => (accent.value ? { '--cell-accent': accent.val
 
 <style scoped>
 .trade-row-item {
-  --cell-accent: var(--rarity-color);
   position: relative;
   display: flex;
   align-items: center;
@@ -67,7 +62,7 @@ const accentStyle = computed(() => (accent.value ? { '--cell-accent': accent.val
   width: 64px;
   height: 64px;
   background: var(--bg-base);
-  border: 1px solid var(--cell-accent);
+  border: 1px solid var(--rarity-color);
   border-radius: var(--radius-card);
   overflow: hidden;
 }

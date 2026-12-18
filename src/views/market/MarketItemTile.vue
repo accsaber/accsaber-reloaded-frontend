@@ -3,6 +3,7 @@ import BorderComposition from '@/components/domain/BorderComposition.vue'
 import FragmentedItem from '@/components/cosmetics/effects/FragmentedItem.vue'
 import ItemPreview from '@/components/domain/ItemPreview.vue'
 import ModifierCompositions from '@/components/cosmetics/effects/ModifierCompositions.vue'
+import ModifierMarks from '@/components/domain/ModifierMarks.vue'
 import { useItemEffects } from '@/composables/useItemEffects'
 import { useItemModifierStore } from '@/stores/itemModifiers'
 import type { ItemResponse, UserItemResponse } from '@/types/api/items'
@@ -22,7 +23,7 @@ const modifierStore = useItemModifierStore()
 
 const item = computed(() => props.itemOverride ?? props.userItem.item)
 
-const { effectLayers, ownFx, fragmentSpec, overlayLayers, tokenCtx, accent } = useItemEffects(
+const { modifiers, effectLayers, ownFx, fragmentSpec, overlayLayers, tokenCtx } = useItemEffects(
   () => props.userItem,
   () => item.value.typeKey,
 )
@@ -41,8 +42,6 @@ const colorValue = computed(() =>
 )
 const shownQuantity = computed(() => props.quantity ?? props.userItem.quantity ?? 1)
 
-const accentStyle = computed(() => (accent.value ? { '--cell-accent': accent.value } : undefined))
-
 onMounted(() => {
   modifierStore.fetchModifiers()
 })
@@ -52,7 +51,6 @@ onMounted(() => {
   <div
     class="market-item-tile"
     :class="[rarityClass(item.rarity), { 'market-item-tile--title-fx': item.typeKey === 'title' }]"
-    :style="accentStyle"
   >
     <span class="market-item-tile__art">
       <FragmentedItem v-if="fragmentSpec" :item="item" :spec="fragmentSpec" />
@@ -78,6 +76,7 @@ onMounted(() => {
       hide-stat-counters
     />
 
+    <ModifierMarks :modifiers="modifiers" />
     <span v-if="userItem.serialNumber != null" class="market-item-tile__serial">#{{ userItem.serialNumber }}</span>
     <span v-if="shownQuantity > 1" class="market-item-tile__qty">x{{ shownQuantity }}</span>
   </div>
@@ -92,12 +91,11 @@ onMounted(() => {
   width: 100%;
   aspect-ratio: 1 / 1;
   background: var(--bg-surface);
-  border: 1px solid var(--cell-accent);
+  border: 1px solid var(--rarity-color);
   border-radius: var(--radius-card);
   overflow: hidden;
   container-type: inline-size;
   container-name: inv-cell;
-  --cell-accent: var(--rarity-color, var(--text-tertiary));
 }
 
 .market-item-tile__art {
@@ -132,7 +130,7 @@ onMounted(() => {
   font-weight: 700;
   color: var(--text-primary);
   background: color-mix(in srgb, var(--bg-base) 80%, transparent);
-  border: 1px solid var(--cell-accent, var(--bg-overlay));
+  border: 1px solid var(--rarity-color);
   border-radius: var(--radius-pill);
   line-height: 1;
 }

@@ -2,6 +2,7 @@
 import FragmentedItem from '@/components/cosmetics/effects/FragmentedItem.vue'
 import ItemPreview from '@/components/domain/ItemPreview.vue'
 import ModifierCompositions from '@/components/cosmetics/effects/ModifierCompositions.vue'
+import ModifierMarks from '@/components/domain/ModifierMarks.vue'
 import { useFloatingPanel } from '@/composables/useFloatingPanel'
 import { useItemEffects } from '@/composables/useItemEffects'
 import { useItemModifierStore } from '@/stores/itemModifiers'
@@ -40,9 +41,7 @@ const { modifiers, effectLayers, fragmentSpec, overlayLayers, tokenCtx, accent }
   () => props.userItem,
 )
 const quantity = computed(() => props.userItem.quantity ?? 1)
-const plain = computed(() => item.value.rarity === 'common' && modifiers.value.every((m) => m.key === 'normal'))
 
-const cellAccentStyle = computed(() => (accent.value ? { '--cell-accent': accent.value } : undefined))
 const itemNameStyle = computed(() => (accent.value ? { color: accent.value } : undefined))
 const fullItemName = computed(() => displayItemName(modifiers.value, item.value.name))
 
@@ -73,7 +72,6 @@ onMounted(() => {
       :class="[
         rarityClass(item.rarity),
         {
-          'inventory-cell--plain': plain,
           'inventory-cell--selected': selected,
           'inventory-cell--highlighted': highlighted,
           'inventory-cell--equipped': equipped,
@@ -84,7 +82,6 @@ onMounted(() => {
           'inventory-cell--unselectable': selectMode && !selectable,
         },
       ]"
-      :style="cellAccentStyle"
       :aria-label="item.name"
       :aria-describedby="isOpen ? tipId : undefined"
       :aria-pressed="selectMode ? !!checked : selected"
@@ -128,7 +125,8 @@ onMounted(() => {
       </svg>
       <span v-if="!locked && quantity > 1" class="inventory-cell__qty">x{{ quantity }}</span>
 
-      <span v-if="locked" class="inventory-cell__lock" aria-hidden="true">
+      <ModifierMarks v-if="!locked" :modifiers="modifiers" />
+      <span v-else class="inventory-cell__lock" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="5" y="11" width="14" height="10" rx="2" ry="2" />
@@ -144,7 +142,7 @@ onMounted(() => {
           :id="tipId"
           ref="panelRef"
           class="inventory-cell-tooltip"
-          :style="[panelStyle, cellAccentStyle]"
+          :style="panelStyle"
           role="tooltip"
         >
           <span class="inventory-cell-tooltip__name" :style="itemNameStyle">{{ fullItemName }}</span>
@@ -174,7 +172,7 @@ onMounted(() => {
   gap: var(--space-xs);
   padding: var(--space-sm) var(--space-md);
   background: var(--bg-elevated);
-  border: 1px solid var(--cell-accent, var(--bg-overlay));
+  border: 1px solid var(--bg-overlay);
   border-radius: var(--radius-card);
   pointer-events: none;
   z-index: 10000;
@@ -209,17 +207,12 @@ onMounted(() => {
   padding: 0;
   box-sizing: border-box;
   background: var(--cell-bg, var(--bg-surface));
-  border: 1px solid var(--cell-accent, var(--rarity-color, var(--text-tertiary)));
+  border: 1px solid var(--rarity-color);
   border-radius: var(--radius-card);
   cursor: pointer;
   overflow: hidden;
   transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
-  --cell-accent: var(--rarity-color, var(--text-tertiary));
-}
-
-.inventory-cell--plain {
-  border-color: transparent;
 }
 
 .inventory-cell:hover {
@@ -234,8 +227,8 @@ onMounted(() => {
 .inventory-cell--selected,
 .inventory-cell--checked {
   background: var(--bg-elevated);
-  border-color: var(--cell-accent);
-  box-shadow: inset 0 0 0 1px var(--cell-accent);
+  border-color: var(--rarity-color);
+  box-shadow: inset 0 0 0 1px var(--rarity-color);
 }
 
 .inventory-cell--unselectable {
@@ -264,8 +257,8 @@ onMounted(() => {
 }
 
 .inventory-cell--checked .inventory-cell__check {
-  background: var(--cell-accent);
-  border-color: var(--cell-accent);
+  background: var(--rarity-color);
+  border-color: var(--rarity-color);
 }
 
 .inventory-cell--highlighted {
@@ -275,7 +268,7 @@ onMounted(() => {
 @keyframes inventory-cell-flash {
   0%,
   100% {
-    border-color: var(--cell-accent);
+    border-color: var(--rarity-color);
   }
   40% {
     border-color: var(--text-primary);
