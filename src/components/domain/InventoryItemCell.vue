@@ -117,6 +117,12 @@ onMounted(() => {
           <polyline points="20 6 9 17 4 12" />
         </svg>
       </span>
+      <span v-else-if="!locked && !item.tradeable" class="inventory-cell__corner inventory-cell__untradeable">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Can't be traded or sold">
+          <path d="M8 7h11l-3-3M16 17H5l3 3M4 4l16 16" />
+        </svg>
+      </span>
 
       <svg v-if="equipped && !locked" class="inventory-cell__equipped" width="16" height="16" viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
@@ -126,7 +132,7 @@ onMounted(() => {
       <span v-if="!locked && quantity > 1" class="inventory-cell__qty">x{{ quantity }}</span>
 
       <ModifierMarks v-if="!locked" :modifiers="modifiers" />
-      <span v-else class="inventory-cell__lock" aria-hidden="true">
+      <span v-else class="inventory-cell__corner inventory-cell__lock" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="5" y="11" width="14" height="10" rx="2" ry="2" />
@@ -290,9 +296,16 @@ onMounted(() => {
 }
 
 .inventory-cell__lock {
+  left: var(--space-xs);
+}
+
+.inventory-cell__untradeable {
+  right: var(--space-xs);
+}
+
+.inventory-cell__corner {
   position: absolute;
   bottom: var(--space-xs);
-  left: var(--space-xs);
   display: inline-flex;
   align-items: center;
   justify-content: center;
