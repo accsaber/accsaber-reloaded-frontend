@@ -18,7 +18,7 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 const categoryStore = useCategoryStore()
 
-const RESULTS_PER_SECTION = 100
+const RESULTS_PER_SECTION = 3
 const DEBOUNCE_MS = 200
 const MIN_CHARS = 3
 
@@ -26,6 +26,7 @@ const searchValue = ref('')
 const debouncedSearch = useDebouncedRef(searchValue, DEBOUNCE_MS)
 const players = ref<LeaderboardResponse[]>([])
 const difficulties = ref<PublicMapDifficultyResponse[]>([])
+const totals = ref({ players: 0, maps: 0 })
 const loading = ref(false)
 const searched = ref(false)
 const inputRef = useTemplateRef<HTMLInputElement>('inputRef')
@@ -81,7 +82,27 @@ async function runSearch(query: string) {
   if (id !== requestId) return
   players.value = playerPage.status === 'fulfilled' && playerPage.value ? playerPage.value.content : []
   difficulties.value = diffPage.status === 'fulfilled' ? diffPage.value.content : []
+  totals.value = {
+    players: playerPage.status === 'fulfilled' && playerPage.value ? playerPage.value.totalElements : 0,
+    maps: diffPage.status === 'fulfilled' ? diffPage.value.totalElements : 0,
+  }
   loading.value = false
+}
+
+function morePath(section: 'players' | 'maps'): string {
+  const query = encodeURIComponent(searchValue.value.trim())
+  return section === 'players' ? `/leaderboards?search=${query}` : `/maps?q=${query}`
+}
+
+function moreHref(section: 'players' | 'maps'): string {
+  const path = morePath(section)
+  return isStaffSubdomain ? mainSiteUrl(path) : router.resolve(path).href
+}
+
+function goToMore(section: 'players' | 'maps', event: MouseEvent) {
+  if (!isPlainClick(event)) return
+  event.preventDefault()
+  void router.push(morePath(section))
 }
 
 function playerHref(userId: string): string {
@@ -158,6 +179,11 @@ function goToDifficulty(diff: PublicMapDifficultyResponse, event: MouseEvent) {
             <ComplexityBadge v-if="diff.complexity != null" :complexity="diff.complexity" />
           </a>
         </template>
+
+        <a v-if="!loading && totals[section] > RESULTS_PER_SECTION" :href="moreHref(section)"
+          class="search-panel__row search-panel__more" @click="goToMore(section, $event)">
+          View all {{ totals[section] }} {{ section }}
+        </a>
       </section>
     </div>
   </div>
@@ -241,6 +267,12 @@ function goToDifficulty(diff: PublicMapDifficultyResponse, event: MouseEvent) {
 .search-panel__row:focus-visible {
   background: var(--bg-overlay);
   outline: none;
+}
+
+.search-panel__more {
+  min-height: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
 }
 
 .search-panel__rank {
