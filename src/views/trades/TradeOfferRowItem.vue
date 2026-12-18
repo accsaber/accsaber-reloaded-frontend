@@ -38,7 +38,7 @@ const name = computed(() => displayItemName(props.itemRef.modifiers, props.itemR
           :type-key="itemRef.item.typeKey"
           measure-selector=".title-renderer, .item-preview > *"
         />
-        <ModifierMarks :modifiers="itemRef.modifiers ?? []" />
+        <ModifierMarks :modifiers="itemRef.modifiers ?? []" :serial="itemRef.serialNumber" />
         <span v-if="itemRef.serialNumber != null" class="trade-row-item__mark trade-row-item__mark--serial">
           #{{ itemRef.serialNumber }}
         </span>

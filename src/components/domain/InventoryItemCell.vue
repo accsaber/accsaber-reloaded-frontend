@@ -131,7 +131,7 @@ onMounted(() => {
       </svg>
       <span v-if="!locked && quantity > 1" class="inventory-cell__qty">x{{ quantity }}</span>
 
-      <ModifierMarks v-if="!locked" :modifiers="modifiers" />
+      <ModifierMarks v-if="!locked" :modifiers="modifiers" :serial="userItem.serialNumber" />
       <span v-else class="inventory-cell__corner inventory-cell__lock" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

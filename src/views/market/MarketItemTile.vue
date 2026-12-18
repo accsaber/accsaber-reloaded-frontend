@@ -76,7 +76,7 @@ onMounted(() => {
       hide-stat-counters
     />
 
-    <ModifierMarks :modifiers="modifiers" />
+    <ModifierMarks :modifiers="modifiers" :serial="userItem.serialNumber" />
     <span v-if="userItem.serialNumber != null" class="market-item-tile__serial">#{{ userItem.serialNumber }}</span>
     <span v-if="shownQuantity > 1" class="market-item-tile__qty">x{{ shownQuantity }}</span>
   </div>
