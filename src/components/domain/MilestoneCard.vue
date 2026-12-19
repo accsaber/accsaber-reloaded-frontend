@@ -14,7 +14,7 @@ defineProps<{ milestone: MilestoneResponse }>()
     <div class="milestone-card__header">
       <MilestoneBadge :glyph="resolveMilestoneGlyph(milestone.iconGroup, milestone.querySpec)" :tier="milestone.tier"
         :size="44" />
-      <span class="milestone-card__tier">{{ milestone.tier }}</span>
+      <span class="milestone-card__tier">{{ milestone.tier.toLowerCase() }}</span>
     </div>
     <h3 class="milestone-card__title card-title">{{ milestone.title }}</h3>
     <p class="milestone-card__desc">{{ milestone.description }}</p>
@@ -57,8 +57,7 @@ defineProps<{ milestone: MilestoneResponse }>()
   font-family: var(--font-mono);
   font-size: var(--text-caption);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: capitalize;
   color: var(--tier-color);
 }
 

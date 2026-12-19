@@ -72,7 +72,7 @@ function goToSettings() {
           Continue with Discord
         </ProviderButton>
 
-        <div class="auth-modal__divider">
+        <div class="or-divider">
           <span>or</span>
         </div>
 
@@ -126,24 +126,5 @@ function goToSettings() {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-sm);
-}
-
-.auth-modal__divider {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  color: var(--text-tertiary);
-  font-size: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  margin: var(--space-xs) 0;
-}
-
-.auth-modal__divider::before,
-.auth-modal__divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--bg-overlay);
 }
 </style>

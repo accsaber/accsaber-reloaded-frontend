@@ -57,8 +57,6 @@ defineEmits<{
 .card-fallback__label {
   font-size: var(--text-caption);
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   flex-shrink: 0;
 }
 

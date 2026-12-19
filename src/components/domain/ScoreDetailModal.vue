@@ -542,9 +542,9 @@ watch(
 }
 
 .score-detail__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md) var(--space-xl);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--space-md);
 }
 
 .score-detail__facts :deep(.stat-block__value) {

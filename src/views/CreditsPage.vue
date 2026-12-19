@@ -45,7 +45,7 @@ const groups = computed(() => {
   for (const row of sorted) buckets[row.currentTier ?? 'past'].push(row)
   return GROUP_ORDER.filter((key) => buckets[key].length > 0).map((key) => ({
     key,
-    label: key === 'past' ? 'Past supporters' : SUPPORTER_TIER_DISPLAY[key],
+    label: key === 'past' ? 'Past Supporters' : SUPPORTER_TIER_DISPLAY[key],
     color: key === 'past' ? undefined : SUPPORTER_TIER_PALETTE[key].base,
     rows: buckets[key],
   }))
@@ -131,8 +131,6 @@ const groups = computed(() => {
   padding-bottom: var(--space-xs);
   font-size: var(--text-caption);
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--text-tertiary);
   border-bottom: 1px solid currentColor;
 }

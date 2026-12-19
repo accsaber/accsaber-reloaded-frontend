@@ -297,10 +297,14 @@ watch(activeCategory, () => {
       <div class="profile-page__skeleton">
         <SkeletonLoader variant="avatar" width="160px" height="160px" />
         <div class="profile-page__skeleton-details">
-          <SkeletonLoader variant="text" width="260px" height="40px" />
-          <SkeletonLoader variant="text" width="340px" height="38px" />
-          <SkeletonLoader variant="text" width="460px" height="36px" />
-          <SkeletonLoader variant="text" width="380px" height="20px" />
+          <div class="profile-page__skeleton-name">
+            <SkeletonLoader variant="text" width="260px" height="39px" />
+          </div>
+          <SkeletonLoader variant="text" width="374px" height="36px" />
+          <div class="profile-page__skeleton-stats">
+            <SkeletonLoader v-for="i in 4" :key="i" variant="text" width="min(120px, 100%)" height="51px" />
+          </div>
+          <SkeletonLoader variant="text" width="380px" height="21px" />
         </div>
       </div>
       <div class="profile-page__reserved" />
@@ -530,9 +534,21 @@ watch(activeCategory, () => {
 
 .profile-page__skeleton-details {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-lg);
   min-width: 0;
+}
+
+.profile-page__skeleton-name {
+  min-height: 65px;
+}
+
+.profile-page__skeleton-stats {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
 }
 
 .profile-page__tabs-row :deep(.base-tabs--underline) {

@@ -86,6 +86,10 @@ const draft = defineModel<string>('draft', { required: true })
   margin-bottom: 0.2em;
 }
 
+.profile-bio__body :deep(li[style*='text-align']) {
+  list-style-position: inside;
+}
+
 .profile-bio__body :deep(blockquote) {
   margin: 0.6em 0 1em;
   padding-left: var(--space-md);

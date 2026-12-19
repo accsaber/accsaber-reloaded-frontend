@@ -38,7 +38,7 @@ watch(open, (isOpen) => {
     </template>
 
     <div :id="panelId" class="unusual-pop__panel" role="group" aria-label="Possible effects">
-      <span class="unusual-pop__title">Possible effects</span>
+      <span class="unusual-pop__title">Possible Effects</span>
 
       <p v-if="loading" class="unusual-pop__state">Loading&hellip;</p>
       <p v-else-if="effects.length === 0" class="unusual-pop__state">
@@ -103,8 +103,6 @@ watch(open, (isOpen) => {
 
 .unusual-pop__title {
   font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-tertiary);
 }
 

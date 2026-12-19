@@ -47,8 +47,6 @@ withDefaults(
 .amount-tile__label {
   font-size: 0.65rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 </style>

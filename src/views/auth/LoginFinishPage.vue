@@ -117,8 +117,6 @@ function cancel() {
   color: var(--text-secondary);
   font-size: var(--text-caption);
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .login-finish__title {

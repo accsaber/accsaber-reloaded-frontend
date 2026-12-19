@@ -60,6 +60,23 @@ h1 {
   color: var(--text-secondary);
 }
 
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-xs) 0;
+  font-size: var(--text-caption);
+  color: var(--text-tertiary);
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--bg-overlay);
+}
+
 .error-text {
   margin: 0;
   font-size: var(--text-caption);

@@ -136,7 +136,7 @@ async function handleLogin() {
         <p v-if="deniedNote && auth.isLoggedIn && !granted" class="caption">{{ deniedNote }}</p>
 
         <template v-if="hasPasswordFallback">
-          <div class="staff-login__divider"><span>or</span></div>
+          <div class="or-divider"><span>or</span></div>
 
           <button class="staff-login__secondary" @click="mode = 'password'">
             Log in with username &amp; password
@@ -242,25 +242,6 @@ async function handleLogin() {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-sm);
-}
-
-.staff-login__divider {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  color: var(--text-tertiary);
-  font-size: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  margin: var(--space-xs) 0;
-}
-
-.staff-login__divider::before,
-.staff-login__divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--bg-overlay);
 }
 
 .staff-login__secondary,

@@ -127,7 +127,7 @@ watch(
           @mouseleave="onPanelLeave"
         >
           <div class="ap-next-tip__head">
-            <span class="ap-next-tip__title">Next AP point</span>
+            <span class="ap-next-tip__title">Next AP Point</span>
           </div>
 
           <SkeletonLoader v-if="loading" variant="text" :lines="2" />
@@ -199,8 +199,6 @@ watch(
 .ap-next-tip__title {
   font-size: var(--text-caption);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--text-secondary);
 }
 

@@ -63,19 +63,20 @@ const settledLabel = computed(() => {
           <span class="caption">{{ price.label }}</span>
           <EssenceAmount v-if="price.amount != null" :amount="price.amount" class="market-card__price-value" />
         </span>
-        <span v-if="active && kind === 'auction_buyout' && listing.buyoutPrice != null" class="caption">
-          or <EssenceAmount :amount="listing.buyoutPrice" />
+        <span v-if="!active" class="caption market-card__side">{{ settledLabel }}</span>
+        <span v-else-if="auction && listing.bidCount > 0" class="caption market-card__side">
+          {{ listing.bidCount }} {{ listing.bidCount === 1 ? 'bid' : 'bids' }}
+          <template v-if="listing.endsAt"> · <ListingCountdown :ends-at="listing.endsAt" bare /></template>
         </span>
+        <ListingCountdown v-else-if="listing.endsAt" class="market-card__side" :ends-at="listing.endsAt" bare />
       </div>
 
       <div class="market-card__row">
         <UserChip :user="listing.seller" compact hide-clan class="market-card__seller" />
-        <span v-if="!active" class="caption">{{ settledLabel }}</span>
-        <span v-else-if="auction && listing.bidCount > 0" class="caption market-card__timing">
-          {{ listing.bidCount }} {{ listing.bidCount === 1 ? 'bid' : 'bids' }}
-          <template v-if="listing.endsAt"> · <ListingCountdown :ends-at="listing.endsAt" bare /></template>
+        <span v-if="active && kind === 'auction_buyout' && listing.buyoutPrice != null"
+          class="caption market-card__side">
+          or <EssenceAmount :amount="listing.buyoutPrice" />
         </span>
-        <ListingCountdown v-else-if="listing.endsAt" :ends-at="listing.endsAt" bare />
       </div>
     </div>
   </RouterLink>
@@ -195,7 +196,7 @@ const settledLabel = computed(() => {
   min-width: 0;
 }
 
-.market-card__timing {
+.market-card__side {
   flex-shrink: 0;
 }
 

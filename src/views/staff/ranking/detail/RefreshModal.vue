@@ -128,8 +128,6 @@ async function refresh() {
   font-family: var(--font-sans);
   font-size: var(--text-caption);
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .refresh__old {

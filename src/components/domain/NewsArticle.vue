@@ -187,7 +187,5 @@ const accent = computed(() => NEWS_TYPE_ACCENT[props.news.type])
   color: var(--text-secondary);
   font-weight: 600;
   font-size: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 </style>

@@ -460,7 +460,7 @@ function resetFilters() {
           />
         </label>
         <label class="gms__field">
-          <span>AI maps</span>
+          <span>AI Maps</span>
           <BaseSelect
             :model-value="aiFilter"
             :options="AI_OPTIONS"
@@ -712,8 +712,6 @@ function resetFilters() {
   font-family: var(--font-sans);
   font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-tertiary);
 }
 
@@ -897,8 +895,6 @@ function resetFilters() {
   font-family: var(--font-sans);
   font-size: 0.625rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   padding: 2px 6px;
   border-radius: var(--radius-btn);
 }

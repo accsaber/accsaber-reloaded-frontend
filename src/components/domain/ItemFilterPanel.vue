@@ -93,7 +93,7 @@ function commitPrice(edge: 'min' | 'max', event: Event) {
 <template>
   <div class="item-filters">
     <fieldset v-if="showHeld" class="item-filters__group">
-      <legend class="item-filters__legend">Show only</legend>
+      <legend class="item-filters__legend">Show Only</legend>
       <label class="item-filters__option">
         <input type="checkbox" :checked="duplicates" @change="emit('update:duplicates', !duplicates)" />
         <span class="item-filters__option-label item-filters__option-label--plain">Duplicates</span>
@@ -118,7 +118,7 @@ function commitPrice(edge: 'min' | 'max', event: Event) {
     </fieldset>
 
     <fieldset v-if="typeGroups.length > 0" class="item-filters__group">
-      <legend class="item-filters__legend">Item type</legend>
+      <legend class="item-filters__legend">Item Type</legend>
       <template v-for="(group, index) in typeGroups" :key="group.label ?? `flat-${index}`">
         <span v-if="group.label" class="item-filters__subhead">{{ group.label }}</span>
         <label
@@ -162,7 +162,7 @@ function commitPrice(edge: 'min' | 'max', event: Event) {
       v-if="effectGroups.length > 0 || ungroupedEffects.length > 0"
       class="item-filters__group"
     >
-      <legend class="item-filters__legend">Unusual effect</legend>
+      <legend class="item-filters__legend">Unusual Effect</legend>
       <ItemEffectFilter
         :groups="effectGroups"
         :ungrouped="ungroupedEffects"
@@ -250,8 +250,6 @@ function commitPrice(edge: 'min' | 'max', event: Event) {
   margin-bottom: var(--space-xs);
   font-size: var(--text-caption);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -290,8 +288,6 @@ function commitPrice(edge: 'min' | 'max', event: Event) {
   margin-top: var(--space-xs);
   font-size: 0.625rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-tertiary);
 }
 
