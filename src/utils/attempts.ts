@@ -13,12 +13,14 @@ type AttemptKind = PlayEndType | 'pb' | 'previous-pb'
 
 const MATCH_WINDOW_MS = 10_000
 
-const MISTAKES = [
+export const MISTAKES = [
   { key: 'misses', one: 'miss', many: 'misses' },
   { key: 'badCuts', one: 'bad cut', many: 'bad cuts' },
   { key: 'bombHits', one: 'bomb hit', many: 'bomb hits' },
   { key: 'wallHits', one: 'wall hit', many: 'wall hits' },
 ] as const
+
+export type MistakeKey = (typeof MISTAKES)[number]['key']
 
 const STOPPED_LABELS: Record<Exclude<PlayEndType, 'completed'>, string> = {
   quit: 'Quit',

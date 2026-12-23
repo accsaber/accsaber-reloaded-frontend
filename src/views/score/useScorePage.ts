@@ -40,6 +40,7 @@ export function useScorePage() {
   const section = ref<Section | null>(null)
 
   const rivalDate = ref('')
+  const rivalPlay = shallowRef<PlayDetailResponse | null>(null)
   const rivalNotes = shallowRef<PlayNote[]>([])
   const rivalError = ref<string | null>(null)
 
@@ -77,15 +78,15 @@ export function useScorePage() {
   let pageRequest = 0
   let playRequest = 0
   let rivalRequest = 0
-  const loadedNotes = new Map<string, Promise<PlayNote[]>>()
+  const loadedCuts = new Map<string, Promise<[PlayDetailResponse, PlayNote[]]>>()
 
-  async function loadNotes(userId: string, endedAt: string): Promise<PlayNote[]> {
-    const { getUserPlayNotes } = await import('@/api/users')
-    let request = loadedNotes.get(endedAt)
+  async function loadCuts(userId: string, endedAt: string): Promise<[PlayDetailResponse, PlayNote[]]> {
+    const { getUserPlay, getUserPlayNotes } = await import('@/api/users')
+    let request = loadedCuts.get(endedAt)
     if (!request) {
-      request = getUserPlayNotes(userId, endedAt)
-      request.catch(() => loadedNotes.delete(endedAt))
-      loadedNotes.set(endedAt, request)
+      request = Promise.all([getUserPlay(userId, endedAt), getUserPlayNotes(userId, endedAt)])
+      request.catch(() => loadedCuts.delete(endedAt))
+      loadedCuts.set(endedAt, request)
     }
     return request
   }
@@ -100,8 +101,9 @@ export function useScorePage() {
     plays.value = []
     section.value = null
     rivalDate.value = ''
+    rivalPlay.value = null
     rivalNotes.value = []
-    loadedNotes.clear()
+    loadedCuts.clear()
     attemptsError.value = null
     failed.value = false
     loading.value = true
@@ -171,11 +173,7 @@ export function useScorePage() {
     }
     playLoading.value = true
     try {
-      const { getUserPlay } = await import('@/api/users')
-      const [detail, cuts] = await Promise.all([
-        getUserPlay(player.value.id, endedAt),
-        loadNotes(player.value.id, endedAt),
-      ])
+      const [detail, cuts] = await loadCuts(player.value.id, endedAt)
       if (request !== playRequest) return
       play.value = detail
       notes.value = cuts
@@ -193,12 +191,15 @@ export function useScorePage() {
     rivalError.value = null
     const endedAt = rival.value?.play?.endedAt
     if (!player.value || !endedAt) {
+      rivalPlay.value = null
       rivalNotes.value = []
       return
     }
     try {
-      const cuts = await loadNotes(player.value.id, endedAt)
-      if (request === rivalRequest) rivalNotes.value = cuts
+      const [detail, cuts] = await loadCuts(player.value.id, endedAt)
+      if (request !== rivalRequest) return
+      rivalPlay.value = detail
+      rivalNotes.value = cuts
     } catch (err) {
       if (request === rivalRequest) rivalError.value = parseApiError(err, 'Could not load the other attempt.').message
     }
@@ -243,7 +244,7 @@ export function useScorePage() {
     map, difficulty, player, level, equipped, category, loading, failed, attemptsError,
     attempts, best, selected, select, apOf, apAt,
     play, notes, playLoading, playError, section, sectionNotes,
-    rivals, rival, rivalDate, rivalError, pairs, loadRival,
+    rivals, rival, rivalDate, rivalPlay, rivalNotes, rivalError, pairs, loadRival,
     downloadingReplay, replayError, downloadReplay,
   }
 }

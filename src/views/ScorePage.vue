@@ -29,7 +29,7 @@ const {
   map, difficulty, player, level, equipped, category, loading, failed, attemptsError,
   attempts, best, selected, select, apOf, apAt,
   play, notes, playLoading, playError, section, sectionNotes,
-  rivals, rival, rivalDate, rivalError, pairs, loadRival,
+  rivals, rival, rivalDate, rivalPlay, rivalNotes, rivalError, pairs, loadRival,
   downloadingReplay, replayError, downloadReplay,
 } = useScorePage()
 
@@ -136,7 +136,7 @@ watch(map, () => {
             </Transition>
             <ScoreTimeline v-model:tab="tab" v-model:section="section" :attempts="attempts" :selected="selected" :previewed="previewedAttempt" :ap-of="apOf" :ap-at="apAt"
               :playhead="replayStart && replayTime"
-              :play="play" :notes="notes" :section-notes="sectionNotes" :pairs="pairs" :rivals="rivals" :rival="rival"
+              :play="play" :notes="notes" :section-notes="sectionNotes" :pairs="pairs" :rivals="rivals" :rival="rival" :rival-play="rivalPlay" :rival-notes="rivalNotes"
               :loading="loading || (playLoading && !play)" :refreshing="playLoading" :watchable="watchable" :missing="cutsMissing" :error="playError ?? (tab === 'versus' ? rivalError : null)" @select="select"
               @update:rival="rivalDate = $event" @watch="replayStart = { time: $event }" />
           </div>

@@ -2,7 +2,8 @@ import type { PlayNote } from '@/types/api/plays'
 import { formatFixed } from '@/utils/formatters'
 
 export const HANDS = ['Left Hand', 'Right Hand']
-export const HAND_COLORS = ['var(--hand-left)', 'var(--hand-right)']
+export const HAND_TOKENS = ['--hand-left', '--hand-right']
+export const HAND_COLORS = HAND_TOKENS.map((token) => `var(${token})`)
 export const ROWS = [{ y: 2, name: 'Top' }, { y: 1, name: 'Middle' }, { y: 0, name: 'Bottom' }]
 export const COLUMNS = [0, 1, 2, 3]
 export const DIRECTION_TURNS = [180, 0, 90, 270, 135, 225, 45, 315, 0]

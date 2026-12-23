@@ -9,11 +9,11 @@ import { attemptAccuracy, attemptLabel, type Attempt } from '@/utils/attempts'
 import { formatAccuracy, formatCount, formatFixed, formatFullDateTime, formatSigned } from '@/utils/formatters'
 import { computed, ref, watch } from 'vue'
 import AttemptChart, { type AttemptMetric } from './AttemptChart.vue'
-import { accuracyOf, averageOf, inSection, pointsGained, type NotePair, type Section } from './cuts'
+import { accuracyOf, averageOf, HAND_TOKENS, inSection, pointsGained, type NotePair, type Section } from './cuts'
 import NoteLanes from './NoteLanes.vue'
 import SectionBrush from './SectionBrush.vue'
 import TimelineChart from './TimelineChart.vue'
-import { formatSection, formatSongTime, type TimelineLine } from './timeline'
+import { formatSection, formatSongTime, marksOf, type TimelineLine } from './timeline'
 
 export type ScoreTab = 'song' | 'versus' | AttemptMetric
 
@@ -29,6 +29,8 @@ const props = defineProps<{
   pairs: NotePair[]
   rivals: Attempt[]
   rival?: Attempt
+  rivalPlay: PlayDetailResponse | null
+  rivalNotes: PlayNote[]
   loading: boolean
   refreshing: boolean
   watchable: boolean
@@ -55,7 +57,8 @@ const isPhone = useMediaQuery(PHONE_MEDIA_QUERY)
 
 const metric = computed(() => (tab.value === 'accuracy' || tab.value === 'xp' ? tab.value : null))
 const timed = computed(() => props.notes[0]?.time != null)
-const duration = computed(() => Math.max(props.play?.play.finishedTime ?? 0, props.notes[props.notes.length - 1]?.time ?? 0, 1))
+const lastNote = computed(() => props.notes[props.notes.length - 1]?.time ?? 0)
+const duration = computed(() => Math.max(props.play?.play.finishedTime ?? 0, lastNote.value, 1))
 
 const zoomed = ref<Section | null>(null)
 const view = computed<Section>(() => zoomed.value ?? [0, duration.value])
@@ -69,13 +72,13 @@ watch(section, (value) => { if (!value) zoomed.value = null })
 const songLines = computed<TimelineLine[]>(() => {
   const points = props.play?.timeline?.points ?? []
   const line = (label: string, token: string, width: number, key: 'left' | 'right' | 'accuracy') => ({
-    label, token, width, points: points.flatMap((point) => (point[key] == null ? [] : { x: point.second, y: point[key] })),
+    label, token, width, points: points.flatMap((point) => (point[key] == null ? [] : { x: Math.min(point.second + 1, lastNote.value), y: point[key] })),
   })
   return [
     line('Accuracy', '--text-primary', 3, 'accuracy'),
-    line('Left', '--hand-left', 1.5, 'left'),
-    line('Right', '--hand-right', 1.5, 'right'),
-  ]
+    line('Left', HAND_TOKENS[0], 1.5, 'left'),
+    line('Right', HAND_TOKENS[1], 1.5, 'right'),
+  ].filter((songLine) => songLine.points.length)
 })
 
 const versusLines = computed<TimelineLine[]>(() => {
@@ -85,6 +88,16 @@ const versusLines = computed<TimelineLine[]>(() => {
     return { x: pair.note.time ?? 0, y: gained }
   })
   return [{ label: 'Points', token: '--text-primary', width: 2, points }]
+})
+
+const songMarks = computed(() => marksOf(props.notes, props.play?.timeline))
+
+const versusMarks = computed(() => {
+  const end = props.pairs[props.pairs.length - 1]?.note.time ?? 0
+  return [
+    ...marksOf(props.rivalNotes, props.rivalPlay?.timeline, 'Other attempt'),
+    ...marksOf(props.notes, props.play?.timeline, 'This attempt'),
+  ].filter(({ time }) => time <= end)
 })
 
 const gained = computed(() => props.pairs
@@ -126,8 +139,8 @@ const message = computed(() => {
       <template v-else>
         <SectionBrush v-model="brushed" :view="view" :playhead="playhead" class="timeline__brush">
           <div class="timeline__chart">
-            <TimelineChart v-if="tab === 'song'" :lines="songLines" :view="view" :format="formatAccuracy" />
-            <TimelineChart v-else :lines="versusLines" :view="view" :format="(value) => formatSigned(value, 0)" gains />
+            <TimelineChart v-if="tab === 'song'" :lines="songLines" :marks="songMarks" :view="view" :format="formatAccuracy" />
+            <TimelineChart v-else :lines="versusLines" :marks="versusMarks" :view="view" :format="(value) => formatSigned(value, 0)" gains />
           </div>
           <NoteLanes :notes="notes" :view="view" />
         </SectionBrush>
