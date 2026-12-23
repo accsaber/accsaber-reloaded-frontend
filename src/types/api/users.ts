@@ -97,6 +97,7 @@ export interface ScoreResponse {
   complexity: number | null
   blScoreId: number | null
   ssScoreId: number | null
+  hasReplay?: boolean
   maxCombo: number
   badCuts: number
   misses: number

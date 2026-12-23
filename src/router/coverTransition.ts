@@ -7,6 +7,7 @@ const TARGET_SELECTOR = '[data-shared-target]:not(.page-leave-active *)'
 const TARGET_WAIT_MS = 500
 const IMAGE_KIND_BY_ROUTE: Record<string, string> = {
   'map-detail': 'cover',
+  score: 'cover',
   'ranking-map-detail': 'cover',
   'ranking-hub-detail': 'cover',
   'player-profile': 'avatar',

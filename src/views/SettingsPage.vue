@@ -17,6 +17,7 @@ import type {
   ReplayService,
   ScoreRowField,
 } from '@/types/api/settings'
+import { REPLAY_SERVICE_OPTIONS } from '@/utils/replay'
 import { isRankingSubdomain } from '@/utils/subdomain'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import AuthorizedAppsSection from './settings/AuthorizedAppsSection.vue'
@@ -44,6 +45,10 @@ const VISIBILITY_OPTIONS = [
   { value: 'private' as const, label: 'Private', description: 'Only you.' },
 ]
 
+const PLAYS_VISIBILITY_OPTIONS = VISIBILITY_OPTIONS.map((option) =>
+  option.value === 'public' ? { ...option, description: 'Anyone can see your quits, restarts and fails.' } : option,
+)
+
 const ON_OFF_OPTIONS = [
   { value: true, label: 'On' },
   { value: false, label: 'Off' },
@@ -52,13 +57,8 @@ const ON_OFF_OPTIONS = [
 const PRIVACY_CONTROLS = [
   { key: 'privacy.followingVisibility' as const, title: 'Following list', options: VISIBILITY_OPTIONS },
   { key: 'privacy.rivalsVisibility' as const, title: 'Rivals list', options: VISIBILITY_OPTIONS },
+  { key: 'privacy.playsVisibility' as const, title: 'Unfinished plays', options: PLAYS_VISIBILITY_OPTIONS },
   { key: 'privacy.showOnlineStatus' as const, title: 'Show online status', options: ON_OFF_OPTIONS },
-]
-
-const REPLAY_SERVICE_OPTIONS = [
-  { value: 'beatleader' as const, label: 'BeatLeader' },
-  { value: 'arcviewer' as const, label: 'ArcViewer' },
-  { value: 'chroviewer' as const, label: 'ChroViewer' },
 ]
 
 const isLoggedIn = computed(() => authStore.isLoggedIn)

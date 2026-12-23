@@ -5,11 +5,8 @@ import PageHeaderBleed from '@/components/common/PageHeaderBleed.vue'
 import ScoreFeedCard from '@/components/domain/ScoreFeedCard.vue'
 import { useNow } from '@/composables/useNow'
 import { usePageMeta } from '@/composables/usePageMeta'
-import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import { useScoreWebSocket } from '@/composables/useScoreWebSocket'
 import { useCategoryStore } from '@/stores/categories'
-import type { ScoreFeedEntry } from '@/types/display'
-import { feedEntryToScoreDisplay } from '@/utils/mappers'
 import { computed, ref } from 'vue'
 
 const categoryStore = useCategoryStore()
@@ -38,12 +35,6 @@ const statusNote = computed(() => {
   if (status.value === 'disconnected') return 'Disconnected'
   return ''
 })
-
-const { scoreDetail, showScore } = useScoreDetail()
-
-function onSelectScore(entry: ScoreFeedEntry) {
-  showScore(feedEntryToScoreDisplay(entry), entry.userId)
-}
 </script>
 
 <template>
@@ -54,14 +45,11 @@ function onSelectScore(entry: ScoreFeedEntry) {
 
     <div class="score-feed-page__list">
       <TransitionGroup name="feed">
-        <ScoreFeedCard v-for="entry in filteredScores" :key="entry.key" :entry="entry" :now="now"
-          @select="onSelectScore" />
+        <ScoreFeedCard v-for="entry in filteredScores" :key="entry.key" :entry="entry" :now="now" />
       </TransitionGroup>
 
       <EmptyState v-if="filteredScores.length === 0" message="Waiting for scores..." />
     </div>
-
-    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" />
   </div>
 </template>
 

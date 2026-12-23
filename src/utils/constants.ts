@@ -133,13 +133,6 @@ export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}`
 export const LEGAL_UPDATED = '2 December 2026'
 
 
-export const SCORE_DETAIL_METRICS: { key: MetricType; label: string }[] = [
-  { key: 'accuracy' as MetricType, label: 'Accuracy' },
-  { key: 'ap' as MetricType, label: 'AP' },
-  { key: 'xpCumulative', label: 'XP Total' },
-  { key: 'xpPerAttempt', label: 'XP Per Attempt' },
-]
-
 export const MAP_STATS_METRICS: { key: MetricType; label: string }[] = [
   { key: 'ap', label: 'Max AP' },
   { key: 'avgAp', label: 'Avg AP' },

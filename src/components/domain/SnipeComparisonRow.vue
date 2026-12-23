@@ -6,18 +6,14 @@ import DifficultyBadge from '@/components/domain/DifficultyBadge.vue'
 import MapNameCell from '@/components/domain/MapNameCell.vue'
 import { useCategoryStore } from '@/stores/categories'
 import type { SnipeComparisonResponse } from '@/types/api/snipe'
-import type { ScoreResponse } from '@/types/api/users'
 import { formatAccuracy, formatCount, formatRelativeDate, formatSigned } from '@/utils/formatters'
-import { buildDifficultyRoute } from '@/utils/mapRoute'
+import { buildDifficultyRoute, buildScoreRoute } from '@/utils/mapRoute'
 import { getRankClass } from '@/utils/ranking'
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 
 const props = defineProps<{
   comparison?: SnipeComparisonResponse
-}>()
-
-const emit = defineEmits<{
-  'open-detail': [score: ScoreResponse]
 }>()
 
 const categoryStore = useCategoryStore()
@@ -64,9 +60,9 @@ const row = computed(() => {
           </span>
         </RouterLink>
 
-        <button v-for="side in row.sides" :key="side.key" type="button" class="snipe-row__score pressable"
-          :class="`snipe-row__score--${side.key}`" :disabled="!side.score"
-          @click="side.score && emit('open-detail', side.score)">
+        <component :is="side.score ? RouterLink : 'div'" v-for="side in row.sides" :key="side.key"
+          class="snipe-row__score" :class="[`snipe-row__score--${side.key}`, { pressable: side.score }]"
+          :to="side.score && buildScoreRoute(side.score)">
           <span class="field-label">{{ side.label }}</span>
           <span class="snipe-row__accuracy">{{ side.score ? formatAccuracy(side.score.accuracy) : '-' }}</span>
           <template v-if="side.score">
@@ -80,7 +76,7 @@ const row = computed(() => {
             </span>
           </template>
           <span v-else class="snipe-row__line">Not played</span>
-        </button>
+        </component>
 
         <div class="snipe-row__gap">
           <span class="snipe-row__gap-acc">{{ row.accGap }}%</span>
@@ -163,23 +159,16 @@ const row = computed(() => {
 
 .snipe-row__score {
   padding: var(--space-sm) var(--space-sm) 0;
-  border: none;
   border-radius: var(--radius-btn);
-  background: none;
   color: inherit;
-  font: inherit;
-  cursor: pointer;
+  text-decoration: none;
   transition:
     background-color var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }
 
-.snipe-row__score:hover:not(:disabled) {
+a.snipe-row__score:hover {
   background: color-mix(in srgb, var(--text-primary) 5%, transparent);
-}
-
-.snipe-row__score:disabled {
-  cursor: default;
 }
 
 .snipe-row__score--sniper {

@@ -16,6 +16,7 @@ const api = () => import('@/api/settings')
 const PRIVACY_DEFAULTS: PrivacySettings = {
   'privacy.followingVisibility': 'public',
   'privacy.rivalsVisibility': 'public',
+  'privacy.playsVisibility': 'private',
   'privacy.showOnlineStatus': false,
 }
 

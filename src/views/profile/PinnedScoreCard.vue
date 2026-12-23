@@ -8,7 +8,7 @@ import { useCategoryStore } from '@/stores/categories'
 import { useModifierStore } from '@/stores/modifiers'
 import type { ScoreResponse } from '@/types/api/users'
 import { formatAccuracy, formatRelativeDate } from '@/utils/formatters'
-import { buildMapRoute } from '@/utils/mapRoute'
+import { buildMapRoute, buildScoreRoute } from '@/utils/mapRoute'
 import { getRankClass } from '@/utils/ranking'
 import { computed, ref } from 'vue'
 
@@ -22,7 +22,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   unpin: [scoreId: string]
-  'open-detail': [score: ScoreResponse]
   'save-comment': [payload: { scoreId: string, comment: string | null }]
 }>()
 
@@ -95,14 +94,13 @@ function saveComment() {
             <path d="M9 4h6l-1 5 4 3v3h-5v6l-1 1-1-1v-6H6v-3l4-3-1-5z" />
           </svg>
         </button>
-        <button class="pin-card__icon" type="button" aria-label="View score details" title="Score details"
-          @click="emit('open-detail', score)">
+        <RouterLink class="pin-card__icon" :to="buildScoreRoute(score)" aria-label="Score page" title="Score page">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 17l5-8 4 4 4-6 5 10" />
             <path d="M3 21h18" />
           </svg>
-        </button>
+        </RouterLink>
       </div>
     </div>
   </article>

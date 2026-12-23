@@ -7,31 +7,26 @@ import ScoreTable from '@/components/domain/ScoreTable.vue'
 import UserChip from '@/components/domain/UserChip.vue'
 import { useAppearance } from '@/composables/useAppearance'
 import { usePageableRoute } from '@/composables/usePageableRoute'
-import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import { useAuthStore } from '@/stores/auth'
 import { useModifierStore } from '@/stores/modifiers'
 import type { RelationFilterType } from '@/types/api/relations'
-import type { CategoryCode, DifficultyScoreDisplay, UserRefDisplay } from '@/types/display'
+import type { DifficultyScoreDisplay, UserRefDisplay } from '@/types/display'
 import { countryOptionsFor } from '@/utils/countries'
 import { formatAccuracy, formatPlayCount, formatRelativeDate } from '@/utils/formatters'
 import { toDifficultyScoreDisplay } from '@/utils/mappers'
+import { buildScoreRoute } from '@/utils/mapRoute'
 import { getRankClass } from '@/utils/ranking'
 import { resolveReplay, type ResolvedReplay } from '@/utils/replay'
 import { useMapScoreColumns } from '@/views/maps/useMapScoreColumns'
 import { computed, ref, watch } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
 
 const props = defineProps<{
   difficultyId: string
-  mapId?: string
-  mapName?: string
-  mapSubName?: string | null
-  artistName?: string
-  coverUrl?: string
-  coverFallbackUrl?: string | null
-  categoryCode?: CategoryCode
+  mapId: string
+  beatsaverCode?: string | null
   difficulty?: string
-  complexity?: number | null
-  mapAuthor?: string
+  characteristic?: string
 }>()
 
 const emit = defineEmits<{
@@ -84,8 +79,6 @@ const totalPages = ref(0)
 const loading = ref(true)
 const refreshing = ref(false)
 
-const { scoreDetail, showScore } = useScoreDetail()
-
 const filtering = computed(() => !!countryFilter.value || !!relationFilter.value)
 
 const columns = useMapScoreColumns()
@@ -109,8 +102,9 @@ const rows = computed(() => {
       playCount: s.playCount,
       lastPlayedAt: s.lastPlayedAt,
       date: s.date,
+      scoreTo: buildScoreRoute({ ...props, mapDifficultyId: props.difficultyId, userId: s.userId }),
       replay: resolveReplay(
-        { blScoreId: s.blScoreId, ssScoreId: s.ssScoreId },
+        { ...s, ownPlay: s.hasReplay ? { userId: s.userId, endedAt: s.date } : undefined },
         primaryReplayService.value,
         fallbackReplayService.value,
       ),
@@ -127,47 +121,6 @@ function scoreRowClass(row: Record<string, unknown>): Record<string, boolean> | 
 
 function playerRowTo(row: Record<string, unknown>) {
   return { name: 'player-profile', params: { userId: row._userId as string } }
-}
-
-function openDetail(userId: string) {
-  const s = scores.value.find((sc) => sc.userId === userId)
-  if (!s) return
-  showScore({
-    scoreId: s.id,
-    mapId: props.mapId,
-    mapDifficultyId: props.difficultyId,
-    mapName: props.mapName ?? 'Unknown Map',
-    mapSubName: props.mapSubName ?? null,
-    artistName: props.artistName,
-    difficulty: props.difficulty ?? '',
-    categoryCode: props.categoryCode ?? 'overall',
-    coverUrl: props.coverUrl,
-    coverFallbackUrl: props.coverFallbackUrl,
-    leaderboardRank: s.rank,
-    score: s.score,
-    scoreNoMods: s.scoreNoMods,
-    accuracy: s.accuracy,
-    ap: s.ap,
-    weightedAp: s.weightedAp,
-    complexity: props.complexity ?? null,
-    modifiers: s.modifiers,
-    date: s.date,
-    misses: s.misses,
-    badCuts: s.badCuts,
-    maxCombo: s.maxCombo,
-    wallHits: s.wallHits,
-    bombHits: s.bombHits,
-    pauses: s.pauses,
-    streak115: s.streak115,
-    playCount: s.playCount,
-    hmd: s.hmd,
-    xpGained: s.xpGained,
-    rankWhenSet: s.rankWhenSet,
-    blScoreId: s.blScoreId,
-    ssScoreId: s.ssScoreId,
-    mapAuthor: props.mapAuthor,
-    userName: s.player.name,
-  }, s.userId)
 }
 
 const scoresRequest = computed(() => ({
@@ -273,7 +226,7 @@ watch(() => JSON.stringify(scoresRequest.value), () => {
       </template>
 
       <template #cell-detail="{ row }">
-        <ScoreRowActions :replay="rowReplay(row)" @detail="openDetail(row._userId as string)" />
+        <ScoreRowActions :replay="rowReplay(row)" :to="(row.scoreTo as RouteLocationRaw)" />
       </template>
 
       <template #mobile-card="{ row }">
@@ -300,12 +253,10 @@ watch(() => JSON.stringify(scoresRequest.value), () => {
               / {{ (row.weighted as number).toFixed(2) }}
             </span>
           </div>
-          <ScoreRowActions :replay="rowReplay(row)" stacked @detail="openDetail(row._userId as string)" />
+          <ScoreRowActions :replay="rowReplay(row)" :to="(row.scoreTo as RouteLocationRaw)" stacked />
         </router-link>
       </template>
     </ScoreTable>
-
-    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" />
   </div>
 </template>
 

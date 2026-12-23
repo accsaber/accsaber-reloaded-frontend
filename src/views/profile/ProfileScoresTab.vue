@@ -3,13 +3,11 @@ import CoverImage from '@/components/common/CoverImage.vue'
 import DifficultyBadge from '@/components/domain/DifficultyBadge.vue'
 import ApTweaker from '@/components/domain/ApTweaker.vue'
 import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
-import type { ScoreDetailPlayer } from '@/components/domain/ScoreDetailModal.vue'
 import ScoreRowActions from '@/components/domain/ScoreRowActions.vue'
 import ScoreTable from '@/components/domain/ScoreTable.vue'
 import SongTitle from '@/components/domain/SongTitle.vue'
 import { useAppearance } from '@/composables/useAppearance'
 import { usePageableRoute } from '@/composables/usePageableRoute'
-import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import { useCategoryStore } from '@/stores/categories'
 import { useModifierStore } from '@/stores/modifiers'
 import type { ScoreResponse, UserScoresParams } from '@/types/api/users'
@@ -17,7 +15,7 @@ import type { CategoryCode, ScoreDisplay, TableColumn } from '@/types/display'
 import type { Page } from '@/types/pagination'
 import { formatAccuracy, formatPlayCount, formatRelativeDate } from '@/utils/formatters'
 import { toScoreDisplay } from '@/utils/mappers'
-import { buildMapRoute } from '@/utils/mapRoute'
+import { buildMapRoute, buildScoreRoute, type ScoreRouteInput } from '@/utils/mapRoute'
 import { getRankClass } from '@/utils/ranking'
 import { resolveReplay, type ResolvedReplay } from '@/utils/replay'
 import { computed, ref, watch } from 'vue'
@@ -32,7 +30,6 @@ const props = withDefaults(defineProps<{
   pinnedScoreIds?: Set<string>
   canPinMore?: boolean
   pinPending?: Set<string>
-  player?: ScoreDetailPlayer | null
 }>(), {
   search: '',
   isSelfProfile: false,
@@ -83,8 +80,6 @@ const loading = ref(false)
 const refreshing = ref(false)
 const scoreData = ref<Page<ScoreResponse> | null>(null)
 
-const { scoreDetail, showScore } = useScoreDetail()
-
 const tweakerOpenId = ref<string | null>(null)
 const tweakerAnchor = ref<HTMLElement | null>(null)
 
@@ -134,7 +129,7 @@ const rows = computed(() =>
     weighted: s.weightedAp,
     lastPlayedAt: s.lastPlayedAt ?? null,
     replay: resolveReplay(
-      { blScoreId: s.blScoreId, ssScoreId: s.ssScoreId },
+      { ...s, ownPlay: s.hasReplay ? { userId: props.userId, endedAt: s.date } : undefined },
       primaryReplayService.value,
       fallbackReplayService.value,
     ),
@@ -154,6 +149,7 @@ function rowActions(row: Record<string, unknown>) {
     pinDisabled: !pinned && !props.canPinMore,
     pinPending: props.pinPending?.has(scoreId) ?? false,
     replay: rowReplay(row),
+    to: buildScoreRoute({ ...row, userId: props.userId, difficulty: row.rawDifficulty } as ScoreRouteInput),
   }
 }
 
@@ -200,11 +196,6 @@ function scoreRowTo(row: Record<string, unknown>) {
 function handleRowClick(row: Record<string, unknown>) {
   const to = scoreRowTo(row)
   if (to) router.push(to)
-}
-
-function openDetail(diffId: string) {
-  const score = scores.value.find((s) => s.mapDifficultyId === diffId)
-  if (score) showScore(score, props.userId)
 }
 
 watch(
@@ -289,8 +280,7 @@ watch(
       </template>
 
       <template #cell-actions="{ row }">
-        <ScoreRowActions v-bind="rowActions(row)" @pin="emit('pin-toggle', row.scoreId as string)"
-          @detail="openDetail(row.mapDifficultyId as string)" />
+        <ScoreRowActions v-bind="rowActions(row)" @pin="emit('pin-toggle', row.scoreId as string)" />
       </template>
 
       <template #mobile-card="{ row }">
@@ -333,8 +323,7 @@ watch(
               / {{ (row.weighted as number).toFixed(2) }}
             </span>
           </div>
-          <ScoreRowActions v-bind="rowActions(row)" stacked @pin="emit('pin-toggle', row.scoreId as string)"
-            @detail="openDetail(row.mapDifficultyId as string)" />
+          <ScoreRowActions v-bind="rowActions(row)" stacked @pin="emit('pin-toggle', row.scoreId as string)" />
         </div>
       </template>
     </ScoreTable>
@@ -342,8 +331,6 @@ watch(
     <ApTweaker v-if="tweakerScore" :open="true" :accuracy="tweakerScore.score.accuracy" :ap="tweakerScore.score.ap"
       :weighted-ap="tweakerScore.score.weightedAp" :curve-id="tweakerScore.curveId" :anchor-el="tweakerAnchor"
       :sibling-aps="tweakerScore.siblingAps" @update:open="closeTweaker" />
-
-    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" :player="player" />
   </div>
 </template>
 

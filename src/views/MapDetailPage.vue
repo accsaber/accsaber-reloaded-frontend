@@ -12,8 +12,7 @@ import type { PublicMapDifficultyResponse, PublicMapResponse } from '@/types/api
 import type { DifficultyScoreDisplay } from '@/types/display'
 import { brightenRgb } from '@/utils/color'
 import { DIFFICULTY_ORDER, HUB_STATUSES } from '@/utils/constants'
-import { formatDifficulty } from '@/utils/mappers'
-import { buildHubRoute, buildMapRoute, isUuid, slugToDifficulty } from '@/utils/mapRoute'
+import { buildHubRoute, buildMapRoute, findDifficulty, isUuid } from '@/utils/mapRoute'
 import { pickCoverFallback, pickCoverUrl } from '@/utils/media'
 import { tableNaturalWidth } from '@/utils/tableLayout'
 import { computed, ref, watch } from 'vue'
@@ -106,24 +105,6 @@ function goToPlayer(userId: string) {
   router.push({ name: 'player-profile', params: { userId } })
 }
 
-function resolveQueryDifficulty(
-  difficulties: PublicMapDifficultyResponse[],
-): PublicMapDifficultyResponse | null {
-  const queryDiffId = route.query.difficultyId as string | undefined
-  if (queryDiffId) {
-    return difficulties.find((d) => d.id === queryDiffId) ?? null
-  }
-  const queryDifficulty = route.query.difficulty as string | undefined
-  if (!queryDifficulty) return null
-  const targetEnum = slugToDifficulty(queryDifficulty)
-  const targetChar = ((route.query.characteristic as string | undefined) ?? 'Standard').toLowerCase()
-  return (
-    difficulties.find(
-      (d) => d.difficulty === targetEnum && d.characteristic.toLowerCase() === targetChar,
-    ) ?? null
-  )
-}
-
 let mapRequest = 0
 
 async function fetchMap() {
@@ -143,7 +124,7 @@ async function fetchMap() {
     map.value = fetched
 
     const all = fetched.difficulties
-    const fallback = resolveQueryDifficulty(all) ?? rankedDifficulties.value[0] ?? all[0]
+    const fallback = findDifficulty(all, route.query) ?? rankedDifficulties.value[0] ?? all[0]
     if (fallback && HUB_STATUSES.includes(fallback.status)) {
       void router.replace(buildHubRoute({ ...fallback, beatsaverCode: fetched.beatsaverCode }))
       return
@@ -158,7 +139,7 @@ async function fetchMap() {
 
 watch(() => [route.query.difficultyId, route.query.difficulty, route.query.characteristic], () => {
   if (!map.value) return
-  const matched = resolveQueryDifficulty(map.value.difficulties)
+  const matched = findDifficulty(map.value.difficulties, route.query)
   if (matched) {
     if (matched.id !== activeDifficultyId.value) {
       activeDifficultyId.value = matched.id
@@ -246,12 +227,9 @@ function sameQuery(a: Record<string, string>, b: Record<string, unknown>): boole
 
       <div v-if="isActiveDifficultyRanked" class="map-detail__content">
         <div v-show="activeTab === 'leaderboard'">
-          <MapScoresSection v-if="activeDifficultyId" :difficulty-id="activeDifficultyId" :map-id="map?.id"
-            :map-name="map?.songName" :map-sub-name="map?.songSubName"
-            :artist-name="map?.songAuthor" :map-author="map?.mapAuthor"
-            :cover-url="coverUrl" :cover-fallback-url="coverFallbackUrl" :category-code="categoryCode"
-            :difficulty="activeDifficulty ? formatDifficulty(activeDifficulty.difficulty) : undefined"
-            :complexity="activeDifficulty?.complexity ?? null"
+          <MapScoresSection v-if="activeDifficultyId" :difficulty-id="activeDifficultyId" :map-id="map.id"
+            :beatsaver-code="map.beatsaverCode" :difficulty="activeDifficulty?.difficulty"
+            :characteristic="activeDifficulty?.characteristic"
             @top-scores-loaded="onTopScoresLoaded" />
         </div>
 

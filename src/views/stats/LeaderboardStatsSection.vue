@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import IconButton from '@/components/common/IconButton.vue'
 import CategoryTabs from '@/components/domain/CategoryTabs.vue'
 import MapRow from '@/components/domain/MapRow.vue'
+import ScoreRowActions from '@/components/domain/ScoreRowActions.vue'
 import { useQueryParams } from '@/composables/useQueryParams'
-import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import { useCategoryStore } from '@/stores/categories'
 import type { MapDifficultyRef } from '@/types/api/common'
 import type { PlayerScope } from '@/types/api/relations'
 import type { ScoreResponse } from '@/types/api/users'
 import type { CategoryCode, TableColumn } from '@/types/display'
 import { toUserRef, type FlatUserRef } from '@/utils/mappers'
-import { buildDifficultyRoute } from '@/utils/mapRoute'
+import { buildDifficultyRoute, buildScoreRoute } from '@/utils/mapRoute'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import StatsBar from './StatsBar.vue'
@@ -138,8 +137,6 @@ function mapRoute(row: StatsRow) {
 
 const rowTo = computed(() => (boardDef.value.players ? playerRoute : mapRoute))
 
-const { scoreDetail, showScoreResponse } = useScoreDetail()
-
 function categoryOf(map: MapDifficultyRef) {
   return map.categoryId ? categoryStore.getCategoryCode(map.categoryId) : null
 }
@@ -163,15 +160,8 @@ function categoryOf(map: MapDifficultyRef) {
           :category-code="boardDef.columns.includes(categoryCol) ? null : categoryOf(row.map as MapDifficultyRef)" @click.stop />
       </template>
       <template #cell-detail="{ row }">
-        <IconButton label="View score details" @click.stop.prevent="showScoreResponse(row as unknown as ScoreResponse)">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M2 11L5.5 5L8 8L10.5 4L14 11M2 13H14" />
-          </svg>
-        </IconButton>
+        <ScoreRowActions :to="buildScoreRoute(row as unknown as ScoreResponse)" />
       </template>
     </StatsTable>
-
-    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" />
   </div>
 </template>

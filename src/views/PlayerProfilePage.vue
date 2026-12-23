@@ -89,8 +89,6 @@ const equipped = computed<EquippedItemsResponse>(() => {
   return localEquipped.value
 })
 
-const scorePlayer = computed(() => ({ user: user.value, level: level.value, equipped: equipped.value }))
-
 const { setQuery, queryRef } = useQueryParams()
 
 const profileTabs = [
@@ -341,7 +339,7 @@ watch(activeCategory, () => {
 
         <PinnedScoresSection v-if="!hideReloadedProfileFeatures" :pinned="pinnedScores"
           :loading="pinnedLoading" :is-self-profile="isSelfProfile" :max-slots="pinnedSlotLimit"
-          :player="scorePlayer" @unpin="onPinToggle" @update-comment="onUpdateComment" />
+          @unpin="onPinToggle" @update-comment="onUpdateComment" />
 
         <PinnedMilestonesSection v-if="!hideReloadedProfileFeatures" :pinned="pinnedMilestones"
           :loading="pinnedMilestonesLoading" :is-self-profile="isSelfProfile" :max-slots="pinnedSlotLimit"
@@ -359,7 +357,6 @@ watch(activeCategory, () => {
           <ProfileScoresTab v-if="activeTab === 'scores'" :user-id="userId" :columns="scoreColumns"
             :category="activeCategory"
             :search="scoreSearch" :is-self-profile="isSelfProfile" :pinned-score-ids="pinnedScoreIds"
-            :player="scorePlayer"
             :can-pin-more="canPinMore" :pin-pending="pinPending" @pin-toggle="onPinToggle"
             @params-change="scorePlaylistParams = $event" />
           <ProfileStatisticsTab v-if="activeTab === 'statistics'" :user-id="userId" :category="activeCategory"

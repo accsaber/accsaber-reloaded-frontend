@@ -6,6 +6,7 @@ import UserChip from '@/components/domain/UserChip.vue'
 import { useCategoryStore } from '@/stores/categories'
 import type { ScoreFeedEntry } from '@/types/display'
 import { formatRelativeDate, formatAccuracy } from '@/utils/formatters'
+import { buildScoreRoute } from '@/utils/mapRoute'
 import { getRankClass } from '@/utils/ranking'
 import { computed } from 'vue'
 
@@ -13,10 +14,6 @@ const props = defineProps<{
   entry: ScoreFeedEntry
   now: number
   compact?: boolean
-}>()
-
-const emit = defineEmits<{
-  select: [entry: ScoreFeedEntry]
 }>()
 
 const categoryStore = useCategoryStore()
@@ -31,12 +28,11 @@ const totalMistakes = computed(() => props.entry.misses + props.entry.badCuts)
 const hasObstacleHits = computed(() => props.entry.wallHits > 0 || props.entry.bombHits > 0)
 const isFC = computed(() => totalMistakes.value === 0 && !hasObstacleHits.value)
 const isXFC = computed(() => totalMistakes.value === 0 && hasObstacleHits.value)
-
+const to = computed(() => buildScoreRoute({ ...props.entry, difficulty: props.entry.rawDifficulty }))
 </script>
 
 <template>
-  <div class="feed-card" :style="{ '--card-accent': accent }"
-    role="button" tabindex="0" @click="emit('select', entry)" @keydown.enter.self="emit('select', entry)">
+  <RouterLink class="feed-card" :to="to" :style="{ '--card-accent': accent }">
     <span class="rank feed-card__rank" :class="getRankClass(entry.rank)">#{{ entry.rank }}</span>
     <CoverImage v-if="entry.coverUrl" class="feed-card__cover" :src="entry.coverUrl" :alt="entry.mapName" :size="48"
       :fallback-src="entry.coverFallbackUrl ?? null" />
@@ -48,7 +44,7 @@ const isXFC = computed(() => totalMistakes.value === 0 && hasObstacleHits.value)
         <DifficultyBadge :difficulty="entry.rawDifficulty ?? entry.difficulty" />
       </span>
       <span class="feed-card__line">
-        <span class="feed-card__player" @click.stop>
+        <span class="feed-card__player" @click.stop.prevent>
           <UserChip :user="entry.player" size="sm" tooltip hide-clan />
         </span>
         <span class="feed-card__mapper">Mapped by {{ entry.mapAuthor }}</span>
@@ -71,7 +67,7 @@ const isXFC = computed(() => totalMistakes.value === 0 && hasObstacleHits.value)
         <span>{{ relativeTime }}</span>
       </span>
     </div>
-  </div>
+  </RouterLink>
 </template>
 
 <style scoped>
@@ -84,7 +80,8 @@ const isXFC = computed(() => totalMistakes.value === 0 && hasObstacleHits.value)
   padding: var(--space-sm) var(--space-md);
   background: var(--bg-surface);
   border-radius: var(--radius-card);
-  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 

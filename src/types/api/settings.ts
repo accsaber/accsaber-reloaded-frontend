@@ -2,7 +2,7 @@ export type Visibility = 'public' | 'followers_only' | 'private'
 
 export type SettingGroup = 'privacy' | 'appearance' | 'notifications' | 'clans'
 
-export type ReplayService = 'beatleader' | 'chroviewer' | 'arcviewer'
+export type ReplayService = 'beatleader' | 'beatleader_replayer' | 'chroviewer' | 'arcviewer'
 
 export type ComplexityNumberStyle = 'colored' | 'plain'
 
@@ -25,6 +25,7 @@ export type SettingsBag = Record<string, unknown>
 export interface PrivacySettings extends SettingsBag {
   'privacy.followingVisibility': Visibility
   'privacy.rivalsVisibility': Visibility
+  'privacy.playsVisibility': Visibility
   'privacy.showOnlineStatus': boolean
 }
 

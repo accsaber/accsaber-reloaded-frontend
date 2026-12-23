@@ -7,6 +7,7 @@ import SongTitle from '@/components/domain/SongTitle.vue'
 import type { MapChartStatsSource } from '@/types/api/maps'
 import { onImageError } from '@/utils/media'
 import { computed, onUnmounted, ref } from 'vue'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
 interface HeroSong {
   songName: string
@@ -18,6 +19,7 @@ interface HeroSong {
 
 const props = defineProps<{
   song: HeroSong | null
+  to?: RouteLocationRaw
   coverUrl: string
   coverFallback?: string | null
   blLeaderboardId?: string | null
@@ -70,12 +72,17 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
     </div>
 
     <div v-if="!song" class="map-hero__layout">
-      <SkeletonLoader variant="avatar" width="200px" height="200px" />
-      <div class="map-hero__name-col">
-        <SkeletonLoader width="360px" height="50px" />
-        <SkeletonLoader width="200px" height="28px" />
-        <SkeletonLoader width="160px" height="20px" />
-        <SkeletonLoader width="280px" height="40px" />
+      <SkeletonLoader variant="avatar" width="var(--cover)" height="var(--cover)" />
+      <div class="map-hero__details">
+        <div class="map-hero__name-col">
+          <SkeletonLoader width="360px" height="50px" />
+          <SkeletonLoader width="200px" height="28px" />
+          <SkeletonLoader width="160px" height="20px" />
+          <SkeletonLoader width="280px" height="40px" />
+        </div>
+        <div v-if="$slots.side" class="map-hero__side">
+          <slot name="side" />
+        </div>
       </div>
     </div>
 
@@ -86,7 +93,9 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
       <div class="map-hero__details">
         <div class="map-hero__name-col">
           <h1>
-            <SongTitle layout="stacked" :name="song.songName" :sub-name="song.songSubName" />
+            <component :is="to ? RouterLink : 'span'" class="map-hero__title" :to="to">
+              <SongTitle layout="stacked" :name="song.songName" :sub-name="song.songSubName" />
+            </component>
           </h1>
           <p class="map-hero__artist">{{ song.songAuthor }}</p>
           <p class="map-hero__mapper">Mapped by <strong>{{ song.mapAuthor }}</strong></p>
@@ -96,7 +105,7 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
         </div>
 
         <div class="map-hero__side">
-          <div class="map-hero__links">
+          <div v-if="song.beatsaverCode || $slots.actions" class="map-hero__links">
             <template v-if="song.beatsaverCode">
               <BaseButton size="sm" :href="`beatsaver://${song.beatsaverCode}`" aria-label="One-Click Install"
                 title="One-Click Install">
@@ -166,6 +175,7 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
 
 <style scoped>
 .map-hero {
+  --cover: 200px;
   width: 100%;
   max-width: var(--page-column, 1280px);
 }
@@ -173,8 +183,8 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
 .map-hero__bg {
   position: absolute;
   top: calc(-1 * var(--space-xl));
-  left: calc(-1 * var(--space-xl));
-  right: calc(-1 * var(--space-xl));
+  left: calc(50% - 50vw);
+  width: 100vw;
   height: 75vh;
   z-index: 0;
   overflow: hidden;
@@ -203,8 +213,8 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
 }
 
 .map-hero__cover {
-  width: 200px;
-  height: 200px;
+  width: var(--cover);
+  height: var(--cover);
   border-radius: var(--radius-avatar);
   object-fit: cover;
 }
@@ -236,6 +246,16 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
 
 .map-hero__name-col h1 {
   font-size: calc(var(--text-page-title) * 1.5);
+}
+
+.map-hero__title {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+a.map-hero__title:is(:hover, :focus-visible) {
+  color: var(--page-accent, var(--accent));
 }
 
 .map-hero__name-col :deep(.song-title__sub) {
@@ -343,8 +363,6 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
 @media (max-width: 767px) {
   .map-hero__bg {
     top: calc(-1 * var(--space-md));
-    left: calc(-1 * var(--space-md));
-    right: calc(-1 * var(--space-md));
   }
 
   .map-hero__layout {
@@ -354,9 +372,8 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
     text-align: center;
   }
 
-  .map-hero__cover {
-    width: 128px;
-    height: 128px;
+  .map-hero {
+    --cover: 128px;
   }
 
   .map-hero__details,

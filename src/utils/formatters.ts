@@ -124,6 +124,12 @@ export function formatDateTime(at: string | number, utc = false): string {
   return utc ? `${utcDateTime.format(new Date(at))} UTC` : localDateTime.format(new Date(at))
 }
 
+const fullDateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+export function formatFullDateTime(at: string): string {
+  return fullDateTime.format(new Date(at))
+}
+
 export function formatDuration(ms: number, opts: { seconds?: boolean; zero?: string } = {}): string {
   if (ms <= 0 && opts.zero) return opts.zero
   const total = Math.max(0, Math.floor(ms / 1000))

@@ -5,14 +5,13 @@ import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SwapList from '@/components/common/SwapList.vue'
 import ScoreFeedCard from '@/components/domain/ScoreFeedCard.vue'
 import { useNow } from '@/composables/useNow'
-import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import { useCategoryStore } from '@/stores/categories'
 import { useModifierStore } from '@/stores/modifiers'
 import type { RelationFilterType } from '@/types/api/relations'
 import type { ScoreResponse } from '@/types/api/users'
 import type { CategoryCode, ScoreFeedEntry } from '@/types/display'
 import type { Page } from '@/types/pagination'
-import { feedEntryToScoreDisplay, toScoreFeedEntry } from '@/utils/mappers'
+import { toScoreFeedEntry } from '@/utils/mappers'
 import { computed, ref, watch } from 'vue'
 
 const SIZE = 6
@@ -36,12 +35,6 @@ const entries = computed<ScoreFeedEntry[]>(
     categoryStore.getCategoryCode(score.categoryId),
   )) ?? [],
 )
-
-const { scoreDetail, showScore } = useScoreDetail()
-
-function onSelectScore(entry: ScoreFeedEntry) {
-  showScore(feedEntryToScoreDisplay(entry), entry.userId)
-}
 
 let request = 0
 
@@ -86,7 +79,7 @@ watch(page, fetchScores, { immediate: true })
         <SkeletonLoader class="placeholder" width="100%" height="100%" />
       </template>
       <template #default="{ item, swap }">
-        <ScoreFeedCard :entry="item" :now="now" v-bind="swap" compact @select="onSelectScore" />
+        <ScoreFeedCard :entry="item" :now="now" v-bind="swap" compact />
       </template>
     </SwapList>
 
@@ -97,8 +90,6 @@ watch(page, fetchScores, { immediate: true })
       :sibling-count="2"
       @update:page="page = $event"
     />
-
-    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" />
   </section>
 </template>
 

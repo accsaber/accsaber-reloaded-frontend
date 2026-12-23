@@ -1,6 +1,7 @@
 import { onUnmounted, ref, shallowRef, watch } from 'vue'
 
 const MAX_SLIDING_ROWS = 10
+const FRAME_MS = 16
 
 interface RowSwapOptions<T> {
   key: (row: T, index: number) => string | number
@@ -51,6 +52,7 @@ export function useRowSwap<T extends object>(source: () => T[], options: RowSwap
   let target: T[] | null = null
   let cursor = 0
   let step = 0
+  let swapStart = 0
 
   function stamp(rows: T[]) {
     for (const row of rows) batches.set(row, batch)
@@ -62,7 +64,8 @@ export function useRowSwap<T extends object>(source: () => T[], options: RowSwap
 
   function advance() {
     if (!target) return
-    cursor++
+    const from = cursor
+    cursor = Math.max(cursor + 1, Math.floor((performance.now() - swapStart) / step))
     if (cursor >= target.length) {
       shown.value = target
       staleFrom.value = null
@@ -70,14 +73,15 @@ export function useRowSwap<T extends object>(source: () => T[], options: RowSwap
       return
     }
     const rows = shown.value.slice()
-    rows[cursor - 1] = target[cursor - 1]!
+    for (let index = from; index < cursor; index++) rows[index] = target[index]!
     shown.value = rows
     staleFrom.value = cursor
-    swapTimer = setTimeout(advance, step)
+    swapTimer = setTimeout(advance, Math.max(step, FRAME_MS))
   }
 
   function swapRows(next: T[]) {
     step = swapStep(next.length, options.quick)
+    swapStart = performance.now()
     cursor = 0
     cascade.value = false
     batch++

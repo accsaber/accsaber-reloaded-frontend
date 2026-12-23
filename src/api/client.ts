@@ -105,7 +105,7 @@ const UUID = '[0-9a-f]{8}-[0-9a-f-]{27}'
 
 const ANONYMOUS_READS = new RegExp(
   `^/(?:${[
-    `users/(?!me(?:/|$))${SEG}(?:/(?!relations(?:/|$)|campaigns$).+)?`,
+    `users/(?!me(?:/|$))${SEG}(?:/(?!relations(?:/|$)|plays(?:/|$)|scores$|campaigns$).+)?`,
     'maps/(?!.+/hub$).+',
     'batches(?:/.*)?',
     `leaderboards/${SEG}`,

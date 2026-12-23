@@ -78,6 +78,11 @@ const router = createRouter({
       component: () => import('@/views/MapDetailPage.vue'),
     },
     {
+      path: '/maps/:mapId/scores/:userId',
+      name: 'score',
+      component: () => import('@/views/ScorePage.vue'),
+    },
+    {
       path: '/players/:userId',
       name: 'player-profile',
       component: () => import('@/views/PlayerProfilePage.vue'),

@@ -2,7 +2,7 @@ import type { MilestoneRewardResponse } from './api/milestones'
 import type { MilestoneGlyphKey } from '@/utils/milestoneIcons'
 import type { SupporterTier } from './api/supporters'
 import type { PublicClanResponse } from './api/clans'
-import type { MilestoneTier, MilestoneType, SupersedesReason } from './enums'
+import type { MilestoneTier, MilestoneType } from './enums'
 
 export interface Tab {
   key: string
@@ -93,41 +93,26 @@ export interface ScoreDisplay {
   rawDifficulty?: string
   mapName: string
   mapSubName?: string | null
-  artistName?: string
   difficulty: string
   categoryCode: CategoryCode
   coverUrl?: string
   coverFallbackUrl?: string | null
   leaderboardRank: number
   score: number
-  scoreNoMods?: number
   accuracy: number
   ap: number
   weightedAp: number
   complexity: number | null
   modifiers: string[]
   date: string
-  misses?: number
-  badCuts?: number
-  maxCombo?: number
-  wallHits?: number
-  bombHits?: number
   pauses?: number
   streak115?: number
   maxStreak115?: number | null
   playCount?: number
   lastPlayedAt?: string | null
-  hmd?: string
-  xpGained?: number
-  rankWhenSet?: number
   blScoreId?: number
   ssScoreId?: number
-  userName?: string
-  mapAuthor?: string
-  active?: boolean
-  partial?: boolean
-  supersedesReason?: SupersedesReason | null
-  supporterTier?: SupporterTier | null
+  hasReplay?: boolean
 }
 
 export interface DifficultyScoreDisplay {
@@ -138,26 +123,18 @@ export interface DifficultyScoreDisplay {
   player: UserRefDisplay
   accuracy: number
   score: number
-  scoreNoMods: number
   ap: number
   weightedAp: number
   modifiers: string[]
   date: string
   blScoreId?: number
   ssScoreId?: number
-  misses: number
-  badCuts: number
-  maxCombo: number
-  wallHits: number
-  bombHits: number
+  hasReplay?: boolean
   pauses: number
   streak115: number
   maxStreak115: number | null
   playCount: number
   lastPlayedAt: string | null
-  hmd: string
-  xpGained: number
-  rankWhenSet: number
 }
 
 export interface MilestoneDisplay {
@@ -184,7 +161,6 @@ export interface MilestoneDisplay {
 export interface TimeSeriesPoint {
   timestamp: number
   value: number
-  tooltipLines?: string[]
 }
 
 export interface ChartMarker {
@@ -210,7 +186,7 @@ export interface ChartToggle {
 
 export type TimeRange = '24h' | '7d' | '14d' | '30d' | '90d' | '1y' | 'all'
 
-export type MetricType = 'ap' | 'avgAccuracy' | 'avgAp' | 'rankedPlays' | 'rank' | 'xpCumulative' | 'xpPerAttempt' | 'newPlayers' | 'totalPlayers' | 'dailyScores' | 'totalScores' | 'missionCompletionRate' | 'missionCompletions' | 'campaignStarts' | 'campaignCompletions'
+export type MetricType = 'ap' | 'avgAccuracy' | 'avgAp' | 'rankedPlays' | 'rank' | 'newPlayers' | 'totalPlayers' | 'dailyScores' | 'totalScores' | 'missionCompletionRate' | 'missionCompletions' | 'campaignStarts' | 'campaignCompletions'
 
 export interface ScoreFeedEntry {
   key: string
@@ -233,7 +209,6 @@ export interface ScoreFeedEntry {
   score: number
   accuracy: number
   ap: number
-  weightedAp: number
   modifiers: string[]
   misses: number
   badCuts: number
@@ -241,7 +216,6 @@ export interface ScoreFeedEntry {
   bombHits: number
   streak115: number
   timeSet: string
-  blScoreId?: number
 }
 
 export type ConnectionStatus = 'connected' | 'reconnecting' | 'disconnected'

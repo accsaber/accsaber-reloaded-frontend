@@ -1,5 +1,6 @@
 import type { CampaignProgressResponse } from '@/types/api/campaigns'
 import type { DifficultyListParams, PublicMapDifficultyResponse } from '@/types/api/maps'
+import type { PlayDetailResponse, PlayListParams, PlayNote, PlayResponse } from '@/types/api/plays'
 import type {
   ApCurveResponse,
   HistoricScoresParams,
@@ -20,7 +21,7 @@ import type {
   UserScoresParams,
 } from '@/types/api/users'
 import type { Page } from '@/types/pagination'
-import { get, patch, put } from './client'
+import { get, getFile, patch, put, type DownloadedFile } from './client'
 import { buildQuery } from './utils'
 
 export function getUser(userId: string): Promise<UserResponse> {
@@ -108,6 +109,22 @@ export function getUserScoresHistoric(
   params: HistoricScoresParams,
 ): Promise<ScoreResponse[]> {
   return get<ScoreResponse[]>(`/users/${userId}/scores/historic${buildQuery(params)}`)
+}
+
+export function getUserPlays(userId: string, params?: PlayListParams): Promise<Page<PlayResponse>> {
+  return get<Page<PlayResponse>>(`/users/${userId}/plays${buildQuery(params)}`)
+}
+
+export function getUserPlay(userId: string, endedAt: string): Promise<PlayDetailResponse> {
+  return get<PlayDetailResponse>(`/users/${userId}/plays/${endedAt}`)
+}
+
+export function getUserPlayNotes(userId: string, endedAt: string): Promise<PlayNote[]> {
+  return get<PlayNote[]>(`/users/${userId}/plays/${endedAt}/notes`)
+}
+
+export function downloadPlayReplay(userId: string, endedAt: string): Promise<DownloadedFile> {
+  return getFile(`/users/${userId}/plays/${endedAt}/replay`)
 }
 
 export function getUserPinnedScores(userId: string): Promise<PinnedScoreResponse[]> {

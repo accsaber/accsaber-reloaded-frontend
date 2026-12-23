@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import type { ResolvedReplay } from '@/utils/replay'
 import { computed } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
 
 const props = defineProps<{
   showPin?: boolean
   pinned?: boolean
   pinDisabled?: boolean
   pinPending?: boolean
-  replay: ResolvedReplay | null
+  replay?: ResolvedReplay | null
+  to: RouteLocationRaw
   stacked?: boolean
 }>()
 
 const emit = defineEmits<{
   pin: []
-  detail: []
 }>()
 
 const pinTitle = computed(() => {
@@ -42,13 +43,13 @@ function onPin() {
       <img :src="replay.icon" alt="" width="14" height="14" class="row-actions__replay" loading="lazy"
         decoding="async" />
     </a>
-    <button class="row-actions__btn" aria-label="View score details" @click.prevent="emit('detail')">
+    <RouterLink class="row-actions__btn" :to="to" aria-label="Score page" title="Score page">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
         <path d="M2 11L5.5 5L8 8L10.5 4L14 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
           stroke-linejoin="round" />
         <path d="M2 13H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
       </svg>
-    </button>
+    </RouterLink>
   </div>
 </template>
 

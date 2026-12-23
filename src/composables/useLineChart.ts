@@ -48,5 +48,5 @@ export function useLineChart(canvasRef: Ref<HTMLCanvasElement | null>) {
 
   onUnmounted(destroy)
 
-  return { render, destroy }
+  return { instance, render, destroy }
 }

@@ -57,6 +57,16 @@
   --clan-tag-ink-dark: #14121f;
   --clan-tag-ink-light: #f7f6fb;
 
+  --hand-left: #ef4444;
+  --hand-right: #3b82f6;
+
+  --attempt-pb: #5cf08f;
+  --attempt-previous-pb: #3fa868;
+  --attempt-completed: #f2d13d;
+  --attempt-restarted: #7cb0ff;
+  --attempt-quit: #ff9a57;
+  --attempt-failed: #ff8078;
+
   --xp-score: #e58a3a;
   --xp-milestone: #eec843;
   --xp-set-bonus: #3ccfd6;
@@ -191,6 +201,16 @@
   --complexity-8: #a3450a;
   --complexity-10: #c02222;
   --complexity-14: #7c3aed;
+
+  --hand-left: #b91c1c;
+  --hand-right: #1d4ed8;
+
+  --attempt-pb: #00632a;
+  --attempt-previous-pb: #3a5a48;
+  --attempt-completed: #6b5300;
+  --attempt-restarted: #1a46c8;
+  --attempt-quit: #963600;
+  --attempt-failed: #b01212;
 
   --xp-score: #a3450a;
   --xp-milestone: #6f5807;

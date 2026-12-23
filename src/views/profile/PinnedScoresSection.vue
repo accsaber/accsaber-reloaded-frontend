@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import PinnedScoreCard from '@/views/profile/PinnedScoreCard.vue'
 import StoredFold from '@/components/common/StoredFold.vue'
-import type { ScoreDetailPlayer } from '@/components/domain/ScoreDetailModal.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SwapList from '@/components/common/SwapList.vue'
-import { ScoreDetailModal, useScoreDetail } from '@/composables/useScoreDetail'
 import type { PinnedScoreResponse } from '@/types/api/users'
 
 defineProps<{
@@ -12,15 +10,12 @@ defineProps<{
   loading: boolean
   isSelfProfile: boolean
   maxSlots: number
-  player?: ScoreDetailPlayer | null
 }>()
 
 const emit = defineEmits<{
   unpin: [scoreId: string]
   'update-comment': [payload: { scoreId: string, comment: string | null }]
 }>()
-
-const { scoreDetail, showScoreResponse } = useScoreDetail()
 </script>
 
 <template>
@@ -35,12 +30,10 @@ const { scoreDetail, showScoreResponse } = useScoreDetail()
       </template>
       <template #default="{ item: pin, swap }">
         <PinnedScoreCard v-bind="swap" :score="pin.score" :comment="pin.comment" :editable="isSelfProfile"
-          @unpin="emit('unpin', $event)" @open-detail="showScoreResponse"
+          @unpin="emit('unpin', $event)"
           @save-comment="emit('update-comment', $event)" />
       </template>
     </SwapList>
-
-    <ScoreDetailModal v-if="scoreDetail" v-bind="scoreDetail" :player="player" />
   </StoredFold>
 </template>
 
