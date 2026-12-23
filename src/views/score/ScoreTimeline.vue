@@ -9,7 +9,7 @@ import { attemptAccuracy, attemptLabel, type Attempt } from '@/utils/attempts'
 import { formatAccuracy, formatCount, formatFixed, formatFullDateTime, formatSigned } from '@/utils/formatters'
 import { computed, ref, watch } from 'vue'
 import AttemptChart, { type AttemptMetric } from './AttemptChart.vue'
-import { accuracyOf, averageOf, HAND_TOKENS, inSection, pointsGained, type NotePair, type Section } from './cuts'
+import { averageOf, HAND_TOKENS, inSection, scoreNotes, scoredAccuracy, type Section } from './cuts'
 import NoteLanes from './NoteLanes.vue'
 import SectionBrush from './SectionBrush.vue'
 import TimelineChart from './TimelineChart.vue'
@@ -26,7 +26,6 @@ const props = defineProps<{
   play: PlayDetailResponse | null
   notes: PlayNote[]
   sectionNotes: PlayNote[]
-  pairs: NotePair[]
   rivals: Attempt[]
   rival?: Attempt
   rivalPlay: PlayDetailResponse | null
@@ -81,30 +80,46 @@ const songLines = computed<TimelineLine[]>(() => {
   ].filter((songLine) => songLine.points.length)
 })
 
+const scored = computed(() => scoreNotes(props.notes, props.play?.timeline))
+const versus = computed(() => {
+  const rival = scoreNotes(props.rivalNotes, props.rivalPlay?.timeline)
+  const shared = scored.value.slice(0, rival.length)
+  const best = shared.reduce((sum, own) => sum + own.best, 0)
+  return shared.map(({ note, score }, i) => ({ note, gain: (score - rival[i].score) / best }))
+})
+
 const versusLines = computed<TimelineLine[]>(() => {
   let gained = 0
-  const points = props.pairs.map((pair) => {
-    gained += pointsGained(pair)
-    return { x: pair.note.time ?? 0, y: gained }
+  const points = versus.value.map(({ note, gain }) => {
+    gained += gain
+    return { x: note.time ?? 0, y: gained }
   })
-  return [{ label: 'Points', token: '--text-primary', width: 2, points }]
+  return [{ label: 'Accuracy', token: '--text-primary', width: 2, points }]
 })
 
 const songMarks = computed(() => marksOf(props.notes, props.play?.timeline))
 
 const versusMarks = computed(() => {
-  const end = props.pairs[props.pairs.length - 1]?.note.time ?? 0
+  const end = versus.value[versus.value.length - 1]?.note.time ?? 0
   return [
     ...marksOf(props.rivalNotes, props.rivalPlay?.timeline, 'Other attempt'),
     ...marksOf(props.notes, props.play?.timeline, 'This attempt'),
   ].filter(({ time }) => time <= end)
 })
 
-const gained = computed(() => props.pairs
-  .filter(({ note }) => inSection(note, section.value))
-  .reduce((sum, pair) => sum + pointsGained(pair), 0))
+function brushedOnly<T extends { note: PlayNote }>(entries: T[]): T[] {
+  return entries.filter(({ note }) => inSection(note, section.value))
+}
 
-const accuracy = computed(() => section.value || !props.selected ? accuracyOf(props.sectionNotes) : attemptAccuracy(props.selected))
+const gained = computed(() => brushedOnly(versus.value).reduce((sum, { gain }) => sum + gain, 0))
+
+const accuracy = computed(() => section.value || !props.selected
+  ? scoredAccuracy(brushedOnly(scored.value))
+  : attemptAccuracy(props.selected))
+
+function formatGain(share: number): string {
+  return `${formatSigned(share * 100, 2)}%`
+}
 
 const rivalOptions = computed(() => props.rivals.map((attempt) => ({
   value: attempt.date,
@@ -115,7 +130,7 @@ const rivalOptions = computed(() => props.rivals.map((attempt) => ({
 const message = computed(() => {
   if (props.error) return props.error
   if (!timed.value) return 'This map has no song times'
-  return tab.value === 'versus' && !props.pairs.length ? 'No other attempt to compare' : null
+  return tab.value === 'versus' && !versus.value.length ? 'No other attempt to compare' : null
 })
 </script>
 
@@ -140,14 +155,14 @@ const message = computed(() => {
         <SectionBrush v-model="brushed" :view="view" :playhead="playhead" class="timeline__brush">
           <div class="timeline__chart">
             <TimelineChart v-if="tab === 'song'" :lines="songLines" :marks="songMarks" :view="view" :format="formatAccuracy" />
-            <TimelineChart v-else :lines="versusLines" :marks="versusMarks" :view="view" :format="(value) => formatSigned(value, 0)" gains />
+            <TimelineChart v-else :lines="versusLines" :marks="versusMarks" :view="view" :format="formatGain" gains />
           </div>
           <NoteLanes :notes="notes" :view="view" />
         </SectionBrush>
         <div class="timeline__section">
           <span>{{ section ? formatSection(section) : 'Whole song' }}</span>
           <span class="caption">{{ formatCount(sectionNotes.length) }} notes</span>
-          <span v-if="tab === 'versus'" :class="gained < 0 ? 'timeline__worse' : 'timeline__better'">{{ formatSigned(gained, 0) }} points</span>
+          <span v-if="tab === 'versus'" :class="gained < 0 ? 'timeline__worse' : 'timeline__better'">{{ formatGain(gained) }}</span>
           <template v-else>
             <span class="caption">{{ formatAccuracy(accuracy) }}</span>
             <span class="caption">Average cut {{ formatFixed(averageOf(sectionNotes), 1) }}</span>

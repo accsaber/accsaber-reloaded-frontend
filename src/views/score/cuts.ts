@@ -1,4 +1,4 @@
-import type { PlayNote } from '@/types/api/plays'
+import type { PlayNote, PlayTimeline } from '@/types/api/plays'
 import { formatFixed } from '@/utils/formatters'
 
 export const HANDS = ['Left Hand', 'Right Hand']
@@ -8,11 +8,11 @@ export const ROWS = [{ y: 2, name: 'Top' }, { y: 1, name: 'Middle' }, { y: 0, na
 export const COLUMNS = [0, 1, 2, 3]
 export const DIRECTION_TURNS = [180, 0, 90, 270, 135, 225, 45, 315, 0]
 export const DOT = 8
-export const MOST_CENTER = 15
 export const SWING_MISSING = 'Data missing, used an outdated version of the AccSaber plugin.'
 
-const BEST_CUT = 115
+export const BEST_CUT = 115
 const ACCURACY_DECIMALS = 5
+const NOTES_TO_DOUBLE = [2, 4, 8]
 const RIGHTWARD = [1, -1, 0, 0, 1, 1, -1, -1, 0]
 const UPWARD = [0, 0, 1, -1, 0, 0, 0, 0, 0]
 
@@ -28,13 +28,19 @@ export interface NotePair {
   other: PlayNote
 }
 
+interface ScoredNote {
+  note: PlayNote
+  score: number
+  best: number
+}
+
 export interface GridPosition {
   hand: number
   x: number
   y: number
 }
 
-function cutPoints({ pre = 0, center = 0, post = 0 }: PlayNote): number {
+export function cutPoints({ pre = 0, center = 0, post = 0 }: PlayNote): number {
   return pre + center + post
 }
 
@@ -55,6 +61,40 @@ export function accuracyOf(notes: PlayNote[]): number | null {
   return notes.length ? Number((notes.reduce((sum, note) => sum + cutPoints(note), 0) / (notes.length * BEST_CUT)).toFixed(ACCURACY_DECIMALS)) : null
 }
 
+function scoreMultiplier() {
+  let level = 0
+  let progress = 0
+  return {
+    next() {
+      if (++progress === NOTES_TO_DOUBLE[level]) {
+        level++
+        progress = 0
+      }
+      return 2 ** level
+    },
+    drop() {
+      level = Math.max(0, level - 1)
+      progress = 0
+    },
+  }
+}
+
+export function scoreNotes(notes: PlayNote[], timeline: PlayTimeline | undefined): ScoredNote[] {
+  const played = scoreMultiplier()
+  const perfect = scoreMultiplier()
+  const breaks = [...(timeline?.bombHits ?? []), ...(timeline?.wallHits ?? [])].sort((a, b) => a - b)
+  let broken = 0
+  return notes.map((note) => {
+    for (; breaks[broken] <= (note.time ?? 0); broken++) played.drop()
+    if (!isHit(note)) played.drop()
+    return { note, score: isHit(note) ? cutPoints(note) * played.next() : 0, best: BEST_CUT * perfect.next() }
+  })
+}
+
+export function scoredAccuracy(scored: ScoredNote[]): number | null {
+  return scored.length ? scored.reduce((sum, { score }) => sum + score, 0) / scored.reduce((sum, { best }) => sum + best, 0) : null
+}
+
 export function pointsGained({ note, other }: NotePair): number {
   return cutPoints(note) - cutPoints(other)
 }
@@ -69,10 +109,6 @@ export function inSection({ time = 0 }: PlayNote, section: Section | null): bool
 
 function offsetAlong({ direction, swing }: PlayNote, signs: number[]): number | undefined {
   return swing && signs[direction] ? swing.offset * signs[direction] : undefined
-}
-
-export function rightwardOffset(note: PlayNote): number | undefined {
-  return offsetAlong(note, RIGHTWARD)
 }
 
 export function swingMissing(notes: PlayNote[]): boolean {
@@ -94,7 +130,7 @@ export function averageCut(notes: PlayNote[], offset = averageOf(notes, ({ swing
 }
 
 export function leanOf(notes: PlayNote[]): { lean: number | null; sideways: boolean } {
-  const rightward = averageOf(notes, rightwardOffset)
+  const rightward = averageOf(notes, (note) => offsetAlong(note, RIGHTWARD))
   return { lean: rightward ?? averageOf(notes, (note) => offsetAlong(note, UPWARD)), sideways: rightward == null }
 }
 

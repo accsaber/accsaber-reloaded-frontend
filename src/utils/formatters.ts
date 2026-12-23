@@ -73,8 +73,9 @@ export function formatSigned(
 ): string {
   if (value == null || !Number.isFinite(value)) return fallback
   const rounded = formatFixed(Math.abs(value), decimals)
+  if (!Number(value.toFixed(decimals))) return rounded
   if (value > 0) return `+${rounded}`
-  return value < 0 ? `-${rounded}` : rounded
+  return `-${rounded}`
 }
 
 export function formatAccuracy(value: number | null | undefined, digits = 2): string {

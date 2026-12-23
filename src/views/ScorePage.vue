@@ -13,7 +13,7 @@ import { tokenMs } from '@/utils/themeTokens'
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import AttemptList from './score/AttemptList.vue'
 import AttemptSummary from './score/AttemptSummary.vue'
-import CenterPoints from './score/CenterPoints.vue'
+import CutPoints from './score/CutPoints.vue'
 import { inSection, isAt, SWING_MISSING, type GridPosition } from './score/cuts'
 import HandGrid from './score/HandGrid.vue'
 import ReplayPlayer, { type ReplayStart } from './score/ReplayPlayer.vue'
@@ -136,7 +136,7 @@ watch(map, () => {
             </Transition>
             <ScoreTimeline v-model:tab="tab" v-model:section="section" :attempts="attempts" :selected="selected" :previewed="previewedAttempt" :ap-of="apOf" :ap-at="apAt"
               :playhead="replayStart && replayTime"
-              :play="play" :notes="notes" :section-notes="sectionNotes" :pairs="pairs" :rivals="rivals" :rival="rival" :rival-play="rivalPlay" :rival-notes="rivalNotes"
+              :play="play" :notes="notes" :section-notes="sectionNotes" :rivals="rivals" :rival="rival" :rival-play="rivalPlay" :rival-notes="rivalNotes"
               :loading="loading || (playLoading && !play)" :refreshing="playLoading" :watchable="watchable" :missing="cutsMissing" :error="playError ?? (tab === 'versus' ? rivalError : null)" @select="select"
               @update:rival="rivalDate = $event" @watch="replayStart = { time: $event }" />
           </div>
@@ -152,7 +152,7 @@ watch(map, () => {
                   <HandGrid v-for="hand in [0, 1]" :key="hand" :hand="hand" :notes="sectionNotes" :pairs="gridPairs"
                     :picked="picked" @pick="togglePick" @preview="preview" />
                   <SwingDirections :notes="sectionNotes" :position="previewed ?? position" />
-                  <CenterPoints :notes="pickedNotes" />
+                  <CutPoints :notes="pickedNotes" :counts="section || picked ? undefined : play?.cuts" />
                 </div>
               </div>
             </Transition>

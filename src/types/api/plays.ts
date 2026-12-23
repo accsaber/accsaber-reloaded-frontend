@@ -79,10 +79,16 @@ export interface PlayTimeline {
   pauses?: { time: number; duration: number }[]
 }
 
+export interface PlayCutCount {
+  points: number
+  left: number
+  right: number
+  streak?: number
+}
+
 export interface PlayDetailResponse {
   play: PlayResponse
   cells: PlayCell[]
-  leftCenters: number[]
-  rightCenters: number[]
+  cuts: PlayCutCount[]
   timeline?: PlayTimeline
 }

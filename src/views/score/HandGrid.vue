@@ -27,7 +27,7 @@ function valueOf(notes: PlayNote[], pairs: NotePair[] | null, decimals: number) 
   if (!pairs) return { text: formatFixed(averageOf(notes), decimals) }
   const gain = gainOf(pairs)
   const rounded = gain == null ? 0 : Number(gain.toFixed(decimals))
-  return { text: formatSigned(gain == null ? null : rounded, decimals), better: rounded > 0, worse: rounded < 0 }
+  return { text: formatSigned(gain, decimals), better: rounded > 0, worse: rounded < 0 }
 }
 
 const handNotes = computed(() => props.notes.filter((note) => note.hand === props.hand))
