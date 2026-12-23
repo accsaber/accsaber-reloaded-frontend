@@ -99,7 +99,7 @@ const PLUGIN_ROWS: WikiCompareRow[] = [
           <td>It just needs a minute</td>
           <td>
             Sometimes you just have to wait a little while. If it is still missing after an hour, please let us
-            know in the Discord and we'll help you out.
+            know in the Discord and we'll help you out!
           </td>
         </tr>
       </tbody>
