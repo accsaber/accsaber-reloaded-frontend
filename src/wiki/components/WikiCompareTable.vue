@@ -68,6 +68,10 @@ defineProps<{
   text-align: center;
 }
 
+.compare th.compare__col {
+  overflow-wrap: anywhere;
+}
+
 .compare th.compare__label {
   font-size: var(--text-body);
   font-weight: 500;

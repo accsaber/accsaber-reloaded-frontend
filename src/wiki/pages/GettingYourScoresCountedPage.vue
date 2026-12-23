@@ -11,6 +11,9 @@ const PLUGIN_ROWS: WikiCompareRow[] = [
   { label: 'Failed and quit runs still give XP', values: [false, true] },
   { label: 'Attempts tracked in your play stats', values: [false, true] },
   { label: 'Wall hits and pauses on your scores', values: ['BeatLeader only', true] },
+  { label: 'Watching your replays on the site', values: ['Links only', true] },
+  { label: 'Accuracy, timing and swings of every block down to the finest detail', values: [false, true] },
+  { label: 'Comparing two attempts block by block', values: [false, true] },
   { label: 'In-game campaigns, leaderboards and missions', values: [false, true] },
 ]
 </script>
@@ -47,10 +50,10 @@ const PLUGIN_ROWS: WikiCompareRow[] = [
     <WikiHeading id="the-plugin">What the plugin adds</WikiHeading>
     <p>
       Alongside finished plays like BeatLeader and ScoreSaber, the AccSaber plugin reports every
-      attempt including runs you failed, quit or restarted as long as you got through at least 75%
-      of the map. Those attempts never change your leaderboard rank but they count for your XP,
-      missions, milestones and play stats. The plugin (PC) also has campaigns in-game where you can
-      browse them, track your progress and play missions.
+      attempt including runs you failed, quit or restarted. Those attempts never change your
+      leaderboard rank but they count for your play stats, and for your XP, missions and milestones
+      as long as you got through at least 75% of the map. The plugin (PC) also has campaigns in-game
+      where you can browse them, track your progress and play missions.
     </p>
     <WikiCompareTable :columns="PLUGIN_COLUMNS" :rows="PLUGIN_ROWS" />
 
@@ -89,7 +92,7 @@ const PLUGIN_ROWS: WikiCompareRow[] = [
           <td>Something in your setup blocked it</td>
           <td>
             Practice mode, another mod disabling score submission or quitting before 75% of the map
-            (on the plugin) all stop a play from being sent.
+            (on the plugin) all stop a play from counting.
           </td>
         </tr>
         <tr>

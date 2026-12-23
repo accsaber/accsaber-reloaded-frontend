@@ -33,7 +33,9 @@ const HISTORY_LABELS = [
   ['Current PB', 'The play your AP comes from right now.'],
   ['Previous PB', 'It was your best until you beat it.'],
   ['Worse attempt', "You finished the map and didn't beat your best."],
-  ['Quit early', "You didn't reach the end of the map."],
+  ['Finished', "You finished the map but it didn't count for the leaderboard, like with a banned modifier."],
+  ['Quit, Restarted or Failed', "You didn't reach the end of the map, and the time next to it is where you stopped."],
+  ['Quit early', 'Same thing but from an older play or an older version of the plugin.'],
   ['Reweighted', "The map's complexity changed so the play's AP was recalculated."],
   ['XP recomputed', "The XP formula changed so the play's XP was recalculated."],
   ['Merged account', 'The play is from an account that was merged into yours.'],
@@ -106,6 +108,11 @@ const HISTORY_LABELS = [
       default, turn on Disable incomplete submissions in its leaderboard settings if you'd rather
       not.
     </p>
+    <p>
+      XP, milestones and missions need at least 75% of the map. Anything you stopped before that
+      is only visible to you, and you can change it with Unfinished plays in your
+      <RouterLink to="/settings">settings</RouterLink>.
+    </p>
 
     <WikiHeading id="legend">Labels</WikiHeading>
     <p>
@@ -128,8 +135,8 @@ const HISTORY_LABELS = [
 
     <WikiHeading id="rank-drift">Rank when set</WikiHeading>
     <p>
-      We save the rank a play had the day you set it, and you'll see it as set as #N in the score
-      details if it's changed since. People beat your score, scores above yours get beaten, a map
+      We save the rank a play had the day you set it, and you'll see it as #N when set on the score
+      page if it's changed since. People beat your score, scores above yours get beaten, a map
       leaves the ranked pool...
     </p>
   </WikiProse>

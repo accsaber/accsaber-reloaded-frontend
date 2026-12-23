@@ -101,7 +101,7 @@
   .wiki-prose :deep(th),
   .wiki-prose :deep(td) {
     padding: var(--space-sm) var(--space-xs);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 </style>
