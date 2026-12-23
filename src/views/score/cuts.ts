@@ -8,7 +8,7 @@ export const COLUMNS = [0, 1, 2, 3]
 export const DIRECTION_TURNS = [180, 0, 90, 270, 135, 225, 45, 315, 0]
 export const DOT = 8
 export const MOST_CENTER = 15
-export const SWING_MISSING = 'Data missing, using an outdated version of the plugin'
+export const SWING_MISSING = 'Data missing, used an outdated version of the AccSaber plugin.'
 
 const BEST_CUT = 115
 const ACCURACY_DECIMALS = 5
