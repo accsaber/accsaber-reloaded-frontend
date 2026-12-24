@@ -1,6 +1,7 @@
 import type { PlayNote, PlayTimeline } from '@/types/api/plays'
 import { MISTAKES, type MistakeKey } from '@/utils/attempts'
 import { formatChartDuration } from '@/utils/chartMetadata'
+import { formatDuration } from '@/utils/formatters'
 import { HAND_TOKENS, HANDS, type Section } from './cuts'
 
 export const AXIS_WIDTH = 56
@@ -18,8 +19,10 @@ export interface TimelineLine {
   points: TimelinePoint[]
 }
 
+export type MarkKey = MistakeKey | 'pauses'
+
 export interface TimelineMark {
-  key: MistakeKey
+  key: MarkKey
   time: number
   token: string
   label: string
@@ -27,8 +30,8 @@ export interface TimelineMark {
 
 const NAMES = Object.fromEntries(MISTAKES.map(({ key, one }) => [key, one])) as Record<MistakeKey, string>
 
-function toMark(key: MistakeKey, time: number, whose?: string, hand?: number): TimelineMark {
-  const text = hand == null ? NAMES[key] : `${HANDS[hand].toLowerCase()} ${NAMES[key]}`
+function toMark(key: MarkKey, time: number, name: string, whose?: string, hand?: number): TimelineMark {
+  const text = hand == null ? name : `${HANDS[hand].toLowerCase()} ${name}`
   return {
     key,
     time,
@@ -39,9 +42,14 @@ function toMark(key: MistakeKey, time: number, whose?: string, hand?: number): T
 
 export function marksOf(notes: PlayNote[], timeline: PlayTimeline | undefined, whose?: string): TimelineMark[] {
   return [
-    ...notes.flatMap(({ type, time, hand }) =>
-      type === 'normal' || time == null ? [] : toMark(type === 'miss' ? 'misses' : 'badCuts', time, whose, hand)),
-    ...(['bombHits', 'wallHits'] as const).flatMap((key) => (timeline?.[key] ?? []).map((time) => toMark(key, time, whose))),
+    ...notes.flatMap(({ type, time, hand }) => {
+      if (type === 'normal' || time == null) return []
+      const key = type === 'miss' ? 'misses' : 'badCuts'
+      return toMark(key, time, NAMES[key], whose, hand)
+    }),
+    ...(['bombHits', 'wallHits'] as const).flatMap((key) => (timeline?.[key] ?? []).map((time) => toMark(key, time, NAMES[key], whose))),
+    ...(timeline?.pauses ?? []).map(({ time, duration }) =>
+      toMark('pauses', time, `paused for ${formatDuration(Math.ceil(duration) * 1000, { seconds: true })}`, whose)),
   ]
 }
 

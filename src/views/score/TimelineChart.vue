@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { chartAnimationDuration, readChartTheme, useLineChart } from '@/composables/useLineChart'
 import { useThemeStore } from '@/stores/theme'
-import type { MistakeKey } from '@/utils/attempts'
 import { clamp } from '@/utils/math'
 import { cssToken } from '@/utils/themeTokens'
 import type { Chart, ChartConfiguration, LineElement } from 'chart.js'
 import { ref, watch } from 'vue'
 import type { Section } from './cuts'
-import { AXIS_END, AXIS_WIDTH, formatSongTime, type TimelineLine, type TimelineMark, type TimelinePoint } from './timeline'
+import { AXIS_END, AXIS_WIDTH, formatSongTime, type MarkKey, type TimelineLine, type TimelineMark, type TimelinePoint } from './timeline'
 
 const props = defineProps<{
   lines: TimelineLine[]
@@ -22,11 +21,12 @@ const MOST_TICKS = 8
 const HALO = 6
 const ICON_LINE = 2
 
-const ICONS: Record<MistakeKey, string> = {
+const ICONS: Record<MarkKey, string> = {
   misses: 'M-4-4L4 4M4-4L-4 4',
   badCuts: 'M-4 5L4-5',
   bombHits: 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M0-6V6M-6 0H6M-4-4L4 4M4-4L-4 4',
   wallHits: 'M-2-6H2V6H-2Z',
+  pauses: 'M-5-5H-3V5H-5ZM3-5H5V5H3Z',
 }
 
 const themeStore = useThemeStore()
