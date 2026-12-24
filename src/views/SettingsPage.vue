@@ -24,6 +24,7 @@ import AuthorizedAppsSection from './settings/AuthorizedAppsSection.vue'
 import BlockedUsersSection from './settings/BlockedUsersSection.vue'
 import ConnectionsSection from './settings/ConnectionsSection.vue'
 import NotificationSettingsSection from './settings/NotificationSettingsSection.vue'
+import RedeemCodeSection from './settings/RedeemCodeSection.vue'
 import ScoreFieldEditor from './settings/ScoreFieldEditor.vue'
 import SettingsPicker from './settings/SettingsPicker.vue'
 import ThemeCatalog from './settings/ThemeCatalog.vue'
@@ -33,7 +34,7 @@ usePageMeta({
   description: 'Manage appearance, account, and linked accounts.',
 })
 
-type SectionKey = 'appearance' | 'notifications' | 'privacy' | 'clans' | 'account'
+type SectionKey = 'appearance' | 'notifications' | 'privacy' | 'clans' | 'redeem' | 'account'
 
 const authStore = useAuthStore()
 const settingsStore = useSettingsStore()
@@ -69,6 +70,7 @@ const sections = computed(() => [
   { key: 'notifications' as const, label: 'Notifications', requiresLogin: !isLoggedIn.value },
   { key: 'privacy' as const, label: 'Privacy', requiresLogin: !isLoggedIn.value },
   { key: 'clans' as const, label: 'Clans', requiresLogin: !isLoggedIn.value },
+  { key: 'redeem' as const, label: 'Redeem Code', requiresLogin: !isLoggedIn.value },
   { key: 'account' as const, label: 'Account', requiresLogin: !canAccessAccount.value },
 ])
 
@@ -344,6 +346,10 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
           </section>
         </template>
 
+        <template v-else-if="activeSection === 'redeem' && isLoggedIn">
+          <RedeemCodeSection />
+        </template>
+
         <template v-else-if="activeSection === 'account' && canAccessAccount">
           <section class="settings-card">
             <header class="settings-card__header">
@@ -515,8 +521,7 @@ watch([activeSection, () => authStore.userId], fetchSyncSettings, { immediate: t
   .settings__nav {
     position: static;
     flex-direction: row;
-    overflow-x: auto;
-    padding-bottom: var(--space-xs);
+    flex-wrap: wrap;
   }
 
   .settings__nav-indicator {

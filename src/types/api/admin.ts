@@ -1,4 +1,5 @@
 import type { BatchStatus, Difficulty, MapVoteAction, StaffRole, StaffUserStatus, VoteType } from '../enums'
+import type { MilestoneRewardResponse } from './milestones'
 
 export interface CreateStaffUserRequest {
   username?: string
@@ -113,6 +114,29 @@ export type MilestoneProgressModel = 'LINEAR' | 'CURVE' | 'LOG'
 export interface MilestoneRewardRequest {
   itemId: string
   quantity: number
+}
+
+export interface RedeemCodeRequest {
+  code: string
+  rewards: MilestoneRewardRequest[]
+  startsAt?: string
+  endsAt?: string
+}
+
+export interface RedeemCodeResponse {
+  id: string
+  code: string
+  active: boolean
+  rewards: MilestoneRewardResponse[]
+  redemptions: number
+  startsAt?: string
+  endsAt?: string
+  createdAt: string
+}
+
+export interface RedemptionResponse {
+  player: PlayerRef
+  redeemedAt: string
 }
 
 export interface CreateMilestoneRequest {

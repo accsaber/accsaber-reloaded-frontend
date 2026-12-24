@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { parseApiError } from '@/api/client'
 import BaseModal from '@/components/common/BaseModal.vue'
 import DataTable from '@/components/common/DataTable.vue'
 import PaginationControls from '@/components/common/PaginationControls.vue'
 import UserChip from '@/components/domain/UserChip.vue'
+import { useModalPages } from '@/composables/useModalPages'
 import type { MissionContributorResponse, MissionResponse } from '@/types/api/missions'
 import type { TableColumn, UserRefDisplay } from '@/types/display'
 import type { Page, PaginationParams } from '@/types/pagination'
 import { missionUnitLabel } from '@/utils/missions'
 import { getRankClass } from '@/utils/ranking'
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 
 const props = defineProps<{
   mission: MissionResponse
@@ -23,13 +23,12 @@ const emit = defineEmits<{
 
 const PAGE_SIZE = 10
 
-const pageData = ref<Page<MissionContributorResponse> | null>(null)
-const page = ref(1)
-const loading = ref(false)
-const error = ref<string | null>(null)
+const { items, page, totalPages, loading, refreshing, error } = useModalPages(
+  (params) => props.loadPage(props.mission.id, params),
+  { size: PAGE_SIZE, total: props.mission.contributors ?? 0, errorText: 'Could not load contributors' },
+)
 
 const paid = computed(() => props.mission.status === 'completed')
-const totalPages = computed(() => pageData.value?.totalPages ?? Math.ceil((props.mission.contributors ?? 0) / PAGE_SIZE))
 
 const columns = computed<TableColumn[]>(() => [
   { key: 'rank', label: 'Rank', align: 'right', mono: true, width: '72px' },
@@ -39,37 +38,13 @@ const columns = computed<TableColumn[]>(() => [
 ])
 
 const rows = computed(() =>
-  (pageData.value?.content ?? []).map((row) => ({
+  items.value.map((row) => ({
     id: row.player.id,
     rank: row.rank,
     player: row.player,
     status: row.rewardedAt != null ? 'Rewarded' : 'Pending',
     amount: missionUnitLabel(props.mission.type, row.contribution),
   })),
-)
-
-let request = 0
-
-async function load(missionId: string, target: number) {
-  const current = ++request
-  loading.value = true
-  error.value = null
-  try {
-    const next = await props.loadPage(missionId, { page: target - 1, size: PAGE_SIZE })
-    if (current === request) pageData.value = next
-  } catch (err) {
-    if (current !== request) return
-    pageData.value = null
-    error.value = parseApiError(err, 'Could not load contributors').message
-  } finally {
-    if (current === request) loading.value = false
-  }
-}
-
-watch(
-  () => [props.mission.id, page.value] as const,
-  ([id, target]) => load(id, target),
-  { immediate: true },
 )
 </script>
 
@@ -81,8 +56,8 @@ watch(
       class="contrib__table"
       :columns="columns"
       :rows="rows"
-      :loading="loading && !pageData"
-      :refreshing="loading && !!pageData"
+      :loading="loading"
+      :refreshing="refreshing"
       :loading-rows="PAGE_SIZE"
       row-key="id"
       empty-message="Nobody has contributed yet"

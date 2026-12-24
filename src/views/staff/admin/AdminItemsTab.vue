@@ -8,6 +8,7 @@ const TABS: AdminSubTab[] = [
   { key: 'unusual', label: 'Unusual FX', load: () => import('./items/UnusualEffectsListTab.vue') },
   { key: 'crates', label: 'Crates', load: () => import('./items/CratesListTab.vue') },
   { key: 'award', label: 'Award', load: () => import('./items/AwardItemTab.vue') },
+  { key: 'codes', label: 'Codes', load: () => import('./items/RedeemCodesTab.vue') },
 ]
 </script>
 

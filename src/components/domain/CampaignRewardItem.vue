@@ -7,7 +7,7 @@ import { computed } from 'vue'
 
 const props = defineProps<{
   name: string
-  quantity: number
+  quantity?: number
   item?: ItemResponse | null
 }>()
 
@@ -32,7 +32,7 @@ const initial = computed(() => displayName.value.charAt(0).toUpperCase())
       <span v-if="typeLabel" class="reward-item__type">{{ typeLabel }}</span>
     </span>
 
-    <span class="reward-item__qty">x{{ quantity }}</span>
+    <span v-if="quantity != null" class="reward-item__qty">x{{ quantity }}</span>
 
     <slot name="action" />
   </div>

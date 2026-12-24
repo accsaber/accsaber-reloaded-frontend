@@ -14,7 +14,7 @@ import MilestoneBadge from '@/components/domain/MilestoneBadge.vue'
 import MilestoneHolderTooltip from '@/components/domain/MilestoneHolderTooltip.vue'
 import MilestoneScore from '@/components/domain/MilestoneScore.vue'
 import ProgressStat from '@/components/domain/ProgressStat.vue'
-import MilestoneRewards from '@/views/milestones/MilestoneRewards.vue'
+import RewardList from '@/components/domain/RewardList.vue'
 import type { MilestoneCompletionResponse, MilestoneSetResponse } from '@/types/api/milestones'
 import { tierColor } from '@/utils/constants'
 import { formatFullDate, formatPercent } from '@/utils/formatters'
@@ -81,7 +81,7 @@ const progress = computed(() => (done.value ? 1 : (props.milestone?.userNormaliz
           </p>
 
           <MilestoneScore :milestone="milestone" />
-          <MilestoneRewards :rewards="milestone.rewards ?? []" />
+          <RewardList :rewards="milestone.rewards ?? []" />
           <slot name="actions" />
         </template>
 
@@ -94,7 +94,7 @@ const progress = computed(() => (done.value ? 1 : (props.milestone?.userNormaliz
             :value="loggedIn ? setStats.completed : setStats.total"
             :ratio="loggedIn ? setStats.completed / setStats.total : null"
             :note="set.setBonusXp > 0 ? `+${set.setBonusXp.toLocaleString()} XP for finishing the set` : undefined" />
-          <MilestoneRewards :rewards="set.rewards ?? []" label="Set Reward" ceremonial />
+          <RewardList :rewards="set.rewards ?? []" label="Set Reward" ceremonial />
         </template>
 
         <template v-else>

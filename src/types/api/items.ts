@@ -23,6 +23,7 @@ export type ItemSource =
   | 'manual'
   | 'crate_drop'
   | 'supporter_tier'
+  | 'redeem_code'
 
 export type KnownItemTypeKey =
   | 'badge'

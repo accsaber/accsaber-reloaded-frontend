@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useId } from 'vue'
+
 defineOptions({ inheritAttrs: false })
 
 defineProps<{
@@ -13,12 +15,14 @@ defineProps<{
 defineEmits<{
   'update:modelValue': [value: string | number]
 }>()
+
+const id = useId()
 </script>
 
 <template>
   <div class="base-input" :class="{ 'base-input--error': error, 'base-input--disabled': disabled }">
-    <label v-if="label" class="field-label">{{ label }}</label>
-    <input class="base-input__field" v-bind="$attrs" :type="type ?? 'text'" :value="modelValue"
+    <label v-if="label" class="field-label" :for="id">{{ label }}</label>
+    <input :id="id" class="base-input__field" v-bind="$attrs" :type="type ?? 'text'" :value="modelValue"
       :placeholder="placeholder" :disabled="disabled"
       @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)" />
     <span v-if="error" class="base-input__error">{{ error }}</span>

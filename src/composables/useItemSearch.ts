@@ -3,7 +3,7 @@ import type { ItemResponse } from '@/types/api/items'
 import { RARITY_ORDER, asUserItem } from '@/utils/items'
 import { computed, onMounted, ref, watch } from 'vue'
 
-const PAGE_SIZE = 20
+export const ITEM_PAGE_SIZE = 20
 
 function compareItems(a: ItemResponse, b: ItemResponse): number {
   const r = RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity)
@@ -27,11 +27,11 @@ export function useItemSearch(load: () => Promise<ItemResponse[]>, accept: (item
     return [...matched].sort(compareItems)
   })
 
-  const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)))
+  const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / ITEM_PAGE_SIZE)))
 
   const paged = computed(() => {
-    const start = (page.value - 1) * PAGE_SIZE
-    return filtered.value.slice(start, start + PAGE_SIZE).map((item) => asUserItem(item))
+    const start = (page.value - 1) * ITEM_PAGE_SIZE
+    return filtered.value.slice(start, start + ITEM_PAGE_SIZE).map((item) => asUserItem(item))
   })
 
   watch(search, () => {

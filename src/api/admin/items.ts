@@ -1,3 +1,4 @@
+import type { RedeemCodeRequest, RedeemCodeResponse, RedemptionResponse } from '@/types/api/admin'
 import type {
   AdminItemListParams,
   AdminItemTypeListParams,
@@ -12,6 +13,7 @@ import type {
   UpdateItemTypeRequest,
   UserItemResponse,
 } from '@/types/api/items'
+import type { Page, PaginationParams } from '@/types/pagination'
 import { del, get, patch, post, postMultipart } from '../client'
 import { buildQuery } from '../utils'
 
@@ -83,4 +85,24 @@ export function patchAdminItemModifier(
 
 export function awardItem(req: AwardItemRequest): Promise<UserItemResponse> {
   return post<UserItemResponse>('/admin/items/award', req)
+}
+
+export function getRedeemCodes(): Promise<RedeemCodeResponse[]> {
+  return get<RedeemCodeResponse[]>('/admin/redeem-codes')
+}
+
+export function getRedemptions(id: string, params: PaginationParams): Promise<Page<RedemptionResponse>> {
+  return get<Page<RedemptionResponse>>(`/admin/redeem-codes/${id}/redemptions${buildQuery(params)}`)
+}
+
+export function createRedeemCode(req: RedeemCodeRequest): Promise<RedeemCodeResponse> {
+  return post<RedeemCodeResponse>('/admin/redeem-codes', req)
+}
+
+export function updateRedeemCode(id: string, req: RedeemCodeRequest): Promise<RedeemCodeResponse> {
+  return patch<RedeemCodeResponse>(`/admin/redeem-codes/${id}`, req)
+}
+
+export function setRedeemCodeActive(id: string, active: boolean): Promise<RedeemCodeResponse> {
+  return patch<RedeemCodeResponse>(`/admin/redeem-codes/${id}/active${buildQuery({ active })}`)
 }

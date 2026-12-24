@@ -215,6 +215,7 @@ const sourceLabel = computed(() => {
     case 'manual': return 'Awarded by staff'
     case 'crate_drop': return 'Opened from a crate'
     case 'supporter_tier': return 'Given for supporting'
+    case 'redeem_code': return 'Redeemed with a code'
     default: return 'Awarded'
   }
 })

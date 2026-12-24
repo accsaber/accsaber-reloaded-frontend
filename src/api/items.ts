@@ -17,6 +17,7 @@ import type {
   UserItemListParams,
   UserItemResponse,
 } from '@/types/api/items'
+import type { MilestoneRewardResponse } from '@/types/api/milestones'
 import type { Page } from '@/types/pagination'
 import { get, getFile, post, type DownloadedFile } from './client'
 import { buildQuery } from './utils'
@@ -87,6 +88,10 @@ export function disintegrateItems(
   entries: DisintegrateEntryRequest[],
 ): Promise<DisintegrationResponse> {
   return post<DisintegrationResponse>('/users/me/items/disintegrate', { entries })
+}
+
+export function redeemCode(code: string): Promise<MilestoneRewardResponse[]> {
+  return post<MilestoneRewardResponse[]>('/users/me/items/redeem', { code })
 }
 
 export function downloadUserItemFile(linkId: string): Promise<DownloadedFile> {
