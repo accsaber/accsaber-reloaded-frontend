@@ -38,6 +38,7 @@ export function useScorePage() {
   const playLoading = ref(false)
   const playError = ref<string | null>(null)
   const section = ref<Section | null>(null)
+  const unscoredPublic = ref<boolean | null>(null)
 
   const rivalDate = ref('')
   const rivalPlay = shallowRef<PlayDetailResponse | null>(null)
@@ -100,6 +101,7 @@ export function useScorePage() {
     scores.value = []
     plays.value = []
     section.value = null
+    unscoredPublic.value = null
     rivalDate.value = ''
     rivalPlay.value = null
     rivalNotes.value = []
@@ -205,6 +207,14 @@ export function useScorePage() {
     }
   }
 
+  async function checkUnscored(attemptPlay: PlayResponse | undefined) {
+    if (!attemptPlay?.hasReplay || attemptPlay.scored || unscoredPublic.value !== null) return
+    const request = pageRequest
+    const { isPlayPublic } = await import('@/api/users')
+    const open = await isPlayPublic(player.value!.id, attemptPlay.endedAt).catch(() => null)
+    if (request === pageRequest) unscoredPublic.value = open
+  }
+
   async function downloadReplay() {
     const endedAt = selected.value?.play?.endedAt
     if (!player.value || !endedAt) return
@@ -232,6 +242,7 @@ export function useScorePage() {
     { immediate: true },
   )
   watch(() => selected.value?.play?.endedAt, loadPlay)
+  watch(() => selected.value?.play, checkUnscored)
   watch(() => categoryStore.byCode.get(category.value)?.scoreCurve?.id, async (id) => {
     curve.value = null
     if (!id) return
@@ -243,7 +254,7 @@ export function useScorePage() {
   return {
     map, difficulty, player, level, equipped, category, loading, failed, attemptsError,
     attempts, best, selected, select, apOf, apAt,
-    play, notes, playLoading, playError, section, sectionNotes,
+    play, notes, playLoading, playError, section, sectionNotes, unscoredPublic,
     rivals, rival, rivalDate, rivalPlay, rivalNotes, rivalError, pairs, loadRival,
     downloadingReplay, replayError, downloadReplay,
   }

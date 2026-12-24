@@ -16,6 +16,7 @@ const props = defineProps<{
   play: PlayDetailResponse | null
   replays: ResolvedReplay[]
   embedded?: ResolvedReplay
+  unwatchable: string
   watching: boolean
   downloading: boolean
   downloadError: string | null
@@ -106,20 +107,17 @@ const facts = computed(() => {
     </div>
 
     <div class="summary__replays">
-      <Transition name="collapse">
-        <div v-if="embedded" class="collapsible">
-          <div>
-            <BaseButton class="summary__watch" variant="primary" @click="emit('watch')">
-              <img :src="embedded.icon" alt="" width="20" height="20" decoding="async" />
-              {{ watching ? 'Close Replay' : 'Watch Replay' }}
-            </BaseButton>
-            <div class="or-divider">Or</div>
-          </div>
-        </div>
-      </Transition>
+      <div class="summary__embed">
+        <BaseButton class="summary__watch" variant="primary" :disabled="!embedded" @click="emit('watch')">
+          <img v-if="embedded" :src="embedded.icon" alt="" width="20" height="20" decoding="async" />
+          {{ watching && embedded ? 'Close Replay' : 'Watch Replay' }}
+        </BaseButton>
+        <HintTooltip :text="unwatchable" align="end" />
+      </div>
       <Transition name="collapse">
         <div v-if="replays.length || attempt?.play?.hasReplay" class="collapsible">
           <div>
+            <div class="or-divider">Or</div>
             <div class="summary__links">
               <BaseButton v-for="replay in replays" :key="replay.provider" size="sm" :href="replay.url">
                 <img :src="replay.icon" alt="" width="16" height="16" loading="lazy" decoding="async" />
@@ -210,8 +208,14 @@ const facts = computed(() => {
   align-self: center;
 }
 
+.summary__embed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 .summary__watch {
-  width: 100%;
+  flex: 1;
 }
 
 .summary__links {

@@ -4,6 +4,7 @@ import DifficultyBadge from '@/components/domain/DifficultyBadge.vue'
 import MapHero from '@/components/domain/MapHero.vue'
 import { useAppearance } from '@/composables/useAppearance'
 import { usePageMeta } from '@/composables/usePageMeta'
+import { useAuthStore } from '@/stores/auth'
 import { useCategoryStore } from '@/stores/categories'
 import type { Attempt } from '@/utils/attempts'
 import { buildDifficultyRoute } from '@/utils/mapRoute'
@@ -22,24 +23,34 @@ import ScoreTimeline, { type ScoreTab } from './score/ScoreTimeline.vue'
 import SwingDirections from './score/SwingDirections.vue'
 import { useScorePage } from './score/useScorePage'
 
+const authStore = useAuthStore()
 const categoryStore = useCategoryStore()
 const { primaryReplayService, fallbackReplayService } = useAppearance()
 
 const {
   map, difficulty, player, level, equipped, category, loading, failed, attemptsError,
   attempts, best, selected, select, apOf, apAt,
-  play, notes, playLoading, playError, section, sectionNotes,
+  play, notes, playLoading, playError, section, sectionNotes, unscoredPublic,
   rivals, rival, rivalDate, rivalPlay, rivalNotes, rivalError, pairs, loadRival,
   downloadingReplay, replayError, downloadReplay,
 } = useScorePage()
 
-const watchable = computed(() => !!selected.value?.play?.hasReplay && selected.value.play.scored)
+const watchable = computed(() => {
+  const attemptPlay = selected.value?.play
+  return !!attemptPlay?.hasReplay && (attemptPlay.scored || !!unscoredPublic.value)
+})
 const replays = computed(() => {
   const { score, play: attemptPlay } = selected.value ?? {}
   const ownPlay = watchable.value ? { userId: player.value!.id, endedAt: attemptPlay!.endedAt } : undefined
   return resolveReplayChain({ ...score, ownPlay }, primaryReplayService.value, fallbackReplayService.value)
 })
 const embedded = computed(() => (watchable.value ? replays.value.find(isEmbeddable) : undefined))
+const unwatchable = computed(() => {
+  if (!selected.value || embedded.value) return ''
+  if (!selected.value.play?.hasReplay) return 'No replay was saved'
+  if (unscoredPublic.value !== false) return ''
+  return player.value?.id === authStore.userId ? 'Set Unfinished plays to public in Settings to watch this' : 'This replay is private'
+})
 const replayStart = shallowRef<ReplayStart | null>(null)
 const replayTime = ref<number | null>(null)
 const replayPlayer = ref<InstanceType<typeof ReplayPlayer> | null>(null)
@@ -126,7 +137,7 @@ watch(map, () => {
 
         <div class="score-page__attempt">
           <AttemptSummary :attempt="selected" :best="best" :ap="selected ? apOf(selected) : null" :play="play"
-            :replays="replays" :embedded="embedded" :watching="!!replayStart" @watch="replayStart = replayStart ? null : { time: 0 }"
+            :replays="replays" :embedded="embedded" :unwatchable="unwatchable" :watching="!!replayStart" @watch="replayStart = replayStart ? null : { time: 0 }"
             :downloading="downloadingReplay" :download-error="replayError" @download="downloadReplay" />
           <div>
             <Transition name="collapse" @after-enter="replayPlayer?.show()">

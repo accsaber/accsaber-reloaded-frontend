@@ -21,7 +21,7 @@ import type {
   UserScoresParams,
 } from '@/types/api/users'
 import type { Page } from '@/types/pagination'
-import { get, getFile, patch, put, type DownloadedFile } from './client'
+import { ApiError, get, getFile, getLoggedOut, patch, put, type DownloadedFile } from './client'
 import { buildQuery } from './utils'
 
 export function getUser(userId: string): Promise<UserResponse> {
@@ -117,6 +117,16 @@ export function getUserPlays(userId: string, params?: PlayListParams): Promise<P
 
 export function getUserPlay(userId: string, endedAt: string): Promise<PlayDetailResponse> {
   return get<PlayDetailResponse>(`/users/${userId}/plays/${endedAt}`)
+}
+
+export async function isPlayPublic(userId: string, endedAt: string): Promise<boolean> {
+  try {
+    const { play } = await getLoggedOut<PlayDetailResponse>(`/users/${userId}/plays/${endedAt}`)
+    return play.endedAt === endedAt
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return false
+    throw err
+  }
 }
 
 export function getUserPlayNotes(userId: string, endedAt: string): Promise<PlayNote[]> {

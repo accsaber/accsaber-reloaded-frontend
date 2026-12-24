@@ -331,6 +331,12 @@ export function get<T>(path: string): Promise<T> {
   return promise
 }
 
+export async function getLoggedOut<T>(path: string): Promise<T> {
+  const { res, parsed } = await executeFetch<T>('GET', path, undefined, null)
+  if (!res.ok) throw new ApiError(res.status, await res.text())
+  return parsed as T
+}
+
 export function post<T>(path: string, body?: unknown): Promise<T> {
   return request<T>('POST', path, body)
 }
