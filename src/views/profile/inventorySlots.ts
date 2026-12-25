@@ -26,7 +26,3 @@ export const LOOK_TYPES: ReadonlySet<ItemTypeKey> = new Set([
   'title',
   'profile_thumbnail_background',
 ])
-
-export function slotForType(typeKey: ItemTypeKey): string {
-  return INVENTORY_SLOTS.find((s) => s.types.includes(typeKey))?.key ?? ALL_SLOT
-}

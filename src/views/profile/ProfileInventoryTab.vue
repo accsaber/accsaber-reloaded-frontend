@@ -51,7 +51,7 @@ import { ESSENCE_GLYPH, formatEssence, formatEssenceAmount } from '@/utils/essen
 import { buildEffectLayers } from '@/utils/cosmetics/effectLayers'
 import { readThemeValue } from '@/utils/cosmetics/readers'
 import { resolveItemVariant } from '@/utils/items'
-import { ALL_SLOT, INVENTORY_SLOTS, LOOK_TYPES, slotForType } from '@/views/profile/inventorySlots'
+import { ALL_SLOT, INVENTORY_SLOTS, LOOK_TYPES } from '@/views/profile/inventorySlots'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -521,14 +521,9 @@ function handleCrateOpened() {
 }
 
 function handleCrateOverlayClose() {
-  const reward = crateOpening.value?.result?.reward ?? null
   const refreshed = crateRefreshed.value
   crateOpening.value = null
   crateRefreshed.value = false
-  if (reward) {
-    pendingHighlightId.value = reward.linkId
-    setSlot(slotForType(reward.item.typeKey))
-  }
   if (!refreshed) fetchInventory()
 }
 
