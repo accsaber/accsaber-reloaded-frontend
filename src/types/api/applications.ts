@@ -91,8 +91,12 @@ export type WebhookFormat = 'json' | 'discord'
 
 export type WebhookTargetType = 'player' | 'clan' | 'campaign' | 'map'
 
-export interface WebhookTargetResponse {
+export interface WebhookTarget {
   type: WebhookTargetType
+  id: string
+}
+
+export interface WebhookTargetResponse extends WebhookTarget {
   player?: PlayerRef
   clan?: PublicClanResponse
   campaign?: CampaignResponse
@@ -106,7 +110,7 @@ export interface WebhookResponse {
   url: string
   format: WebhookFormat
   events: string[]
-  target?: WebhookTargetResponse | null
+  targets: WebhookTargetResponse[]
   grantedBy?: PlayerRef | null
   active: boolean
   failureStreak: number
@@ -118,8 +122,7 @@ export interface WebhookRequest {
   url: string
   format: WebhookFormat
   events: string[]
-  targetType?: WebhookTargetType
-  targetId?: string
+  targets: WebhookTarget[]
   userId?: string
 }
 

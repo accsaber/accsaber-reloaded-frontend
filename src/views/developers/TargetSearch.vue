@@ -3,12 +3,11 @@ import BaseInput from '@/components/common/BaseInput.vue'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { useFloatingPanel } from '@/composables/useFloatingPanel'
 import type { WebhookTargetType } from '@/types/api/applications'
-import { formatDifficulty } from '@/utils/mappers'
+import { targetLabel, type NamedTarget } from '@/utils/webhookEvents'
 import { ref, watch } from 'vue'
 
 interface Option {
-  id: string
-  label: string
+  target: NamedTarget
   note: string
 }
 
@@ -18,26 +17,28 @@ const SEARCH: Record<SearchType, (search: string) => Promise<Option[]>> = {
   clan: async (search) => {
     const { getClans } = await import('@/api/clans')
     const page = await getClans({ search, size: 8 })
-    return page.content.map(({ clan }) => ({ id: clan.id, label: clan.name, note: clan.tag }))
+    return page.content.map(({ clan }) => ({ target: { type: 'clan', id: clan.id, clan }, note: clan.tag }))
   },
   campaign: async (search) => {
     const { getCampaigns } = await import('@/api/campaigns')
     const page = await getCampaigns({ search, size: 8 })
-    return page.content.map((c) => ({ id: c.id, label: c.name, note: c.creatorName ?? '' }))
+    return page.content.map((campaign) => ({
+      target: { type: 'campaign', id: campaign.id, campaign },
+      note: campaign.creatorName ?? '',
+    }))
   },
   map: async (search) => {
     const { getDifficulties } = await import('@/api/maps')
     const page = await getDifficulties({ search, size: 8 })
-    return page.content.map((d) => ({
-      id: d.id,
-      label: d.songName,
-      note: `${formatDifficulty(d.difficulty)}, mapped by ${d.mapAuthor}`,
+    return page.content.map((map) => ({
+      target: { type: 'map', id: map.id, map },
+      note: `Mapped by ${map.mapAuthor}`,
     }))
   },
 }
 
-const props = defineProps<{ type: SearchType; error?: string }>()
-const id = defineModel<string | null>({ required: true })
+const props = defineProps<{ type: SearchType }>()
+const emit = defineEmits<{ pick: [target: NamedTarget] }>()
 
 const query = ref('')
 const term = useDebouncedRef(query, 200)
@@ -64,13 +65,12 @@ watch(term, async (value) => {
 
 function onInput(value: string | number) {
   query.value = String(value)
-  id.value = null
   open()
 }
 
 function pick(option: Option) {
-  id.value = option.id
-  query.value = option.label
+  emit('pick', option.target)
+  query.value = ''
   close()
 }
 </script>
@@ -81,25 +81,24 @@ function pick(option: Option) {
       :model-value="query"
       :placeholder="`Search a ${type} by name`"
       :aria-label="`Target ${type}`"
-      :error="error"
       autocomplete="off"
       @update:model-value="onInput"
       @focus="open"
     />
     <Teleport to="body">
       <Transition name="pop">
-        <div v-if="isOpen && term.trim().length >= 2 && !id" ref="panelRef" class="user-picker__panel" :style="panelStyle">
+        <div v-if="isOpen && term.trim().length >= 2" ref="panelRef" class="user-picker__panel" :style="panelStyle">
           <div v-if="results.length === 0" class="user-picker__status">
             {{ searching ? 'Searching...' : 'Nothing found' }}
           </div>
           <button
             v-for="option in results"
-            :key="option.id"
+            :key="option.target.id"
             type="button"
             class="user-picker__option target-search__option"
             @click="pick(option)"
           >
-            <span>{{ option.label }}</span>
+            <span>{{ targetLabel(option.target) }}</span>
             <span class="caption">{{ option.note }}</span>
           </button>
         </div>

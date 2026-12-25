@@ -12,7 +12,7 @@ import type {
   WebhookResponse,
 } from '@/types/api/applications'
 import type { Page, PaginationParams } from '@/types/pagination'
-import { del, get, patch, post, postMultipart } from './client'
+import { del, get, patch, post, postMultipart, put } from './client'
 import { buildQuery } from './utils'
 
 export function getApplication(id: string): Promise<ApplicationResponse> {
@@ -74,6 +74,10 @@ export function getWebhooks(id: string): Promise<WebhookResponse[]> {
 
 export function createWebhook(id: string, req: WebhookRequest): Promise<WebhookResponse> {
   return post<WebhookResponse>(`/applications/${id}/webhooks`, req)
+}
+
+export function updateWebhook(id: string, webhookId: string, req: WebhookRequest): Promise<WebhookResponse> {
+  return put<WebhookResponse>(`/applications/${id}/webhooks/${webhookId}`, req)
 }
 
 export function setWebhookActive(id: string, webhookId: string, active: boolean): Promise<WebhookResponse> {

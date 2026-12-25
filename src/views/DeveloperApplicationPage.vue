@@ -11,6 +11,7 @@ import ApplicationMark from '@/components/domain/ApplicationMark.vue'
 import WebhookList from '@/components/domain/WebhookList.vue'
 import { useConfirmAction } from '@/composables/useConfirmAction'
 import { usePageMeta } from '@/composables/usePageMeta'
+import { useWebhooks } from '@/composables/useWebhooks'
 import { useAuthStore } from '@/stores/auth'
 import type {
   ApplicationRequest,
@@ -36,7 +37,6 @@ const auth = useAuthStore()
 const applicationId = computed(() => String(route.params.applicationId ?? ''))
 
 const application = ref<ApplicationResponse | null>(null)
-const webhooks = ref<WebhookResponse[]>([])
 const signingKey = ref<WebhookKeyResponse | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
@@ -50,7 +50,12 @@ const secret = ref<string | null>(null)
 const linkScopes = ref<GrantScope[]>(['identify'])
 const formMounted = ref(false)
 const formOpen = ref(false)
+const editing = ref<WebhookResponse>()
 const { confirmModal, ask } = useConfirmAction()
+const { webhooks, webhooksError, clearWebhooks, loadWebhooks } = useWebhooks(
+  () => applicationId.value,
+  async (id) => (await import('@/api/applications')).getWebhooks(id),
+)
 
 usePageMeta({
   title: computed(() => `${application.value?.name ?? 'Application'} | AccSaber`),
@@ -86,14 +91,16 @@ async function setWebhookActive(webhook: WebhookResponse, active: boolean) {
   return api.setWebhookActive(applicationId.value, webhook.id, active)
 }
 
-function openForm() {
+function openForm(webhook?: WebhookResponse) {
+  editing.value = webhook
   formMounted.value = true
   formOpen.value = true
 }
 
-function onCreated(webhook: WebhookResponse) {
-  webhooks.value = [webhook, ...webhooks.value]
-  formOpen.value = false
+function onSaved(saved: WebhookResponse) {
+  webhooks.value = webhooks.value.some((webhook) => webhook.id === saved.id)
+    ? webhooks.value.map((webhook) => (webhook.id === saved.id ? saved : webhook))
+    : [saved, ...webhooks.value]
 }
 
 function showIcon(next: ApplicationResponse) {
@@ -113,10 +120,10 @@ async function load(id: string) {
   try {
     await auth.bootstrap()
     const api = await import('@/api/applications')
-    const [mine, hooks, key] = await Promise.all([
+    const [mine, key] = await Promise.all([
       api.getMyApplications(),
-      api.getWebhooks(id).catch(() => []),
       api.getWebhookKey().catch(() => null),
+      loadWebhooks(id),
     ])
     if (applicationId.value !== id) return
     const found = mine.find((app) => app.id === id)
@@ -125,7 +132,6 @@ async function load(id: string) {
       return
     }
     show(found)
-    webhooks.value = hooks
     signingKey.value = key
   } catch (err) {
     if (applicationId.value === id) error.value = parseApiError(err, "Couldn't load the application").message
@@ -176,7 +182,7 @@ function removeUri(uri: string) {
 async function setActive(active: boolean) {
   const { setApplicationActive } = await import('@/api/applications')
   show(await setApplicationActive(applicationId.value, active))
-  if (!active) webhooks.value = []
+  clearWebhooks()
 }
 
 function toggleActive(active: boolean) {
@@ -324,12 +330,14 @@ watch(applicationId, (id) => void load(id), { immediate: true })
         <WebhookList
           v-if="application.active"
           v-model="webhooks"
+          :load-error="webhooksError"
           :load-deliveries="loadDeliveries"
           :remove="removeWebhook"
           :set-active="setWebhookActive"
+          :edit="openForm"
         >
           <template #actions="{ full }">
-            <BaseButton size="sm" :disabled="full" @click="openForm">New webhook</BaseButton>
+            <BaseButton size="sm" :disabled="full" @click="openForm()">New webhook</BaseButton>
           </template>
         </WebhookList>
 
@@ -358,8 +366,9 @@ watch(applicationId, (id) => void load(id), { immediate: true })
       :open="formOpen"
       :application-id="application.id"
       :staff-scopes="application.scopes"
+      :webhook="editing"
       @close="formOpen = false"
-      @created="onCreated"
+      @saved="onSaved"
     />
     <SecretReveal :secret="secret" @done="secret = null" />
     <ConfirmModal v-bind="confirmModal" />

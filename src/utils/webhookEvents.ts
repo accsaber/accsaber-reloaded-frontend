@@ -1,4 +1,6 @@
-import type { GrantScope, StaffScope, WebhookTargetType } from '@/types/api/applications'
+import type { GrantScope, StaffScope, WebhookTarget, WebhookTargetType } from '@/types/api/applications'
+import type { MapDifficultyRef } from '@/types/api/common'
+import { formatDifficulty } from './mappers'
 
 export interface WebhookEventRule {
   name: string
@@ -6,6 +8,13 @@ export interface WebhookEventRule {
   targets: WebhookTargetType[]
   grant?: GrantScope
   staff?: StaffScope
+}
+
+export interface NamedTarget extends WebhookTarget {
+  player?: { name: string }
+  clan?: { name: string }
+  campaign?: { name: string }
+  map?: Pick<MapDifficultyRef, 'songName' | 'difficulty'>
 }
 
 function rule(name: string, siteWide: boolean, ...targets: WebhookTargetType[]): WebhookEventRule {
@@ -48,6 +57,14 @@ export const WEBHOOK_EVENTS: WebhookEventRule[] = [
   { ...rule('chat.relay.message', true), staff: 'chats.relay' },
 ]
 
-export function eventAllows(event: WebhookEventRule, target: WebhookTargetType | null): boolean {
-  return target ? event.targets.includes(target) : event.siteWide
+export function eventAllows(event: WebhookEventRule, types: WebhookTargetType[]): boolean {
+  return types.length ? event.targets.some((type) => types.includes(type)) : event.siteWide
+}
+
+export function targetLabel(target: NamedTarget): string {
+  if (target.player) return target.player.name
+  if (target.clan) return target.clan.name
+  if (target.campaign) return target.campaign.name
+  if (target.map) return `${target.map.songName} ${formatDifficulty(target.map.difficulty)}`
+  return `Unavailable ${target.type}`
 }

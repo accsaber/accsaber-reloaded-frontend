@@ -6,16 +6,19 @@ import IconButton from '@/components/common/IconButton.vue'
 import { parseApiError } from '@/api/client'
 import { useConfirmAction } from '@/composables/useConfirmAction'
 import type { WebhookDeliveryResponse, WebhookResponse } from '@/types/api/applications'
-import { formatDifficulty } from '@/utils/mappers'
+import { targetLabel } from '@/utils/webhookEvents'
 import WebhookDeliveries from '@/components/domain/WebhookDeliveries.vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-const MAX_WEBHOOKS = 200
+const MAX_TARGETS = 200
+const SHOWN_TARGETS = 3
 
 const props = defineProps<{
   loadDeliveries: (webhookId: string) => Promise<WebhookDeliveryResponse[]>
   remove: (webhook: WebhookResponse) => Promise<void>
   setActive?: (webhook: WebhookResponse, active: boolean) => Promise<WebhookResponse>
+  edit?: (webhook: WebhookResponse) => void
+  loadError?: string | null
 }>()
 const webhooks = defineModel<WebhookResponse[]>({ required: true })
 
@@ -23,13 +26,14 @@ const openId = ref<string | null>(null)
 const error = ref<string | null>(null)
 const { confirmModal, ask } = useConfirmAction()
 
-function targetLabel({ target }: WebhookResponse): string {
-  if (!target) return 'Whole site'
-  if (target.player) return target.player.name
-  if (target.clan) return target.clan.name
-  if (target.campaign) return target.campaign.name
-  if (target.map) return `${target.map.songName} ${formatDifficulty(target.map.difficulty)}`
-  return `A ${target.type}`
+const usedTargets = computed(() =>
+  webhooks.value.reduce((sum, webhook) => sum + Math.max(1, webhook.targets.length), 0),
+)
+
+function targetsNote({ targets }: WebhookResponse): string {
+  if (targets.length === 0) return 'Whole site'
+  const names = targets.slice(0, SHOWN_TARGETS).map(targetLabel).join(', ')
+  return targets.length > SHOWN_TARGETS ? `${names} and ${targets.length - SHOWN_TARGETS} more` : names
 }
 
 function failureNote(webhook: WebhookResponse): string {
@@ -76,11 +80,14 @@ function askDelete(webhook: WebhookResponse) {
   <section class="surface-card webhooks">
     <header class="webhooks__head">
       <h2 class="card-title">Webhooks</h2>
-      <span class="caption webhooks__count">{{ webhooks.length }} of {{ MAX_WEBHOOKS }}</span>
-      <slot name="actions" :full="webhooks.length >= MAX_WEBHOOKS" />
+      <template v-if="!loadError">
+        <span class="caption webhooks__count">{{ usedTargets }} of {{ MAX_TARGETS }} targets</span>
+        <slot name="actions" :full="usedTargets >= MAX_TARGETS" />
+      </template>
     </header>
 
-    <p v-if="webhooks.length === 0" class="caption">No webhooks yet</p>
+    <p v-if="loadError" class="error-text" role="alert">{{ loadError }}</p>
+    <p v-else-if="webhooks.length === 0" class="caption">No webhooks yet</p>
 
     <div v-for="webhook in webhooks" :key="webhook.id" class="webhook">
       <div class="webhook__row reveal-host">
@@ -92,7 +99,8 @@ function askDelete(webhook: WebhookResponse) {
             @click="openId = openId === webhook.id ? null : webhook.id"
           >
             <span class="webhook__url">{{ webhook.url }}</span>
-            <span class="caption webhook__events">{{ targetLabel(webhook) }} · {{ webhook.events.join(', ') }}</span>
+            <span class="caption">{{ targetsNote(webhook) }}</span>
+            <span class="caption webhook__events">{{ webhook.events.join(', ') }}</span>
             <span v-if="webhook.failureStreak > 0" class="caption webhook__warning">{{ failureNote(webhook) }}</span>
           </button>
           <HintTooltip
@@ -118,6 +126,7 @@ function askDelete(webhook: WebhookResponse) {
           :aria-label="`${webhook.url} active`"
           @update:model-value="(active) => toggle(webhook, active)"
         />
+        <IconButton v-if="edit" class="reveal" icon="edit" label="Edit webhook" @click="edit(webhook)" />
         <IconButton class="reveal" label="Delete webhook" @click="askDelete(webhook)" />
       </div>
       <Transition name="collapse">

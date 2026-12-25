@@ -6,6 +6,7 @@ import BaseModal from '@/components/common/BaseModal.vue'
 import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseSwitch from '@/components/common/BaseSwitch.vue'
 import BaseTabs from '@/components/common/BaseTabs.vue'
+import IconButton from '@/components/common/IconButton.vue'
 import UserPicker from '@/components/domain/UserPicker.vue'
 import type {
   AuthorizedPlayerResponse,
@@ -14,147 +15,252 @@ import type {
   WebhookResponse,
   WebhookTargetType,
 } from '@/types/api/applications'
-import { eventAllows, WEBHOOK_EVENTS, type WebhookEventRule } from '@/utils/webhookEvents'
+import {
+  eventAllows,
+  targetLabel,
+  WEBHOOK_EVENTS,
+  type NamedTarget,
+  type WebhookEventRule,
+} from '@/utils/webhookEvents'
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import CodeChecks from '@/components/domain/CodeChecks.vue'
 import TargetSearch from './TargetSearch.vue'
 
-type TargetKey = WebhookTargetType | 'site'
+type Reach = 'site' | 'targets'
+
+const OWN_NOTIFICATIONS = 'notification.created'
 
 const FORMATS = [
   { key: 'json', label: 'JSON' },
   { key: 'discord', label: 'Discord message' },
 ]
 
-const TARGETS: { key: TargetKey; label: string }[] = [
+const REACHES: { key: Reach; label: string }[] = [
   { key: 'site', label: 'Whole site' },
+  { key: 'targets', label: 'Specific targets' },
+]
+
+const TARGETS: { key: WebhookTargetType; label: string }[] = [
   { key: 'player', label: 'Player' },
   { key: 'clan', label: 'Clan' },
   { key: 'campaign', label: 'Campaign' },
   { key: 'map', label: 'Map' },
 ]
 
+const TARGET_TYPES = TARGETS.map(({ key }) => key)
+const TARGET_LABELS = Object.fromEntries(TARGETS.map(({ key, label }) => [key, label]))
+
 const props = defineProps<{
   open: boolean
   applicationId: string
   staffScopes: StaffScope[]
+  webhook?: WebhookResponse
 }>()
 
-const emit = defineEmits<{ close: []; created: [webhook: WebhookResponse] }>()
+const emit = defineEmits<{ close: []; saved: [webhook: WebhookResponse] }>()
 
 const url = ref('')
 const format = ref<WebhookFormat>('json')
-const targetKey = ref<TargetKey>('site')
-const targetId = ref<string | null>(null)
+const reach = ref<Reach>('site')
+const searchType = ref<WebhookTargetType>('player')
+const targets = ref<NamedTarget[]>([])
+const playerId = ref<string | null>(null)
 const picked = ref<string[]>([])
 const userId = ref('')
 const hideDisabled = ref(false)
 const phone = useMediaQuery(PHONE_MEDIA_QUERY)
 const players = ref<AuthorizedPlayerResponse[] | null>(null)
+const playersError = ref<string | null>(null)
 const saving = ref(false)
 const formError = ref<string | null>(null)
 const fieldErrors = ref<Record<string, string>>({})
 
-const target = computed(() => (targetKey.value === 'site' ? null : targetKey.value))
 const events = computed(() =>
-  WEBHOOK_EVENTS.filter((event) => !event.staff || props.staffScopes.includes(event.staff)),
-)
-const eventOptions = computed(() =>
-  events.value.map((event) => {
-    const disabled = !eventAllows(event, target.value)
-    return { value: event.name, disabled, hint: disabled ? offReason(event) : undefined }
-  }),
-)
-const chosen = computed(() => events.value.filter((event) => picked.value.includes(event.name)))
-const blockedTargets = computed(() =>
-  TARGETS.filter(({ key }) => chosen.value.some((event) => !eventAllows(event, key === 'site' ? null : key))).map(
-    ({ key }) => key,
+  WEBHOOK_EVENTS.filter(
+    (event) => !event.staff || props.staffScopes.includes(event.staff) || props.webhook?.events.includes(event.name),
   ),
 )
-const blockedNote = computed(() => {
-  if (blockedTargets.value.length === 0) return ''
-  const labels = TARGETS.filter(({ key }) => blockedTargets.value.includes(key)).map(({ label }) => label)
-  const cause = chosen.value
-    .filter((event) => blockedTargets.value.some((key) => !eventAllows(event, key === 'site' ? null : key)))
-    .map((event) => event.name)
-  return `${labels.join(', ')} ${labels.length === 1 ? 'is' : 'are'} off because of ${cause.join(', ')}`
-})
-function offReason(event: WebhookEventRule): string {
-  if (event.targets.length === 0) return 'whole site only'
-  return `${event.targets.join(' or ')} only`
-}
-const neededScopes = computed(() => chosen.value.flatMap((event) => (event.grant ? [event.grant] : [])))
-const ownNotifications = computed(() => picked.value.includes('notification.created'))
-const chatEvents = computed(() => chosen.value.some((event) => event.grant && event.name.endsWith('chat.message')))
-const playerOptions = computed(() =>
-  (players.value ?? [])
-    .filter((entry) => neededScopes.value.every((scope) => entry.scopes.includes(scope)))
-    .map((entry) => ({ value: entry.player.id, label: entry.player.name })),
+const chosen = computed(() => events.value.filter((event) => picked.value.includes(event.name)))
+const ownNotifications = computed(() => picked.value.includes(OWN_NOTIFICATIONS))
+const heldTypes = computed(() =>
+  TARGET_TYPES.filter(
+    (type) => (type === 'player' && ownNotifications.value) || targets.value.some((target) => target.type === type),
+  ),
 )
+const openTypes = computed(() => {
+  if (reach.value === 'site') return []
+  return heldTypes.value.length ? heldTypes.value : TARGET_TYPES
+})
+const eventOptions = computed(() =>
+  events.value.map((event) => {
+    const fits = eventFits(event)
+    return {
+      value: event.name,
+      disabled: !fits && !picked.value.includes(event.name),
+      hint: fits ? undefined : offReason(event),
+    }
+  }),
+)
+
+const neededScopes = computed(() => chosen.value.flatMap((event) => (event.grant ? [event.grant] : [])))
+const chatEvents = computed(() => chosen.value.some((event) => event.grant && event.name.endsWith('chat.message')))
+const authorizedPlayers = computed(() => {
+  const able = (players.value ?? [])
+    .filter((entry) => neededScopes.value.every((scope) => entry.scopes.includes(scope)))
+    .map((entry) => entry.player)
+  const granter = props.webhook?.grantedBy
+  return granter && !able.some((player) => player.id === granter.id) ? [granter, ...able] : able
+})
+const playerOptions = computed(() => authorizedPlayers.value.map(({ id, name }) => ({ value: id, label: name })))
+const authorizer = computed(() => authorizedPlayers.value.find((player) => player.id === userId.value))
+const listedTargets = computed<NamedTarget[]>(() => {
+  const player = ownNotifications.value && authorizer.value
+  if (!player) return targets.value
+  return [{ type: 'player', id: player.id, player }, ...targets.value.filter((target) => !isAuthorizer(target))]
+})
+
+const blockedReach = computed(() =>
+  REACHES.filter(({ key }) => chosen.value.some((event) => blocksReach(event, key))),
+)
+const blockedNotes = computed(() => [
+  ...blockedReach.value.map(({ key, label }) => {
+    const cause = chosen.value.filter((event) => blocksReach(event, key)).map((event) => event.name)
+    return `${label} is off because of ${cause.join(', ')}`
+  }),
+  ...(ownNotifications.value ? [`${TARGET_LABELS.player} is off because of ${OWN_NOTIFICATIONS}`] : []),
+])
+const conflict = computed(() => {
+  if (reach.value === 'site' || chosen.value.length === 0) return ''
+  const strandedEvents = chosen.value.filter((event) => !eventFits(event)).map((event) => event.name)
+  if (strandedEvents.length) return `No picked target works with ${strandedEvents.join(', ')}`
+  const strandedTypes = heldTypes.value.filter((type) => !chosen.value.some((event) => event.targets.includes(type)))
+  if (strandedTypes.length) return `No picked event works with a ${strandedTypes.join(' or ')}`
+  const otherPlayer = targets.value.some((target) => target.type === 'player' && !isAuthorizer(target))
+  return ownNotifications.value && authorizer.value && otherPlayer
+    ? `${OWN_NOTIFICATIONS} only works with the player who authorized the application`
+    : ''
+})
+const footerNote = computed(() => conflict.value || formError.value)
 const ready = computed(
   () =>
     !!url.value.trim() &&
     picked.value.length > 0 &&
-    (!target.value || ownNotifications.value || !!targetId.value) &&
-    (neededScopes.value.length === 0 || !!userId.value),
+    (reach.value === 'site' || listedTargets.value.length > 0) &&
+    !conflict.value &&
+    (neededScopes.value.length === 0 || !!authorizer.value),
 )
 
-watch(targetKey, () => {
-  targetId.value = null
+function eventFits(event: WebhookEventRule): boolean {
+  return (reach.value === 'targets' && event.name === OWN_NOTIFICATIONS) || eventAllows(event, openTypes.value)
+}
+
+function offReason(event: WebhookEventRule): string {
+  return event.targets.length ? `needs a ${event.targets.join(' or ')}` : 'whole site only'
+}
+
+function blocksReach(event: WebhookEventRule, key: Reach): boolean {
+  return key === 'site' ? !event.siteWide : event.targets.length === 0
+}
+
+function isAuthorizer(target: NamedTarget): boolean {
+  return target.type === 'player' && target.id === userId.value
+}
+
+function isSame(a: NamedTarget, b: NamedTarget): boolean {
+  return a.type === b.type && a.id === b.id
+}
+
+function addTarget(target: NamedTarget) {
+  if (!listedTargets.value.some((other) => isSame(other, target))) targets.value = [target, ...targets.value]
+}
+
+function removeTarget(target: NamedTarget) {
+  targets.value = targets.value.filter((other) => !isSame(other, target))
+}
+
+async function addPlayer(user: { userId: string; userName: string } | null) {
+  if (!user) return
+  addTarget({ type: 'player', id: user.userId, player: { name: user.userName } })
+  await nextTick()
+  playerId.value = null
+}
+
+watch(ownNotifications, (own) => {
+  if (own && searchType.value === 'player') searchType.value = 'clan'
 })
 
 watch(
-  () => neededScopes.value.length > 0,
+  () => props.open && neededScopes.value.length > 0,
   async (needed) => {
     if (!needed || players.value) return
-    const { getApplicationPlayers } = await import('@/api/applications')
-    players.value = (await getApplicationPlayers(props.applicationId, { size: 100 }).catch(() => null))?.content ?? []
+    playersError.value = null
+    try {
+      const { getApplicationPlayers } = await import('@/api/applications')
+      players.value = (await getApplicationPlayers(props.applicationId, { size: 100 })).content
+    } catch (err) {
+      playersError.value = parseApiError(err, "Couldn't load the players").message
+    }
   },
 )
+
+let session = 0
 
 watch(
   () => props.open,
   (open) => {
     if (!open) return
-    url.value = ''
-    picked.value = []
-    targetKey.value = 'site'
-    userId.value = ''
+    session++
+    const webhook = props.webhook
+    url.value = webhook?.url ?? ''
+    format.value = webhook?.format ?? 'json'
+    picked.value = [...(webhook?.events ?? [])]
+    targets.value = [...(webhook?.targets ?? [])]
+    reach.value = webhook?.targets.length ? 'targets' : 'site'
+    searchType.value = 'player'
+    userId.value = webhook?.grantedBy?.id ?? ''
+    saving.value = false
     formError.value = null
     fieldErrors.value = {}
   },
+  { immediate: true },
 )
 
 async function submit() {
   if (!ready.value || saving.value) return
+  const current = session
+  const webhook = props.webhook
   saving.value = true
   formError.value = null
   fieldErrors.value = {}
+  const request = {
+    url: url.value.trim(),
+    format: format.value,
+    events: picked.value,
+    targets: reach.value === 'site' ? [] : listedTargets.value.map(({ type, id }) => ({ type, id })),
+    userId: neededScopes.value.length > 0 ? userId.value : undefined,
+  }
   try {
-    const { createWebhook } = await import('@/api/applications')
-    const created = await createWebhook(props.applicationId, {
-      url: url.value.trim(),
-      format: format.value,
-      events: picked.value,
-      targetType: target.value ?? undefined,
-      targetId: (ownNotifications.value ? userId.value : targetId.value) ?? undefined,
-      userId: neededScopes.value.length > 0 ? userId.value : undefined,
-    })
-    emit('created', created)
+    const { createWebhook, updateWebhook } = await import('@/api/applications')
+    const saved = await (webhook
+      ? updateWebhook(props.applicationId, webhook.id, request)
+      : createWebhook(props.applicationId, request))
+    emit('saved', saved)
+    if (current === session) emit('close')
   } catch (err) {
-    const parsed = parseApiError(err, 'Could not create the webhook')
+    if (current !== session) return
+    const parsed = parseApiError(err, 'Could not save the webhook')
     fieldErrors.value = fieldMessages(parsed)
-    if (parsed.status === 403) fieldErrors.value = { userId: parsed.message }
+    if (parsed.status === 403 && request.userId) fieldErrors.value = { userId: parsed.message }
     else if (parsed.fieldErrors.length === 0) formError.value = parsed.message
   } finally {
-    saving.value = false
+    if (current === session) saving.value = false
   }
 }
 </script>
 
 <template>
-  <BaseModal :open="open" title="New webhook" max-width="640px" @close="emit('close')">
+  <BaseModal :open="open" :title="webhook ? 'Edit webhook' : 'New webhook'" max-width="640px" @close="emit('close')">
     <form class="webhook-form" @submit.prevent="submit">
       <BaseInput
         v-model="url"
@@ -171,22 +277,40 @@ async function submit() {
       <div class="webhook-form__group">
         <span class="field-label">Events about</span>
         <BaseTabs
-          v-model="targetKey"
+          v-model="reach"
           class="webhook-form__tabs"
-          :tabs="TARGETS"
-          :disabled-keys="blockedTargets"
-          :columns="phone ? 3 : undefined"
+          :tabs="REACHES"
+          :disabled-keys="blockedReach.map(({ key }) => key)"
           variant="segmented"
-          label="Target"
+          label="Events about"
         />
         <Transition name="collapse">
-          <div v-if="target && !ownNotifications" class="collapsible webhook-form__fold">
+          <div v-if="reach === 'targets'" class="collapsible webhook-form__fold">
             <div class="webhook-form__group">
-              <UserPicker v-if="target === 'player'" v-model="targetId" />
-              <TargetSearch v-else :key="target" v-model="targetId" :type="target" :error="fieldErrors.targetId" />
-              <span v-if="target === 'player' && fieldErrors.targetId" class="error-text">
-                {{ fieldErrors.targetId }}
-              </span>
+              <BaseTabs
+                v-model="searchType"
+                class="webhook-form__tabs"
+                :tabs="TARGETS"
+                :disabled-keys="ownNotifications ? ['player'] : []"
+                :columns="phone ? 4 : undefined"
+                variant="segmented"
+                label="Target type"
+              />
+              <UserPicker v-if="searchType === 'player'" v-model="playerId" @select="addPlayer" />
+              <TargetSearch v-else :key="searchType" :type="searchType" @pick="addTarget" />
+              <p v-if="listedTargets.length === 0" class="caption">Add at least one target</p>
+              <ul v-else class="webhook-form__targets">
+                <li v-for="target in listedTargets" :key="`${target.type}:${target.id}`" class="webhook-form__target">
+                  <span class="webhook-form__name">{{ targetLabel(target) }}</span>
+                  <span class="caption">{{ TARGET_LABELS[target.type] }}</span>
+                  <IconButton
+                    :label="`Remove ${targetLabel(target)}`"
+                    :disabled="ownNotifications && isAuthorizer(target)"
+                    @click="removeTarget(target)"
+                  />
+                </li>
+              </ul>
+              <span v-if="fieldErrors.targets" class="error-text">{{ fieldErrors.targets }}</span>
             </div>
           </div>
         </Transition>
@@ -199,8 +323,10 @@ async function submit() {
         </div>
       </Transition>
       <Transition name="collapse">
-        <div v-if="blockedNote" class="collapsible webhook-form__fold">
-          <span class="caption">{{ blockedNote }}</span>
+        <div v-if="blockedNotes.length > 0" class="collapsible webhook-form__fold">
+          <div class="webhook-form__group">
+            <span v-for="note in blockedNotes" :key="note" class="caption">{{ note }}</span>
+          </div>
         </div>
       </Transition>
 
@@ -215,6 +341,7 @@ async function submit() {
               searchable
             />
             <span v-if="fieldErrors.userId" class="error-text">{{ fieldErrors.userId }}</span>
+            <span v-else-if="playersError" class="error-text">{{ playersError }}</span>
             <span v-else-if="players && playerOptions.length === 0" class="caption">
               No player has given the application {{ neededScopes.join(' and ') }} yet
             </span>
@@ -224,16 +351,15 @@ async function submit() {
           </div>
         </div>
       </Transition>
-
-      <Transition name="collapse">
-        <div v-if="formError" class="collapsible webhook-form__fold">
-          <p class="error-text" role="alert">{{ formError }}</p>
-        </div>
-      </Transition>
     </form>
     <template #footer>
+      <Transition name="fade">
+        <span v-if="footerNote" class="error-text webhook-form__note" role="alert">{{ footerNote }}</span>
+      </Transition>
       <BaseButton @click="emit('close')">Cancel</BaseButton>
-      <BaseButton variant="primary" :loading="saving" :disabled="!ready" @click="submit">Create</BaseButton>
+      <BaseButton variant="primary" :loading="saving" :disabled="!ready" @click="submit">
+        {{ webhook ? 'Save' : 'Create' }}
+      </BaseButton>
     </template>
   </BaseModal>
 </template>
@@ -269,6 +395,39 @@ async function submit() {
 
 .webhook-form__tabs {
   width: fit-content;
+}
+
+.webhook-form__targets {
+  max-height: calc(var(--control-h) * 5.5);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.webhook-form__target {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  height: var(--control-h);
+  padding-right: var(--space-sm);
+  overflow: hidden;
+}
+
+.webhook-form__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.webhook-form__note {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .webhook-form__warning {

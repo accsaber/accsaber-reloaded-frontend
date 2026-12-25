@@ -12,6 +12,7 @@ import CodeChecks from '@/components/domain/CodeChecks.vue'
 import UserChip from '@/components/domain/UserChip.vue'
 import WebhookList from '@/components/domain/WebhookList.vue'
 import { useConfirmAction } from '@/composables/useConfirmAction'
+import { useWebhooks } from '@/composables/useWebhooks'
 import type {
   AdminApplicationResponse,
   ApplicationResponse,
@@ -39,16 +40,20 @@ const props = defineProps<{ applicationId: string }>()
 const emit = defineEmits<{ back: [] }>()
 
 const row = ref<AdminApplicationResponse | null>(null)
-const webhooks = ref<WebhookResponse[]>([])
 const players = ref<AuthorizedPlayerResponse[]>([])
 const playersPage = ref(1)
 const playersPages = ref(0)
 const playersLoading = ref(true)
+const playersError = ref<string | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 const saveError = ref<string | null>(null)
 const reason = ref('')
 const { confirmModal, ask } = useConfirmAction()
+const { webhooks, webhooksError, clearWebhooks, loadWebhooks } = useWebhooks(
+  () => props.applicationId,
+  async (id) => (await api()).getAdminWebhooks(id),
+)
 
 const application = computed(() => row.value?.application ?? null)
 const scopes = computed(() =>
@@ -70,11 +75,10 @@ async function load(id: string) {
   loading.value = true
   error.value = null
   try {
-    const { getAdminApplication, getAdminWebhooks } = await api()
-    const [found, hooks] = await Promise.all([getAdminApplication(id), getAdminWebhooks(id).catch(() => [])])
+    const { getAdminApplication } = await api()
+    const [found] = await Promise.all([getAdminApplication(id), loadWebhooks(id)])
     if (props.applicationId !== id) return
     row.value = found
-    webhooks.value = hooks
   } catch (err) {
     if (props.applicationId === id) error.value = parseApiError(err, 'Could not load the application').message
   } finally {
@@ -87,14 +91,17 @@ async function loadPlayers() {
   const page = playersPage.value
   const current = () => props.applicationId === id && playersPage.value === page
   playersLoading.value = true
+  playersError.value = null
   try {
     const { getAdminAuthorizations } = await api()
     const res = await getAdminAuthorizations(id, { page: page - 1, size: PLAYERS_SIZE })
     if (!current()) return
     players.value = res.content
     playersPages.value = res.totalPages
-  } catch {
-    if (current()) players.value = []
+  } catch (err) {
+    if (!current()) return
+    players.value = []
+    playersError.value = parseApiError(err, "Couldn't load the players").message
   } finally {
     if (current()) playersLoading.value = false
   }
@@ -117,7 +124,7 @@ async function saveScopes(picked: string[]) {
 async function setActive(active: boolean) {
   const { setApplicationSuspended } = await api()
   show(await setApplicationSuspended(props.applicationId, active, reason.value.trim() || undefined))
-  if (!active) webhooks.value = []
+  clearWebhooks()
 }
 
 function toggleActive(active: boolean) {
@@ -200,13 +207,16 @@ watch(playersPage, loadPlayers)
       <WebhookList
         v-if="application.active"
         v-model="webhooks"
+        :load-error="webhooksError"
         :load-deliveries="loadDeliveries"
         :remove="removeWebhook"
       />
 
       <section class="surface-card app-detail__card">
         <h2 class="card-title">Players who authorized it</h2>
+        <p v-if="playersError" class="error-text" role="alert">{{ playersError }}</p>
         <DataTable
+          v-else
           :columns="PLAYER_COLUMNS"
           :rows="playerRows"
           :loading="playersLoading && !players.length"

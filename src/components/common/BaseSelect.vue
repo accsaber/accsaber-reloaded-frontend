@@ -56,7 +56,7 @@ function select(value: string) {
 <template>
   <div ref="containerRef" class="base-select">
     <label v-if="label" class="field-label">{{ label }}</label>
-    <button ref="triggerRef" class="base-select__trigger" :class="{ 'base-select__trigger--open': isOpen }"
+    <button ref="triggerRef" type="button" class="base-select__trigger" :class="{ 'base-select__trigger--open': isOpen }"
       @click="toggle">
       <span class="base-select__value">
         <slot name="value" :option="selected">{{ selected?.label ?? placeholder ?? 'Select...' }}</slot>
