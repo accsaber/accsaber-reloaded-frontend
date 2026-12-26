@@ -56,13 +56,15 @@ function toggle(group: ToggleFilterGroup, value: string) {
   max-width: 100%;
 }
 
-.toggle-filters__group {
+.toggle-filters__group,
+:slotted(.toggle-filters__group) {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
 }
 
-.toggle-filters__group h4 {
+.toggle-filters__group h4,
+:slotted(.toggle-filters__group) h4 {
   margin: 0;
 }
 

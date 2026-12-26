@@ -31,10 +31,6 @@ export interface PlayResponse {
 
 export interface PlayListParams extends PaginationParams {
   mapDifficultyId?: string
-  endType?: PlayEndType[]
-  fullCombo?: boolean
-  minAccuracy?: number
-  maxAccuracy?: number
 }
 
 export interface PlaySwing {

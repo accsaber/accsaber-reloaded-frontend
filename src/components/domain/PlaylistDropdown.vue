@@ -6,17 +6,25 @@ import { useAuthStore } from '@/stores/auth'
 import { ref } from 'vue'
 
 const props = defineProps<{
-  queued?: boolean
+  list?: 'queued' | 'suggested'
 }>()
 
 const authStore = useAuthStore()
 const open = ref(false)
 const unplayedOnly = ref(false)
-const { playlistCategories, downloadPlaylist, downloadUnrankedPlaylist, downloadMissingPlaylist } =
-  usePlaylistDownload()
+const {
+  playlistCategories,
+  downloadPlaylist,
+  downloadUnrankedPlaylist,
+  downloadSuggestedPlaylist,
+  downloadMissingPlaylist,
+} = usePlaylistDownload()
+
+const LIST_LABELS = { queued: 'Queued Playlists', suggested: 'Suggested Playlists' }
 
 function download(categoryCode: string) {
-  if (props.queued) downloadUnrankedPlaylist(categoryCode)
+  if (props.list === 'queued') downloadUnrankedPlaylist(categoryCode)
+  else if (props.list === 'suggested') downloadSuggestedPlaylist(categoryCode)
   else if (unplayedOnly.value && authStore.userId) downloadMissingPlaylist(authStore.userId, categoryCode)
   else downloadPlaylist(categoryCode)
   open.value = false
@@ -26,14 +34,14 @@ function download(categoryCode: string) {
 <template>
   <BaseDropdown :open="open" @update:open="open = $event">
     <template #trigger>
-      <BaseButton variant="primary" :aria-label="queued ? 'Download queued playlists' : 'Download playlists'">
+      <BaseButton variant="primary" :aria-label="list ? `Download ${list} playlists` : 'Download playlists'">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="7 10 12 15 17 10" />
           <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
-        {{ queued ? 'Queued Playlists' : 'Playlists' }}
+        {{ list ? LIST_LABELS[list] : 'Playlists' }}
         <svg class="playlist-chevron" :class="{ 'playlist-chevron--open': open }" width="12" height="12"
           viewBox="0 0 12 12" fill="none">
           <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
@@ -42,7 +50,7 @@ function download(categoryCode: string) {
       </BaseButton>
     </template>
     <div class="playlist-menu">
-      <label v-if="!queued && authStore.isLoggedIn" class="playlist-toggle">
+      <label v-if="!list && authStore.isLoggedIn" class="playlist-toggle">
         <input v-model="unplayedOnly" type="checkbox" class="playlist-checkbox" />
         <span>Only your unplayed maps</span>
       </label>

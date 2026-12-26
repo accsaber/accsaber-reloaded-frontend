@@ -52,7 +52,7 @@ async function fetchPage(params: Record<string, unknown>) {
       <template #actions>
         <BaseButton @click="open('ranking-hub-suggest')">Suggest a Map</BaseButton>
         <BaseButton @click="open('ranking-hub-criteria')">Criteria Checker</BaseButton>
-        <PlaylistDropdown queued />
+        <PlaylistDropdown :list="tab === 'suggested' ? 'suggested' : 'queued'" />
       </template>
       <template #row-action="{ entry, remove }">
         <BaseButton size="sm" variant="destructive" @click="askWithdraw(entry, remove)">Withdraw</BaseButton>

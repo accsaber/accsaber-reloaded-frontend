@@ -4,7 +4,7 @@ import BaseTabs from '@/components/common/BaseTabs.vue'
 import RangeSlider from '@/components/common/RangeSlider.vue'
 import ToggleFilters, { type ToggleFilterGroup } from '@/components/domain/ToggleFilters.vue'
 import type { PlayEndType } from '@/types/api/plays'
-import { finishedAccuracy, type AccuracyRange, type Attempt, type AttemptFilters, type AttemptSort } from '@/utils/attempts'
+import { END_LABELS, finishedAccuracy, hasFilters, type AccuracyRange, type Attempt, type AttemptFilters, type AttemptSort } from '@/utils/attempts'
 import { computed } from 'vue'
 
 const props = defineProps<{ attempts: Attempt[] }>()
@@ -12,12 +12,7 @@ const props = defineProps<{ attempts: Attempt[] }>()
 const filters = defineModel<AttemptFilters>('filters', { required: true })
 const range = defineModel<AccuracyRange | null>('range', { required: true })
 
-const END_TOGGLES = [
-  { key: 'completed', label: 'Completed', color: 'var(--attempt-completed)' },
-  { key: 'restarted', label: 'Restarted', color: 'var(--attempt-restarted)' },
-  { key: 'quit', label: 'Quit', color: 'var(--attempt-quit)' },
-  { key: 'failed', label: 'Failed', color: 'var(--attempt-failed)' },
-]
+const END_TOGGLES = Object.entries(END_LABELS).map(([key, label]) => ({ key, label, color: `var(--attempt-${key})` }))
 
 const SORT_TABS: { key: AttemptSort; label: string }[] = [
   { key: 'newest', label: 'Newest' },
@@ -28,7 +23,6 @@ const SORT_TABS: { key: AttemptSort; label: string }[] = [
 const groups = computed<ToggleFilterGroup[]>(() => [
   { key: 'ends', label: 'Result', options: END_TOGGLES, selected: filters.value.ends },
 ])
-const active = computed(() => filters.value.fullCombo || filters.value.sort !== 'newest' || !!range.value)
 
 const bounds = computed<AccuracyRange | null>(() => {
   const values = props.attempts.flatMap((attempt) => finishedAccuracy(attempt) ?? [])
@@ -44,14 +38,14 @@ function setRange([low, high]: AccuracyRange) {
 </script>
 
 <template>
-  <ToggleFilters class="attempt-filters" :groups="groups" :active="active"
+  <ToggleFilters class="attempt-filters" :groups="groups" :active="hasFilters(filters, range)"
     @change="(_, ends) => { filters = { ...filters, ends: ends as PlayEndType[] } }">
     <BaseSwitch :model-value="filters.fullCombo" class="attempt-filters__switch" label="Full Combo Only"
       @update:model-value="filters = { ...filters, fullCombo: $event }" />
     <RangeSlider v-if="bounds" label="Accuracy %" :min="bounds[0]" :max="bounds[1]" :step="0.1"
       :model-value="range ?? bounds" @update:model-value="setRange" />
-    <div>
-      <h4 class="attempt-filters__label field-label">Sort By</h4>
+    <div class="toggle-filters__group">
+      <h4 class="field-label">Sort By</h4>
       <BaseTabs variant="segmented" :columns="3" label="Sort by" :tabs="SORT_TABS" :model-value="filters.sort"
         @update:model-value="filters = { ...filters, sort: $event as AttemptSort }" />
     </div>
@@ -65,9 +59,5 @@ function setRange([low, high]: AccuracyRange) {
 
 .attempt-filters__switch {
   align-self: flex-start;
-}
-
-.attempt-filters__label {
-  margin: 0 0 var(--space-sm);
 }
 </style>

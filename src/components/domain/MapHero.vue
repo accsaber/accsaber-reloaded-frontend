@@ -66,7 +66,7 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
 </script>
 
 <template>
-  <header class="map-hero">
+  <header class="map-hero" :class="{ 'map-hero--linked': to }">
     <div v-if="song" class="map-hero__bg" aria-hidden="true">
       <div class="map-hero__bg-image" :style="{ backgroundImage: `url(${coverUrl})` }" />
     </div>
@@ -87,7 +87,7 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
     </div>
 
     <div v-else class="map-hero__layout">
-      <img class="map-hero__cover" data-shared-target :src="coverUrl" :alt="song.songName" fetchpriority="high"
+      <img class="map-hero__cover" data-shared-target :data-shared="to ? 'cover' : undefined" :src="coverUrl" :alt="song.songName" fetchpriority="high"
         decoding="async" @error="onCoverError" />
 
       <div class="map-hero__details">
@@ -254,6 +254,18 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
   transition: color var(--dur-fast) var(--ease-out);
 }
 
+a.map-hero__title::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 calc(-1 * (var(--cover) + var(--space-xl)));
+}
+
+.map-hero--linked .map-hero__name-col {
+  position: relative;
+  flex: 0 1 auto;
+  align-self: stretch;
+}
+
 a.map-hero__title:is(:hover, :focus-visible) {
   color: var(--page-accent, var(--accent));
 }
@@ -381,6 +393,15 @@ a.map-hero__title:is(:hover, :focus-visible) {
   .map-hero__side {
     align-items: center;
     text-align: center;
+  }
+
+  a.map-hero__title::after {
+    inset: calc(-1 * (var(--cover) + var(--space-md))) 0 0;
+  }
+
+  .map-hero--linked .map-hero__name-col {
+    align-self: center;
+    min-width: var(--cover);
   }
 
   .map-hero__details {

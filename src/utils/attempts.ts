@@ -32,9 +32,10 @@ export const MISTAKES = [
 
 export type MistakeKey = (typeof MISTAKES)[number]['key']
 
-const STOPPED_LABELS: Record<Exclude<PlayEndType, 'completed'>, string> = {
-  quit: 'Quit',
+export const END_LABELS: Record<PlayEndType, string> = {
+  completed: 'Completed',
   restarted: 'Restarted',
+  quit: 'Quit',
   failed: 'Failed',
 }
 
@@ -95,7 +96,7 @@ function scoreLabel(score: ScoreResponse): string {
 export function attemptLabel({ score, play }: Attempt): string {
   if (!score?.active && play?.endType && play.endType !== 'completed') {
     const time = formatChartDuration(play.finishedTime)
-    return time ? `${STOPPED_LABELS[play.endType]} at ${time}` : STOPPED_LABELS[play.endType]
+    return time ? `${END_LABELS[play.endType]} at ${time}` : END_LABELS[play.endType]
   }
   return score ? scoreLabel(score) : 'Finished'
 }
@@ -125,6 +126,10 @@ export function finishedAccuracy(attempt: Attempt): number | null {
   return attemptEnd(attempt) === 'completed' ? attemptAccuracy(attempt) : null
 }
 
+export function hasFilters({ ends, fullCombo, sort }: AttemptFilters, range: AccuracyRange | null): boolean {
+  return ends.length > 0 || fullCombo || sort !== 'newest' || !!range
+}
+
 export function filterAttempts(attempts: Attempt[], { ends, fullCombo, sort }: AttemptFilters, range: AccuracyRange | null): Attempt[] {
   const matching = attempts.filter((attempt) => {
     const end = attemptEnd(attempt)
@@ -135,10 +140,9 @@ export function filterAttempts(attempts: Attempt[], { ends, fullCombo, sort }: A
     return accuracy != null && accuracy >= range[0] / 100 && accuracy <= range[1] / 100
   })
   if (sort === 'newest') return matching
-  const missing = sort === 'best' ? -Infinity : Infinity
-  const direction = sort === 'best' ? -1 : 1
-  const accuracyOf = (attempt: Attempt) => finishedAccuracy(attempt) ?? missing
-  return matching.sort((a, b) => (accuracyOf(a) === accuracyOf(b) ? 0 : direction * (accuracyOf(a) - accuracyOf(b))))
+  return sort === 'best'
+    ? matching.sort((a, b) => (finishedAccuracy(b) ?? -1) - (finishedAccuracy(a) ?? -1))
+    : matching.sort((a, b) => (finishedAccuracy(a) ?? 2) - (finishedAccuracy(b) ?? 2))
 }
 
 function attemptKind(attempt: Attempt): AttemptKind {

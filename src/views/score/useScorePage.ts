@@ -7,7 +7,7 @@ import type { PublicMapDifficultyResponse, PublicMapResponse } from '@/types/api
 import type { PlayDetailResponse, PlayNote, PlayResponse } from '@/types/api/plays'
 import type { LevelResponse, ScoreResponse, UserResponse } from '@/types/api/users'
 import {
-  attemptAccuracy, attemptCode, attemptOf, filterAttempts, mergeAttempts,
+  attemptAccuracy, attemptCode, attemptOf, filterAttempts, hasFilters, mergeAttempts,
   type AccuracyRange, type Attempt, type AttemptFilters,
 } from '@/utils/attempts'
 import { TIME_RANGE_PARAMS } from '@/utils/constants'
@@ -21,7 +21,6 @@ import { inSection, type NotePair, type Section } from './cuts'
 const MOST_PLAYS = 600
 const RANGE_DELAY_MS = 150
 const NO_FILTERS: AttemptFilters = { ends: [], fullCombo: false, sort: 'newest' }
-const PLAY_SORTS = { newest: undefined, best: 'accuracy,desc', worst: 'accuracy,asc' }
 
 export function useScorePage() {
   const route = useRoute()
@@ -93,8 +92,7 @@ export function useScorePage() {
   let pageRequest = 0
   let playRequest = 0
   let rivalRequest = 0
-  let filterRequest = 0
-  let olderPlays = false
+  let olderPages = 0
   const loadedCuts = new Map<string, Promise<[PlayDetailResponse, PlayNote[]]>>()
 
   async function loadCuts(userId: string, endedAt: string): Promise<[PlayDetailResponse, PlayNote[]]> {
@@ -116,10 +114,9 @@ export function useScorePage() {
     equipped.value = {}
     scores.value = []
     plays.value = []
-    olderPlays = false
+    olderPages = 0
     filters.value = NO_FILTERS
     accuracyRange.value = null
-    filterRequest++
     filtering.value = false
     filterError.value = null
     section.value = null
@@ -143,37 +140,29 @@ export function useScorePage() {
     if (scoreResult.status === 'fulfilled') scores.value = scoreResult.value
     if (playResult.status === 'fulfilled') {
       plays.value = playResult.value.content
-      olderPlays = !playResult.value.last
+      olderPages = playResult.value.totalPages - 1
     }
     const rejected = [scoreResult, playResult].find((result) => result.status === 'rejected')
     attemptsError.value = rejected ? parseApiError(rejected.reason, 'Could not load every attempt.').message : null
     loading.value = false
+    void loadOlderPlays()
   }
 
-  async function loadOlderMatches() {
-    if (!olderPlays) return
-    const request = ++filterRequest
-    const { ends, fullCombo, sort } = filters.value
-    const range = settledRange.value
+  async function loadOlderPlays() {
+    if (!olderPages || filtering.value || !hasFilters(filters.value, settledRange.value)) return
+    const request = pageRequest
     filterError.value = null
-    filtering.value = ends.length > 0 || fullCombo || sort !== 'newest' || !!range
-    if (!filtering.value) return
+    filtering.value = true
     try {
       const { getUserPlays } = await import('@/api/users')
-      const { content } = await getUserPlays(player.value!.id, {
-        mapDifficultyId: difficulty.value!.id,
-        size: MOST_PLAYS,
-        endType: ends,
-        fullCombo: fullCombo || undefined,
-        minAccuracy: range ? range[0] / 100 : undefined,
-        maxAccuracy: range ? range[1] / 100 : undefined,
-        sort: PLAY_SORTS[sort],
-      })
-      if (request !== filterRequest) return
+      const older = await Promise.all(Array.from({ length: olderPages }, (_, i) =>
+        getUserPlays(player.value!.id, { mapDifficultyId: difficulty.value!.id, size: MOST_PLAYS, page: i + 1 })))
+      if (request !== pageRequest) return
       const known = new Set(plays.value.map((loaded) => loaded.endedAt))
-      plays.value = [...plays.value, ...content.filter((match) => !known.has(match.endedAt))]
+      plays.value = [...plays.value, ...older.flatMap((page) => page.content).filter((found) => !known.has(found.endedAt))]
+      olderPages = 0
     } catch (err) {
-      if (request !== filterRequest) return
+      if (request !== pageRequest) return
       filterError.value = parseApiError(err, 'Could not filter every attempt.').message
     }
     filtering.value = false
@@ -295,7 +284,7 @@ export function useScorePage() {
     () => { if (route.name === 'score') void load() },
     { immediate: true },
   )
-  watch([filters, settledRange], loadOlderMatches)
+  watch([filters, settledRange], loadOlderPlays)
   watch(() => selected.value?.play?.endedAt, loadPlay)
   watch(() => selected.value?.play, checkUnscored)
   watch(() => categoryStore.byCode.get(category.value)?.scoreCurve?.id, async (id) => {

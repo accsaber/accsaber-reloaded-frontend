@@ -11,6 +11,10 @@ function triggerDownload(path: string, filename: string) {
   a.click()
 }
 
+function downloadCategory(path: string, name: string, categoryCode: string) {
+  triggerDownload(`${path}/${categoryCode}`, `${name}-${categoryCode.replace('_', '-')}.bplist`)
+}
+
 export function usePlaylistDownload() {
   const categoryStore = useCategoryStore()
 
@@ -25,24 +29,19 @@ export function usePlaylistDownload() {
   )
 
   function downloadPlaylist(categoryCode: string) {
-    triggerDownload(
-      `/playlists/${categoryCode}`,
-      `accsaber-${categoryCode.replace('_', '-')}.bplist`,
-    )
+    downloadCategory('/playlists', 'accsaber', categoryCode)
   }
 
   function downloadUnrankedPlaylist(categoryCode: string) {
-    triggerDownload(
-      `/playlists/unranked/${categoryCode}`,
-      `accsaber-queued-${categoryCode.replace('_', '-')}.bplist`,
-    )
+    downloadCategory('/playlists/unranked', 'accsaber-queued', categoryCode)
+  }
+
+  function downloadSuggestedPlaylist(categoryCode: string) {
+    downloadCategory('/playlists/suggested', 'accsaber-suggested', categoryCode)
   }
 
   function downloadMissingPlaylist(userId: string, categoryCode: string) {
-    triggerDownload(
-      `/playlists/missing/${userId}/${categoryCode}`,
-      `accsaber-missing-${userId}-${categoryCode.replace('_', '-')}.bplist`,
-    )
+    downloadCategory(`/playlists/missing/${userId}`, `accsaber-missing-${userId}`, categoryCode)
   }
 
   function downloadBatchPlaylist(batchId: string, batchName: string) {
@@ -63,6 +62,7 @@ export function usePlaylistDownload() {
     playlistCategories,
     downloadPlaylist,
     downloadUnrankedPlaylist,
+    downloadSuggestedPlaylist,
     downloadMissingPlaylist,
     downloadBatchPlaylist,
     downloadScoresPlaylist,

@@ -22,12 +22,14 @@ const {
   <div class="player">
     <template v-if="user">
       <ThumbnailBackdrop class="player__thumb" :value="thumbnailValue" :effects="thumbnailEffects" />
-      <LevelBadge class="player__badge" :level="level?.level ?? 0" :current-xp="level?.xpForCurrentLevel ?? 0"
-        :required-xp="level?.xpForNextLevel ?? 1" :avatar-url="pickAvatarUrl(user)"
-        :avatar-fallback-url="pickAvatarFallback(user)" :fallback-title="level?.title" hide-progress
-        :equipped-title="titleValue" :equipped-border-shape="borderShapeValue" :equipped-border-color="borderColorValue"
-        :title-effects="titleEffects" :border-effects="borderEffects" />
-      <UserChip class="player__name" :user="user" size="lg" name-tag="h2" link hide-avatar />
+      <div class="player__card">
+        <LevelBadge class="player__badge" :level="level?.level ?? 0" :current-xp="level?.xpForCurrentLevel ?? 0"
+          :required-xp="level?.xpForNextLevel ?? 1" :avatar-url="pickAvatarUrl(user)"
+          :avatar-fallback-url="pickAvatarFallback(user)" :fallback-title="level?.title" hide-progress shared-source
+          :equipped-title="titleValue" :equipped-border-shape="borderShapeValue" :equipped-border-color="borderColorValue"
+          :title-effects="titleEffects" :border-effects="borderEffects" />
+        <UserChip class="player__name" :user="user" size="lg" name-tag="h2" link hide-avatar />
+      </div>
     </template>
   </div>
 </template>
@@ -35,11 +37,16 @@ const {
 <style scoped>
 .player {
   --badge: 96px;
+  margin-block: var(--space-md);
+}
+
+.player__card {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: var(--badge) auto;
   grid-template-rows: repeat(2, calc(var(--badge) / 2));
   column-gap: var(--space-lg);
-  margin-block: var(--space-md);
   text-align: left;
 }
 
@@ -65,7 +72,6 @@ const {
 }
 
 .player__badge :deep(.level-badge__below) {
-  z-index: 1;
   grid-area: 2 / 2;
   align-items: flex-start;
   align-self: start;
@@ -76,6 +82,17 @@ const {
   z-index: 1;
   grid-area: 1 / 2;
   align-self: end;
+}
+
+.player__name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.player__name :deep(.clan-tag) {
+  position: relative;
+  z-index: 1;
 }
 
 @media (max-width: 767px) {

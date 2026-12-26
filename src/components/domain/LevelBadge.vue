@@ -18,6 +18,7 @@ const props = defineProps<{
   hideProgress?: boolean
   plain?: boolean
   sharedTarget?: boolean
+  sharedSource?: boolean
   equippedTitle?: TitleValue | null
   equippedBorderShape?: BorderShapeValue | null
   equippedBorderColor?: BorderColorValue | null
@@ -57,6 +58,7 @@ const fallbackTitleStyle = computed(() => {
     <BorderComposition
       class="level-badge__stack"
       :data-shared-target="sharedTarget ? '' : undefined"
+      :data-shared="sharedSource ? 'avatar' : undefined"
       :shape="borderShape"
       :color="borderColor"
       :avatar-url="avatarUrl"

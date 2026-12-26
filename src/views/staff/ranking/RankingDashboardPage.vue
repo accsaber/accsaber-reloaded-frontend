@@ -37,7 +37,7 @@ async function saveReason(entry: QueueEntry, reason: string) {
     </template>
     <template #actions>
       <BaseButton :href="$router.resolve({ name: 'ranking-import' }).href">Import a Map</BaseButton>
-      <PlaylistDropdown queued />
+      <PlaylistDropdown :list="tab === 'suggested' ? 'suggested' : 'queued'" />
     </template>
   </QueueMapList>
 </template>
