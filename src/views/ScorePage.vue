@@ -29,6 +29,7 @@ const { primaryReplayService, fallbackReplayService } = useAppearance()
 
 const {
   map, difficulty, player, level, equipped, category, loading, failed, attemptsError,
+  filters, accuracyRange, filteredAttempts, filtering, filterError,
   attempts, best, selected, select, apOf, apAt,
   play, notes, playLoading, playError, section, sectionNotes, unscoredPublic,
   rivals, rival, rivalDate, rivalPlay, rivalNotes, rivalError, pairs, loadRival,
@@ -132,8 +133,8 @@ watch(map, () => {
       </MapHero>
 
       <div class="score-page__body">
-        <AttemptList class="score-page__attempts" :attempts="attempts" :selected="selected" :loading="loading"
-          :error="attemptsError" @select="select" @preview="previewedAttempt = $event" />
+        <AttemptList class="score-page__attempts" v-model:filters="filters" v-model:range="accuracyRange" :attempts="attempts"
+          :shown="filteredAttempts" :selected="selected" :loading="loading" :refreshing="filtering" :error="attemptsError ?? filterError" @select="select" @preview="previewedAttempt = $event" />
 
         <div class="score-page__attempt">
           <AttemptSummary :attempt="selected" :best="best" :ap="selected ? apOf(selected) : null" :play="play"

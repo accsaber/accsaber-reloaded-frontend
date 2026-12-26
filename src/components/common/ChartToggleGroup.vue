@@ -5,13 +5,14 @@ defineProps<{
   toggles: ChartToggle[]
   active: string[]
   label: string
+  fill?: boolean
 }>()
 
 defineEmits<{ select: [key: string] }>()
 </script>
 
 <template>
-  <div class="chart-toggles" role="group" :aria-label="label">
+  <div class="chart-toggles" :class="{ 'chart-toggles--fill': fill }" role="group" :aria-label="label">
     <button v-for="toggle in toggles" :key="toggle.key" type="button" class="chart-toggles__btn pressable"
       :class="{ 'chart-toggles__btn--active': active.includes(toggle.key) }"
       :aria-pressed="active.includes(toggle.key)"
@@ -31,6 +32,22 @@ defineEmits<{ select: [key: string] }>()
   padding: 2px;
   background: var(--bg-surface);
   border-radius: var(--radius-btn);
+}
+
+.chart-toggles--fill {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+
+.chart-toggles--fill .chart-toggles__btn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-toggles--fill .chart-toggles__btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .chart-toggles__btn {

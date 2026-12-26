@@ -9,6 +9,16 @@ export interface Attempt {
   play?: PlayResponse
 }
 
+export type AttemptSort = 'newest' | 'best' | 'worst'
+
+export type AccuracyRange = [low: number, high: number]
+
+export interface AttemptFilters {
+  ends: PlayEndType[]
+  fullCombo: boolean
+  sort: AttemptSort
+}
+
 type AttemptKind = PlayEndType | 'pb' | 'previous-pb'
 
 const MATCH_WINDOW_MS = 10_000
@@ -109,6 +119,26 @@ export function attemptMistakes({ score, play }: Attempt): string {
 
 export function attemptEnd({ score, play }: Attempt): PlayEndType {
   return play?.endType ?? (score?.partial ? 'quit' : 'completed')
+}
+
+export function finishedAccuracy(attempt: Attempt): number | null {
+  return attemptEnd(attempt) === 'completed' ? attemptAccuracy(attempt) : null
+}
+
+export function filterAttempts(attempts: Attempt[], { ends, fullCombo, sort }: AttemptFilters, range: AccuracyRange | null): Attempt[] {
+  const matching = attempts.filter((attempt) => {
+    const end = attemptEnd(attempt)
+    if (ends.length && !ends.includes(end)) return false
+    if (fullCombo && (end !== 'completed' || attemptMistakes(attempt))) return false
+    if (!range) return true
+    const accuracy = finishedAccuracy(attempt)
+    return accuracy != null && accuracy >= range[0] / 100 && accuracy <= range[1] / 100
+  })
+  if (sort === 'newest') return matching
+  const missing = sort === 'best' ? -Infinity : Infinity
+  const direction = sort === 'best' ? -1 : 1
+  const accuracyOf = (attempt: Attempt) => finishedAccuracy(attempt) ?? missing
+  return matching.sort((a, b) => (accuracyOf(a) === accuracyOf(b) ? 0 : direction * (accuracyOf(a) - accuracyOf(b))))
 }
 
 function attemptKind(attempt: Attempt): AttemptKind {

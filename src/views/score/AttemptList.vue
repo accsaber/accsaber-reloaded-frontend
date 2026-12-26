@@ -2,14 +2,19 @@
 import HintTooltip from '@/components/common/HintTooltip.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import SwapList from '@/components/common/SwapList.vue'
-import { attemptAccuracy, attemptLabel, attemptToken, xpSplit, type Attempt } from '@/utils/attempts'
+import { attemptAccuracy, attemptLabel, attemptToken, xpSplit, type AccuracyRange, type Attempt, type AttemptFilters } from '@/utils/attempts'
 import { formatAccuracy, formatFixed, formatFullDateTime } from '@/utils/formatters'
 import { computed, shallowRef, watch } from 'vue'
+import AttemptFilterButton from './AttemptFilterButton.vue'
+
+const ROW_HEIGHT = 48
 
 const props = defineProps<{
   attempts: Attempt[]
+  shown: Attempt[]
   selected?: Attempt
   loading: boolean
+  refreshing: boolean
   error: string | null
 }>()
 
@@ -18,8 +23,13 @@ const emit = defineEmits<{
   preview: [attempt: Attempt | undefined]
 }>()
 
-const scores = computed(() => props.attempts.flatMap(({ score }) => score ?? []))
+const filters = defineModel<AttemptFilters>('filters', { required: true })
+const range = defineModel<AccuracyRange | null>('range', { required: true })
+
+const scores = computed(() => props.shown.flatMap(({ score }) => score ?? []))
 const totalXp = computed(() => scores.value.reduce((sum, score) => sum + (score.xpGained ?? 0), 0))
+
+const listHeight = computed(() => (props.loading ? undefined : `${props.attempts.length * ROW_HEIGHT}px`))
 
 const selectedRow = shallowRef<HTMLElement | null>(null)
 
@@ -35,16 +45,22 @@ watch(selectedRow, (row) => {
 <template>
   <section class="attempts surface-card" aria-label="Attempts">
     <header class="attempts__header">
-      <h2 class="card-title">{{ loading ? 'Attempts' : `${attempts.length} ${attempts.length === 1 ? 'Attempt' : 'Attempts'}` }}</h2>
-      <span v-if="!loading" class="attempts__xp caption">
-        {{ formatFixed(totalXp, 1) }} XP in total
-        <HintTooltip label="XP in total" :text="xpSplit(scores)" />
-      </span>
+      <div>
+        <h2 class="card-title">{{ loading ? 'Attempts' : `${shown.length} ${shown.length === 1 ? 'Attempt' : 'Attempts'}` }}</h2>
+        <span class="attempts__xp caption">
+          <template v-if="!loading">
+            {{ formatFixed(totalXp, 1) }} XP in total
+            <HintTooltip label="XP in total" :text="xpSplit(scores)" />
+          </template>
+        </span>
+      </div>
+      <AttemptFilterButton v-model:filters="filters" v-model:range="range" :attempts="attempts" />
     </header>
-    <SwapList class="attempts__list" :items="attempts" :item-key="(attempt) => attempt.date" :loading="loading"
-      :placeholders="2">
+    <p v-if="!loading && !refreshing && attempts.length && !shown.length" class="attempts__empty caption" :style="{ height: listHeight }">No attempts match</p>
+    <SwapList v-else class="attempts__list" :items="shown" :item-key="(attempt) => attempt.date" :loading="loading"
+      :refreshing="refreshing" :placeholders="2" quick :style="{ height: listHeight }">
       <template #placeholder>
-        <SkeletonLoader class="placeholder" height="48px" />
+        <SkeletonLoader class="placeholder" :height="`${ROW_HEIGHT}px`" />
       </template>
       <template #default="{ item: attempt, swap }">
         <button v-bind="swap" :ref="(el) => { if (attempt === selected) selectedRow = el as HTMLElement | null }"
@@ -73,8 +89,9 @@ watch(selectedRow, (row) => {
 
 .attempts__header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--space-sm);
   padding: var(--space-xs) var(--space-sm) var(--space-sm);
 }
 
@@ -82,11 +99,11 @@ watch(selectedRow, (row) => {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
+  min-height: 20px;
 }
 
 .attempts__list {
   position: relative;
-  flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
@@ -139,6 +156,11 @@ watch(selectedRow, (row) => {
 .attempts__accuracy {
   font-family: var(--font-mono);
   font-weight: 500;
+}
+
+.attempts__empty {
+  min-height: 0;
+  padding: var(--space-sm);
 }
 
 .attempts__error {

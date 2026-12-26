@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BaseInput from '@/components/common/BaseInput.vue'
 import TimeSeriesChart from '@/components/domain/TimeSeriesChart.vue'
+import ToggleFilters, { type ToggleFilterGroup } from '@/components/domain/ToggleFilters.vue'
 import { useQueryParams } from '@/composables/useQueryParams'
 import type { CampaignStatsParams, CampaignStatsStatus } from '@/types/api/statistics'
 import { computed } from 'vue'
@@ -8,7 +9,6 @@ import CampaignHardestNodes from './CampaignHardestNodes.vue'
 import StatsBar from './StatsBar.vue'
 import StatsBoardPicker from './StatsBoardPicker.vue'
 import StatsScopeSelect from './StatsScopeSelect.vue'
-import StatsFilters, { type StatsFilterGroup } from './StatsFilters.vue'
 import StatsNameCell from './StatsNameCell.vue'
 import StatsTable from './StatsTable.vue'
 import { fmt, labelCase, mainCol, numCol, playerCol, rankCol, rateCol } from './statsFormat'
@@ -103,7 +103,7 @@ const {
 
 const filters = computed(() => boardFilters(boardDef.value))
 
-const filterGroups = computed<StatsFilterGroup[]>(() => [
+const filterGroups = computed<ToggleFilterGroup[]>(() => [
   { key: 'status', label: 'Status', options: STATUSES.map((s) => ({ key: s, label: labelCase(s) })), selected: statusFilter.value },
 ])
 
@@ -147,12 +147,12 @@ const trends = useStatsTrends({
 
     <StatsBar :count="activeBoard === 'trends' ? 0 : totalElements">
       <StatsScopeSelect />
-      <StatsFilters :groups="filterGroups" :active="!!boardDef.minParticipants && minParticipants !== 3"
+      <ToggleFilters :groups="filterGroups" :active="!!boardDef.minParticipants && minParticipants !== 3"
         @change="(key, selected) => setQuery({ [key]: selected })">
         <BaseInput v-if="boardDef.minParticipants" label="Min Participants" type="number" min="0"
           inputmode="numeric" :model-value="minParticipants"
           @change="minParticipantsParam = ($event.target as HTMLInputElement).value.trim()" />
-      </StatsFilters>
+      </ToggleFilters>
     </StatsBar>
 
     <TimeSeriesChart v-if="activeBoard === 'trends'" :data="trends.points.value" :loading="trends.loading.value"

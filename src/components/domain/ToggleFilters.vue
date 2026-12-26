@@ -5,7 +5,7 @@ import FilterPopover from '@/components/common/FilterPopover.vue'
 import type { ChartToggle } from '@/types/display'
 import { computed, ref } from 'vue'
 
-export interface StatsFilterGroup {
+export interface ToggleFilterGroup {
   key: string
   label: string
   options: ChartToggle[]
@@ -13,7 +13,7 @@ export interface StatsFilterGroup {
 }
 
 const props = defineProps<{
-  groups: StatsFilterGroup[]
+  groups: ToggleFilterGroup[]
   active?: boolean
 }>()
 
@@ -22,7 +22,7 @@ const emit = defineEmits<{ change: [key: string, selected: string[]] }>()
 const open = ref(false)
 const anyActive = computed(() => props.active || props.groups.some((g) => g.selected.length > 0))
 
-function toggle(group: StatsFilterGroup, value: string) {
+function toggle(group: ToggleFilterGroup, value: string) {
   emit(
     'change',
     group.key,
@@ -36,10 +36,10 @@ function toggle(group: StatsFilterGroup, value: string) {
     <template #trigger>
       <FilterButton :active="open || anyActive" />
     </template>
-    <div class="stats-filters">
-      <div v-for="group in groups" :key="group.key" class="stats-filters__group">
+    <div class="toggle-filters">
+      <div v-for="group in groups" :key="group.key" class="toggle-filters__group">
         <h4 class="field-label">{{ group.label }}</h4>
-        <ChartToggleGroup :toggles="group.options" :active="group.selected" :label="group.label"
+        <ChartToggleGroup fill :toggles="group.options" :active="group.selected" :label="group.label"
           @select="toggle(group, $event)" />
       </div>
       <slot />
@@ -48,26 +48,26 @@ function toggle(group: StatsFilterGroup, value: string) {
 </template>
 
 <style scoped>
-.stats-filters {
+.toggle-filters {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  width: 340px;
+  width: var(--filters-width, 340px);
   max-width: 100%;
 }
 
-.stats-filters__group {
+.toggle-filters__group {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
 }
 
-.stats-filters__group h4 {
+.toggle-filters__group h4 {
   margin: 0;
 }
 
 @media (max-width: 767px) {
-  .stats-filters {
+  .toggle-filters {
     width: 100%;
   }
 }

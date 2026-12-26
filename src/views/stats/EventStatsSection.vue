@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ToggleFilters, { type ToggleFilterGroup } from '@/components/domain/ToggleFilters.vue'
 import { usePageableRoute } from '@/composables/usePageableRoute'
 import { useQueryParams } from '@/composables/useQueryParams'
 import type { EventResponse } from '@/types/api/events'
@@ -9,7 +10,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 import EventSummaryPanel from './EventSummaryPanel.vue'
 import StatsBar from './StatsBar.vue'
 import StatsScopeSelect from './StatsScopeSelect.vue'
-import StatsFilters, { type StatsFilterGroup } from './StatsFilters.vue'
 import StatsNameCell from './StatsNameCell.vue'
 import StatsTable from './StatsTable.vue'
 import { STATS_PAGE_SIZE, fmt, mainCol, numCol, rateCol } from './statsFormat'
@@ -40,7 +40,7 @@ function patchDetail(patch: Record<string, string | undefined>) {
 
 const events = ref<EventResponse[]>([])
 
-const filterGroups = computed<StatsFilterGroup[]>(() => [
+const filterGroups = computed<ToggleFilterGroup[]>(() => [
   {
     key: 'event',
     label: 'Events',
@@ -112,7 +112,7 @@ watch(
   <div v-else class="stats-section">
     <StatsBar :count="pageData?.totalElements ?? 0" noun="event">
       <StatsScopeSelect />
-      <StatsFilters v-if="events.length" :groups="filterGroups"
+      <ToggleFilters v-if="events.length" :groups="filterGroups"
         @change="(key, selected) => setQuery({ [key]: selected })" />
     </StatsBar>
 

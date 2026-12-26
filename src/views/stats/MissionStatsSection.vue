@@ -4,6 +4,7 @@ import BaseSelect from '@/components/common/BaseSelect.vue'
 import BaseTabs from '@/components/common/BaseTabs.vue'
 import ChartToggleGroup from '@/components/common/ChartToggleGroup.vue'
 import TimeSeriesChart from '@/components/domain/TimeSeriesChart.vue'
+import ToggleFilters, { type ToggleFilterGroup } from '@/components/domain/ToggleFilters.vue'
 import { useQueryParams } from '@/composables/useQueryParams'
 import { useCategoryStore } from '@/stores/categories'
 import type { MissionBand, MissionPool, MissionType } from '@/types/api/missions'
@@ -15,7 +16,6 @@ import MissionCalibrationDetail from './MissionCalibrationDetail.vue'
 import StatsBar from './StatsBar.vue'
 import StatsBoardPicker from './StatsBoardPicker.vue'
 import StatsScopeSelect from './StatsScopeSelect.vue'
-import StatsFilters, { type StatsFilterGroup } from './StatsFilters.vue'
 import StatsNameCell from './StatsNameCell.vue'
 import StatsTable from './StatsTable.vue'
 import {
@@ -192,7 +192,7 @@ const typeOptions = [
 
 const TIER_TOGGLES = MISSION_TIER_ORDER.map((t) => ({ key: t, label: MISSION_TIER_LABELS[t] }))
 
-const filterGroups = computed<StatsFilterGroup[]>(() => [
+const filterGroups = computed<ToggleFilterGroup[]>(() => [
   ...(shows('pool')
     ? [{ key: 'pool', label: 'Pool', options: POOLS.map((p) => ({ key: p, label: labelCase(p) })), selected: poolFilter.value }]
     : []),
@@ -274,13 +274,13 @@ const isRateMetric = computed(() => trends.metric.value.key === 'missionCompleti
         searchable @update:model-value="typeFilter = $event as MissionType" />
       <BaseSelect v-if="shows('category')" :model-value="categoryFilter" :options="categoryOptions"
         placeholder="All Categories" @update:model-value="categoryFilter = $event" />
-      <StatsFilters v-if="shows('pool') || shows('tier')" :groups="filterGroups" :active="extraFiltersActive"
+      <ToggleFilters v-if="shows('pool') || shows('tier')" :groups="filterGroups" :active="extraFiltersActive"
         @change="setGroup">
         <template v-if="shows('tier')">
           <h4 class="field-label mission-stats__label">Skill</h4>
-          <BaseTabs v-if="shows('skillRange')" variant="segmented" label="Skill filter" :tabs="SKILL_TABS"
+          <BaseTabs v-if="shows('skillRange')" variant="segmented" :columns="2" label="Skill filter" :tabs="SKILL_TABS"
             :model-value="skillMode" @update:model-value="setSkillMode" />
-          <ChartToggleGroup v-if="skillMode === 'tier' || !shows('skillRange')" :toggles="TIER_TOGGLES"
+          <ChartToggleGroup v-if="skillMode === 'tier' || !shows('skillRange')" fill :toggles="TIER_TOGGLES"
             :active="tierFilter" label="Tier" @select="toggleTier" />
           <div v-else class="mission-stats__range">
             <BaseInput label="Skill Min" type="number" inputmode="numeric" :model-value="skillMin ?? ''"
@@ -291,7 +291,7 @@ const isRateMetric = computed(() => trends.metric.value.key === 'missionCompleti
         </template>
         <BaseInput v-if="shows('minAssigned')" label="Min Assigned" type="number" min="1" inputmode="numeric"
           :model-value="minAssigned" @change="minAssignedParam = inputValue($event)" />
-      </StatsFilters>
+      </ToggleFilters>
     </StatsBar>
 
     <template v-if="activeBoard === 'trends'">
