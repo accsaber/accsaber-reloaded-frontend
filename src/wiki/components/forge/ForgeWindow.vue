@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { clamp } from '@/utils/math'
 
-export interface ForgeWindowMarker {
+interface ForgeWindowMarker {
   value: number
   label: string
   muted?: boolean

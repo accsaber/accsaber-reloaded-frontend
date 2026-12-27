@@ -37,6 +37,16 @@ const MISSION_UNIT: Partial<Record<MissionType, string>> = {
   STREAK_SUM_N: '115s',
   SNIPE_RIVAL_ANY_MAP: 'snipes',
   CAMPAIGN_COMPLETE_N: 'campaigns',
+  STALE_PB_N: 'scores',
+  NO_PAUSE_N: 'maps',
+  SNIPE_PLAYER_N_MAPS: 'maps',
+  CUTS_115_N: '115s',
+  NO_RESTART_STREAK_N: 'maps',
+  PLAYTIME_IN_WINDOW: 'minutes',
+  MISSIONS_COMPLETE_N: 'missions',
+  DISTINCT_MAPS_N: 'maps',
+  SNIPE_CLANMATE_ANY_MAP: 'snipes',
+  MEMBERS_PLAY_MAP_N: 'members',
 }
 
 const INVARIANT_UNITS = new Set(['XP', 'AP', '115s'])

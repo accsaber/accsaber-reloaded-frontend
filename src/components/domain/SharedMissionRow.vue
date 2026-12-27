@@ -109,7 +109,7 @@ const yourShare = computed(() =>
 
     <p v-if="mission.description" class="cm__desc">{{ mission.description }}</p>
 
-    <div v-if="!locked" class="cm__bar">
+    <div v-if="!locked && target > 0" class="cm__bar">
       <ProgressBar :value="ratio" :share="yoursRatio" />
       <span class="cm__count">{{ progressLabel }}</span>
     </div>

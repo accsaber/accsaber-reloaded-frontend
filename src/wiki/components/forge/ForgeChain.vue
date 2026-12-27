@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import type { ChainStep } from '@/wiki/useMissionForge'
 import { computed } from 'vue'
 import { formatAccuracy } from '@/utils/formatters'
 import { clamp } from '@/utils/math'
 
+export interface ChainStep {
+  label: string
+  detail: string
+  value: number
+}
+
 const props = defineProps<{
   steps: ChainStep[]
-  final: number
   accuracy: number | null
 }>()
+
+const final = computed(() => props.steps[props.steps.length - 1].value)
 
 const bounds = computed(() => {
   const values = props.steps.map((s) => s.value)
@@ -34,7 +40,6 @@ function delta(index: number): number | null {
         v-for="(step, index) in steps"
         :key="step.label"
         class="chain__step"
-        :class="{ 'chain__step--changed': step.changed }"
       >
         <div class="chain__head">
           <span class="chain__label">{{ step.label }}</span>
@@ -101,7 +106,7 @@ function delta(index: number): number | null {
   color: var(--text-secondary);
 }
 
-.chain__step--changed .chain__label {
+.chain__step + .chain__step .chain__label {
   color: var(--text-primary);
 }
 
@@ -139,7 +144,7 @@ function delta(index: number): number | null {
   transition: width var(--dur-enter) var(--ease-out);
 }
 
-.chain__step--changed .chain__fill {
+.chain__step + .chain__step .chain__fill {
   background: var(--accent);
 }
 

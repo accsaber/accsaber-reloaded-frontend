@@ -4,7 +4,9 @@ import BaseTabs from '@/components/common/BaseTabs.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PaginationControls from '@/components/common/PaginationControls.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
+import MapOfTheDayMission from '@/components/domain/MapOfTheDayMission.vue'
 import MissionCard from '@/components/domain/MissionCard.vue'
+import MissionGroup from '@/components/domain/MissionGroup.vue'
 import { useNow } from '@/composables/useNow'
 import type { MissionPool, MissionResponse } from '@/types/api/missions'
 import type { Tab } from '@/types/display'
@@ -195,6 +197,7 @@ void runLoadHistory()
       <section v-show="tab === 'active'" :id="`${uid}-panel-active`" role="tabpanel"
         :aria-labelledby="`${uid}-tab-active`"
         tabindex="0" class="missions-panel__tabpanel">
+        <MapOfTheDayMission v-if="selfView" :now="now" />
         <div v-if="(loadingActive || loadingHistory) && !hasActive" class="missions-panel__skeletons">
           <SkeletonLoader v-for="i in 4" :key="i" width="100%" height="64px" />
         </div>
@@ -204,15 +207,12 @@ void runLoadHistory()
           </div>
           <EmptyState v-if="!hasActive && !showInactiveNotice && !errorMessage" message="No active missions" />
           <div v-else-if="hasActive" class="missions-panel__groups">
-            <section v-for="group in grouped" :key="group.pool" class="missions-panel__group">
-              <header class="missions-panel__group-head">
-                <span class="missions-panel__group-label">{{ POOL_LABEL[group.pool] }}</span>
-                <span class="caption">resets in {{ groupCountdown(group.missions) }}</span>
-              </header>
+            <MissionGroup v-for="group in grouped" :key="group.pool" :label="POOL_LABEL[group.pool]"
+              :note="`resets in ${groupCountdown(group.missions)}`">
               <div class="missions-panel__stack">
                 <MissionCard v-for="mission in group.missions" :key="mission.id" :mission="mission" />
               </div>
-            </section>
+            </MissionGroup>
           </div>
         </template>
       </section>
@@ -307,28 +307,6 @@ void runLoadHistory()
 .missions-panel__groups {
   display: flex;
   flex-direction: column;
-}
-
-.missions-panel__group {
-  display: flex;
-  flex-direction: column;
-}
-
-.missions-panel__group+.missions-panel__group {
-  margin-top: var(--space-sm);
-}
-
-.missions-panel__group-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md) var(--space-xs);
-}
-
-.missions-panel__group-label {
-  font-weight: 600;
-  color: var(--text-secondary);
 }
 
 .missions-panel__stack {

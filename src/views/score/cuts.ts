@@ -1,4 +1,5 @@
 import type { PlayNote, PlayTimeline } from '@/types/api/plays'
+import { BEST_CUT, cutPoints } from '@/utils/cuts'
 import { formatFixed } from '@/utils/formatters'
 
 export const HANDS = ['Left Hand', 'Right Hand']
@@ -10,7 +11,6 @@ export const DIRECTION_TURNS = [180, 0, 90, 270, 135, 225, 45, 315, 0]
 export const DOT = 8
 export const SWING_MISSING = 'Data missing, used an outdated version of the AccSaber plugin.'
 
-export const BEST_CUT = 115
 const ACCURACY_DECIMALS = 5
 const NOTES_TO_DOUBLE = [2, 4, 8]
 const RIGHTWARD = [1, -1, 0, 0, 1, 1, -1, -1, 0]
@@ -38,10 +38,6 @@ export interface GridPosition {
   hand: number
   x: number
   y: number
-}
-
-export function cutPoints({ pre = 0, center = 0, post = 0 }: PlayNote): number {
-  return pre + center + post
 }
 
 export function lostPoints(note: PlayNote): number {

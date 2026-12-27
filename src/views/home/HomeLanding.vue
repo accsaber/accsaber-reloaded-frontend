@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useBrandLogo } from '@/composables/useBrandLogo'
 import HomeActions from './HomeActions.vue'
+import HomeMapOfTheDay from './HomeMapOfTheDay.vue'
 import HomeRanking from './HomeRanking.vue'
 
 const logoUrl = useBrandLogo()
@@ -14,7 +15,10 @@ const logoUrl = useBrandLogo()
       <h1 class="landing__title">The accuracy leaderboard<br />for Beat Saber</h1>
       <HomeActions class="landing__actions" />
     </div>
-    <HomeRanking class="landing__ranking" />
+    <div class="landing__column">
+      <HomeRanking />
+      <HomeMapOfTheDay />
+    </div>
   </div>
 </template>
 
@@ -50,7 +54,10 @@ const logoUrl = useBrandLogo()
   justify-content: center;
 }
 
-.landing__ranking {
+.landing__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
   width: 100%;
   max-width: 640px;
 }

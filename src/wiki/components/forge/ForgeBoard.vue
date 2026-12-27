@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { LeaderboardEntry } from '@/wiki/missionSim'
 
-export interface ForgeBoardEntry extends LeaderboardEntry {
+interface ForgeBoardEntry extends LeaderboardEntry {
   rank: number
   viable: boolean
   picked: boolean

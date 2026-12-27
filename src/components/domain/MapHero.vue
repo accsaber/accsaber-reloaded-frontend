@@ -102,6 +102,7 @@ onUnmounted(() => clearTimeout(bsrCopiedTimer))
           <div v-if="$slots.meta" class="map-hero__meta">
             <slot name="meta" />
           </div>
+          <slot name="note" />
         </div>
 
         <div class="map-hero__side">

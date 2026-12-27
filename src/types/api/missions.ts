@@ -21,6 +21,25 @@ export type MissionType =
   | 'BATCH_PLAY_N'
   | 'PB_RANKED_BEFORE_N'
   | 'CAMPAIGN_COMPLETE_N'
+  | 'STALE_PB_N'
+  | 'NEAR_PB_ON_MAP'
+  | 'NO_PAUSE_N'
+  | 'SNIPE_PLAYER_N_MAPS'
+  | 'NEW_TOP_PLAY_N'
+  | 'PB_ACC_GAIN'
+  | 'CUTS_115_N'
+  | 'NO_RESTART_STREAK_N'
+  | 'PLAYTIME_IN_WINDOW'
+  | 'MIN_CUT_ON_MAP'
+  | 'ACC_FLOOR_ON_MAP'
+  | 'HALF_PB_ON_MAP'
+  | 'TRAILING_PB_ON_MAP'
+  | 'NOTE_GROUP_ACC_ON_MAP'
+  | 'PLAY_SPECIFIC_MAP'
+  | 'MISSIONS_COMPLETE_N'
+  | 'DISTINCT_MAPS_N'
+  | 'SNIPE_CLANMATE_ANY_MAP'
+  | 'MEMBERS_PLAY_MAP_N'
 
 export type MissionPool = 'daily' | 'weekly' | 'event' | 'community' | 'clan'
 
@@ -77,6 +96,18 @@ export interface MissionResponse {
   contributors?: number
   yourContribution?: number
   endsWithWeek?: boolean
+}
+
+export interface MapOfTheDayResponse {
+  day: string
+  map: PublicMapDifficultyResponse
+  players: number
+  xp: number
+  maxXp: number
+  baseXp: number
+  xpPerPlayer: number
+  endsAt: string
+  finished?: boolean
 }
 
 export interface MissionListParams {

@@ -6,7 +6,7 @@ import WikiCompareTable from '@/wiki/components/WikiCompareTable.vue'
 import WikiHeading from '@/wiki/components/WikiHeading.vue'
 import WikiMissionForge from '@/wiki/components/WikiMissionForge.vue'
 import WikiProse from '@/wiki/components/WikiProse.vue'
-import type { ForgeProfile } from '@/wiki/useMissionForge'
+import type { ForgeProfile } from '@/wiki/forge/stages'
 import { computed, onMounted, ref } from 'vue'
 
 const authStore = useAuthStore()
@@ -20,7 +20,7 @@ let pickSeq = 0
 
 const pickNotice = computed(() =>
   pickFailedName.value
-    ? `${pickFailedName.value} has no ranked plays to build from so the forge went back to the default profile.`
+    ? `${pickFailedName.value} doesn't have any ranked plays, so we went back to the default profile.`
     : null,
 )
 
@@ -37,32 +37,25 @@ async function buildProfile(userId: string, name: string, real: boolean) {
     getUserSkill(userId),
     getUserAllStatistics(userId),
   ])
-  const playsByCategoryId = new Map(stats.categories.map((c) => [c.categoryId, c.rankedPlays]))
-  const overallSkillLevel = skill.skills.find((s) => s.categoryCode === 'overall')?.skillLevel ?? 0
-  const categories = skill.skills
-    .filter((s) => s.categoryCode !== 'overall')
-    .map((s) => {
-      const categoryId = categoryStore.getCategoryId(s.categoryCode as CategoryCode)
-      return {
-        categoryId: categoryId ?? '',
-        categoryCode: s.categoryCode,
-        categoryName: s.categoryName,
-        skillLevel: s.skillLevel,
-        rawApForOneGain: s.components.rawApForOneGain,
-        topAp: s.components.topAp,
-        rankedPlays: categoryId ? (playsByCategoryId.get(categoryId) ?? 0) : 0,
-      }
-    })
-    .filter((c) => c.categoryId && c.rankedPlays > 0 && c.rawApForOneGain > 0)
-  if (!categories.length) return null
-  return {
-    name,
-    real,
-    userId,
-    totalXp: stats.totalXp,
-    overallSkillLevel,
-    categories,
-  } satisfies ForgeProfile
+  const statsById = new Map(stats.categories.map((c) => [c.categoryId, c]))
+  const skills = skill.skills.map((s) => {
+    const categoryId = categoryStore.getCategoryId(s.categoryCode as CategoryCode) ?? ''
+    const own = statsById.get(categoryId)
+    return {
+      categoryId,
+      categoryCode: s.categoryCode,
+      categoryName: s.categoryName,
+      skillLevel: s.skillLevel,
+      rawApForOneGain: s.components.rawApForOneGain,
+      topAp: s.components.topAp,
+      rankedPlays: own?.rankedPlays ?? 0,
+      ranking: own?.ranking ?? 0,
+    }
+  })
+  const overall = skills.find((s) => s.categoryCode === 'overall')
+  const categories = skills.filter((s) => s !== overall && s.rankedPlays > 0 && s.rawApForOneGain > 0)
+  if (!overall || !categories.length) return null
+  return { name, real, userId, overall, categories } satisfies ForgeProfile
 }
 
 async function resolveProfile() {
@@ -124,26 +117,40 @@ onMounted(resolveProfile)
 <template>
   <WikiProse>
     <p>
-      Missions ask you for slightly more than what you usually do. They're in the missions menu in
-      the navbar, and during a live event you'll find them on the event page too.
+      Missions are made from your own scores, so they usually ask for a bit more than what you
+      normally do. You'll find them in the missions menu in the navbar, and on the event page when
+      there's an event going on.
     </p>
 
     <WikiHeading id="rhythm">Dailies &amp; Weeklies</WikiHeading>
     <p>
-      Two dailies, reset at 4am UTC. And one weekly for each category you've played, reset on
-      Mondays at 4am UTC, with one of them always being extreme. If you only play Tech you'll have
-      just that one. It's very rare to have a day with no dailies, as the first one is always a type
-      we can build.
+      You get two dailies and they reset at 4am UTC. Weeklies reset on Mondays at the same time and
+      there's one for each category you've played (if you only play Tech that's just one). One of
+      your weeklies is always extreme!
     </p>
     <p>
-      When they reset you lose the progress on the ones you didn't finish. Logging out and back in
-      won't get you different ones, they depend on your account and the date.
+      Anything you don't finish is gone after the reset, progress included. And no, logging out and
+      back in won't get you new ones.
+    </p>
+    <p>
+      Missions about 115s, cuts, playtime or restarts are only for players with the AccSaber plugin
+      (PC).
+    </p>
+
+    <WikiHeading id="map-of-the-day">Map of the Day</WikiHeading>
+    <p>
+      One ranked map every day, the same one for everyone, and the categories take turns. Pass the
+      map before 4am UTC and any score counts.
+    </p>
+    <p>
+      It starts at 50 XP and goes up by 10 for every player that passes the map, up to 1000. You get
+      the XP when the day ends, so it doesn't matter if you were the first one or the last.
     </p>
 
     <WikiHeading id="forge">Forge</WikiHeading>
     <p>
-      This builds a mission step by step the same way the game does. It uses your profile unless you
-      pick someone else.
+      This makes a mission in front of you with the same steps the game follows. It uses your
+      profile but you can pick anyone else.
     </p>
     <WikiMissionForge
       v-model:target="pickedUserId"
@@ -154,79 +161,69 @@ onMounted(resolveProfile)
 
     <WikiHeading id="bands">Bands</WikiHeading>
     <p>
-      Easy, medium, hard or extreme, the word below the reward. It's how hard the mission is and not
-      the map, so we call it a band to not confuse it with difficulties like Expert+. It decides how
-      hard the target is and how much XP you get.
+      Every mission is easy, medium, hard or extreme, the word under the reward. We call it a band
+      because maps already have difficulties, and an easy mission on an Expert+ map would've been
+      confusing. A higher band has a harder target and gives more XP.
     </p>
     <WikiCompareTable
       :columns="['Easy', 'Medium', 'Hard', 'Extreme']"
       :rows="BAND_ROWS"
     />
     <p>
-      Extreme is the only one that can ask for more than your best play ever, slightly. Then there's
-      a few things that can change the target or the band:
+      Those ceilings are a bit lower if you're under 70 skill in the category (more or less), except
+      for extreme. We also check how you do on maps around the same complexity to not ask for
+      something way out of reach.
     </p>
-    <ul>
-      <li>
-        Below 70 skill (more or less) in a category, the easy, medium and hard ceilings are lower.
-        Extreme stays the same.
-      </li>
-      <li>
-        The map has a ceiling too, based on how you usually score around that complexity.
-      </li>
-      <li>
-        If you have a score on the map, AP and accuracy missions compare it with your best in the
-        category. Having to beat one of your top plays brings the band closer to extreme, and for
-        maps you barely tried an extreme goes back down.
-      </li>
-      <li>
-        Personal best missions on a map you've never played are always easy, as any score will do.
-      </li>
-    </ul>
+    <p>
+      The band can change too. If you already have a score on the map, AP and accuracy missions look
+      at how good it is for you: one of your top plays brings the band closer to extreme and a map
+      you barely tried brings it down. PB missions on a map you've never played are always easy, any
+      score is a PB there.
+    </p>
 
     <WikiHeading id="snipes">Snipes</WikiHeading>
     <p>
-      The only missions against another player. We take the AP target any other mission would have
-      and look for scores around it, not so close that it's a 2 AP gap and not so far that you
-      couldn't get it today. Players with a skill too different from yours are out (5 points on
-      easy, up to 18 on extreme), and from the 3 closest to the target one is picked at random. If
-      there's nobody, it tries another map.
+      Beat someone's score on a map. We look for scores close to the AP we'd ask you for anyway, from
+      players around your skill (5 points away at most on easy, up to 18 on extreme), and you get one
+      of the 3 closest. Bigger gaps give more XP, up to 1.5x.
     </p>
     <p>
-      Bigger gaps give more XP, up to 1.5x.
+      There's also Take It Back, for when someone passed you on a map this week, and then Friendly
+      Fire and Catching Up, where you have to pass a clanmate or another player on 1 to 3 maps of a
+      category. You choose which maps.
     </p>
 
     <WikiHeading id="rewards">Rewards</WikiHeading>
     <p>
-      The XP depends on your skill level in the category, so a friend with the same mission can get
-      a different amount. On top of that there's a multiplier for the type of mission and another
-      for the band, and weeklies scale way more than dailies.
+      It depends on your skill in the category, so your friend can have the exact same mission and
+      get a different amount of XP. The type of mission and the band change it too, and weeklies give
+      way more than dailies.
     </p>
     <p>
-      During live events some also give an item, no matter the difficulty. Around 1 in 5 give the
-      event's crate, and if it's not a crate around 1 in 7 give something else.
+      During events some of them come with an item, no matter the band. Around 1 in 5 give you the
+      event's crate, and around 1 in 7 of the rest give some other item.
     </p>
 
-    <WikiHeading id="fewer">Empty slots</WikiHeading>
+    <WikiHeading id="fewer">Empty Slots</WikiHeading>
     <p>
-      If you haven't played in the last 3 months, that's most likely why.
+      Most of the time it's because you haven't played in the last 3 months.
     </p>
     <p>
-      On new accounts it can also be that there's no map for you yet. We look for maps from the AP
-      you'd need to raise your total by 1, and at the start that's below the easiest map we have
-      ranked. It fixes itself as you set scores, you can check it in the forge above.
+      If your account is new, it's probably that we don't have a map for you yet. We start from the
+      AP you need to raise your total by 1, and at the beginning that's so low that even our easiest
+      map gives more. Keep playing and it fixes itself (the forge above tells you if that's what's
+      happening).
     </p>
     <p>
-      Other than that, we skip targets that are too small, that you've already beaten, maps with a
-      world record way below your level, and streaks on complexities where you've never had one. It
-      then tries with a different type of mission. The slot only stays empty if none of them work
-      (extremely rare).
+      Other than that it's extremely rare. When a target makes no sense for you (too small, already
+      beaten, a world record way below your level, 115 streaks under 3 notes...) we try a different
+      mission, and the slot is only empty if none of them work.
     </p>
 
     <WikiHeading id="events">Event Missions</WikiHeading>
     <p>
-      None of this applies to them. Whoever makes the event sets the targets, same for everyone, and
-      they unlock by weeks. More on that in <RouterLink to="/wiki/events">Events</RouterLink>.
+      These have nothing to do with your scores. Everyone gets the same targets and there's new ones
+      each week, more on that in <RouterLink to="/wiki/events">Events</RouterLink>.
     </p>
   </WikiProse>
 </template>

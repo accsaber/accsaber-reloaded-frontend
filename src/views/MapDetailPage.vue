@@ -3,8 +3,10 @@ import BaseTabs from '@/components/common/BaseTabs.vue'
 import StatBlock from '@/components/common/StatBlock.vue'
 import ComplexityBadge from '@/components/domain/ComplexityBadge.vue'
 import MapHero from '@/components/domain/MapHero.vue'
+import MapOfTheDayReward from '@/components/domain/MapOfTheDayReward.vue'
 import DifficultyBadge from '@/components/domain/DifficultyBadge.vue'
 import { useColorExtract } from '@/composables/useColorExtract'
+import { useMapOfTheDay } from '@/composables/useMapOfTheDay'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useCategoryStore } from '@/stores/categories'
 import { useThemeStore } from '@/stores/theme'
@@ -67,6 +69,9 @@ const rankedDifficulties = computed<PublicMapDifficultyResponse[]>(() => {
 const activeDifficulty = computed(() =>
   map.value?.difficulties.find((d) => d.id === activeDifficultyId.value) ?? null
 )
+
+const { today } = useMapOfTheDay()
+const mapOfTheDay = computed(() => (today.value?.map.id === activeDifficultyId.value ? today.value : null))
 
 const diffStats = computed(() => activeDifficulty.value?.statistics ?? null)
 
@@ -212,6 +217,16 @@ function sameQuery(a: Record<string, string>, b: Record<string, unknown>): boole
               <ComplexityBadge v-if="isActiveDifficultyRanked" :complexity="activeDifficulty.complexity ?? 0" />
               <span v-if="hasCategory" class="map-detail__category-name" :style="{ color: categoryAccent }">{{ categoryName }}</span>
         </template>
+        <template #note>
+          <Transition name="collapse">
+            <div v-if="mapOfTheDay" class="collapsible map-detail__motd">
+              <div>
+                <strong>Map of the day</strong>
+                <MapOfTheDayReward :entry="mapOfTheDay" />
+              </div>
+            </div>
+          </Transition>
+        </template>
         <template v-if="isActiveDifficultyRanked && diffStats" #side>
           <div class="map-detail__stats">
             <StatBlock label="Scores" :value="diffStats.totalScores" :decimals="0" />
@@ -270,6 +285,17 @@ function sameQuery(a: Record<string, string>, b: Record<string, unknown>): boole
   font-weight: 600;
 }
 
+.map-detail__motd {
+  margin-top: calc(-1 * var(--space-xs));
+}
+
+.map-detail__motd > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+  padding-top: var(--space-sm);
+}
+
 .map-detail__stats {
   display: grid;
   grid-template-columns: repeat(2, 120px);
@@ -290,6 +316,10 @@ function sameQuery(a: Record<string, string>, b: Record<string, unknown>): boole
 }
 
 @media (max-width: 767px) {
+  .map-detail__motd > div {
+    justify-content: center;
+  }
+
   .map-detail__stats :deep(.stat-block) {
     align-items: center;
   }

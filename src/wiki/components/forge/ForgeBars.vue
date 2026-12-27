@@ -5,11 +5,13 @@ const props = defineProps<{
   values: number[]
   highlightIndex: number
   caption: string
+  decimals?: number
   markerValue?: number | null
   markerLabel?: string
 }>()
 
 const FULL_LABELS_MAX = 16
+const LABEL_ROOM = 0.15
 const BAR_MAX_PCT = 78
 const BAR_MIN_PCT = 12
 
@@ -26,16 +28,18 @@ const heightPct = (value: number) => {
   return BAR_MIN_PCT + ((value - lo) / span) * (BAR_MAX_PCT - BAR_MIN_PCT)
 }
 
-const showLabel = (index: number) =>
-  props.values.length <= FULL_LABELS_MAX ||
-  index === 0 ||
-  index === props.highlightIndex ||
-  index === props.values.length - 1
+const dense = computed(() => props.values.length > FULL_LABELS_MAX)
+
+const showLabel = (index: number) => {
+  if (!dense.value || index === props.highlightIndex) return true
+  const isEnd = index === 0 || index === props.values.length - 1
+  return isEnd && Math.abs(index - props.highlightIndex) > props.values.length * LABEL_ROOM
+}
 </script>
 
 <template>
   <div class="bars">
-    <div class="bars__row">
+    <div class="bars__row" :class="{ 'bars__row--dense': dense }">
       <span v-for="(value, index) in values" :key="index" class="bars__col">
         <span
           v-if="showLabel(index)"
@@ -43,7 +47,7 @@ const showLabel = (index: number) =>
           :class="{ 'bars__value--highlight': index === highlightIndex }"
           :style="{ bottom: `${heightPct(value)}%` }"
         >
-          {{ Math.round(value) }}
+          {{ value.toFixed(decimals ?? 0) }}
         </span>
         <span
           class="bars__bar"
@@ -51,13 +55,13 @@ const showLabel = (index: number) =>
           :style="{ height: `${heightPct(value)}%` }"
         />
       </span>
-      <span
+      <div
         v-if="markerValue"
         class="bars__marker"
         :style="{ bottom: `${heightPct(markerValue)}%` }"
       >
         <span class="bars__marker-label">{{ markerLabel }}</span>
-      </span>
+      </div>
     </div>
     <p class="caption bars__caption">{{ caption }}</p>
   </div>
@@ -81,10 +85,14 @@ const showLabel = (index: number) =>
   background: var(--bg-base);
 }
 
+.bars__row--dense {
+  gap: 1px;
+}
+
 .bars__col {
   position: relative;
   flex: 1;
-  min-width: 4px;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
 }
@@ -112,6 +120,17 @@ const showLabel = (index: number) =>
   white-space: nowrap;
   background: var(--bg-base);
   z-index: 1;
+}
+
+.bars__row--dense .bars__col:first-child .bars__value {
+  left: 0;
+  transform: none;
+}
+
+.bars__row--dense .bars__col:last-of-type .bars__value {
+  right: 0;
+  left: auto;
+  transform: none;
 }
 
 .bars__value--highlight {

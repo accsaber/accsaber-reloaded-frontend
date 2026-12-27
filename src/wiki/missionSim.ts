@@ -1,56 +1,10 @@
-import { CURVE_SCALE, CURVE_SHIFT, interpolatePoints, normalizedAp } from '@/wiki/apCurve'
-import { clamp } from '@/utils/math'
-
-export type MissionBand = 'easy' | 'medium' | 'hard' | 'extreme'
+import type { MissionBand } from '@/types/api/missions'
+import { CURVE_SCALE, CURVE_SHIFT, improvementXp, interpolatePoints, normalizedAp } from '@/wiki/apCurve'
+import type { MissionTemplate } from '@/wiki/forge/templates'
+import { DAY_MS, HOUR_MS } from '@/utils/constants'
+import { clamp, clamp01, mod } from '@/utils/math'
 
 export const BANDS: MissionBand[] = ['easy', 'medium', 'hard', 'extreme']
-
-export type ForgeMissionType =
-  | 'ACC_ON_MAP'
-  | 'AP_ON_MAP'
-  | 'PB_SPECIFIC_MAP'
-  | 'PB_ABOVE_THRESHOLD'
-  | 'SNIPE_PLAYER_ON_MAP'
-  | 'STREAK_ON_MAP'
-  | 'STREAK_N_IN_CATEGORY'
-  | 'COMEBACK_PB'
-  | 'PLAY_N_MAPS'
-  | 'XP_IN_WINDOW'
-  | 'SCORES_N'
-
-export interface MissionTemplate {
-  code: string
-  name: string
-  type: ForgeMissionType
-  pool: 'daily' | 'weekly'
-  weight: number
-  guaranteedDoable: boolean
-  xpMultiplier: number
-  bandEasy: number
-  bandMedium: number
-  bandHard: number
-  targetCountMin: number | null
-  targetCountMax: number | null
-}
-
-export const TEMPLATES: MissionTemplate[] = [
-  { code: 'daily_play_n', name: 'Daily Player', type: 'PLAY_N_MAPS', pool: 'daily', weight: 40, guaranteedDoable: true, xpMultiplier: 1.0, bandEasy: 0.92, bandMedium: 1.0, bandHard: 1.08, targetCountMin: 2, targetCountMax: 7 },
-  { code: 'daily_play_n_any', name: 'Daily Mileage', type: 'PLAY_N_MAPS', pool: 'daily', weight: 40, guaranteedDoable: true, xpMultiplier: 1.0, bandEasy: 0.92, bandMedium: 1.0, bandHard: 1.08, targetCountMin: 2, targetCountMax: 7 },
-  { code: 'daily_set_scores', name: 'Daily Run', type: 'SCORES_N', pool: 'daily', weight: 100, guaranteedDoable: true, xpMultiplier: 1.0, bandEasy: 0.92, bandMedium: 1.0, bandHard: 1.08, targetCountMin: 1, targetCountMax: 4 },
-  { code: 'daily_xp_window', name: 'Daily XP Goal', type: 'XP_IN_WINDOW', pool: 'daily', weight: 80, guaranteedDoable: true, xpMultiplier: 1.0, bandEasy: 0.5, bandMedium: 0.75, bandHard: 1.1, targetCountMin: null, targetCountMax: null },
-  { code: 'daily_acc_on_map', name: 'Sharpen Your Acc', type: 'ACC_ON_MAP', pool: 'daily', weight: 100, guaranteedDoable: false, xpMultiplier: 1.1, bandEasy: 0.92, bandMedium: 1.0, bandHard: 1.08, targetCountMin: null, targetCountMax: null },
-  { code: 'daily_ap_on_map', name: 'Earn the AP', type: 'AP_ON_MAP', pool: 'daily', weight: 100, guaranteedDoable: false, xpMultiplier: 1.1, bandEasy: 0.92, bandMedium: 1.0, bandHard: 1.08, targetCountMin: null, targetCountMax: null },
-  { code: 'daily_pb_specific', name: 'Beat Your Best', type: 'PB_SPECIFIC_MAP', pool: 'daily', weight: 80, guaranteedDoable: false, xpMultiplier: 1.15, bandEasy: 0.95, bandMedium: 1.02, bandHard: 1.1, targetCountMin: null, targetCountMax: null },
-  { code: 'daily_pb_above', name: 'Push the Top', type: 'PB_ABOVE_THRESHOLD', pool: 'daily', weight: 60, guaranteedDoable: false, xpMultiplier: 1.2, bandEasy: 0.9, bandMedium: 1.0, bandHard: 1.15, targetCountMin: 1, targetCountMax: 2 },
-  { code: 'daily_snipe', name: 'Take Their Score', type: 'SNIPE_PLAYER_ON_MAP', pool: 'daily', weight: 70, guaranteedDoable: false, xpMultiplier: 1.2, bandEasy: 0.9, bandMedium: 1.05, bandHard: 1.2, targetCountMin: null, targetCountMax: null },
-  { code: 'daily_streak_on_map', name: 'Streak Chaser', type: 'STREAK_ON_MAP', pool: 'daily', weight: 70, guaranteedDoable: false, xpMultiplier: 1.15, bandEasy: 0.92, bandMedium: 1.0, bandHard: 1.08, targetCountMin: null, targetCountMax: null },
-  { code: 'daily_comeback', name: 'Comeback', type: 'COMEBACK_PB', pool: 'daily', weight: 70, guaranteedDoable: false, xpMultiplier: 1.15, bandEasy: 0.95, bandMedium: 1.02, bandHard: 1.1, targetCountMin: null, targetCountMax: null },
-  { code: 'weekly_play_n', name: 'Weekly Grinder', type: 'PLAY_N_MAPS', pool: 'weekly', weight: 40, guaranteedDoable: false, xpMultiplier: 1.0, bandEasy: 0.92, bandMedium: 1.0, bandHard: 1.1, targetCountMin: 6, targetCountMax: 20 },
-  { code: 'weekly_ap_on_map', name: 'Weekly Spotlight', type: 'AP_ON_MAP', pool: 'weekly', weight: 100, guaranteedDoable: false, xpMultiplier: 1.15, bandEasy: 0.92, bandMedium: 1.05, bandHard: 1.15, targetCountMin: null, targetCountMax: null },
-  { code: 'weekly_pb_above', name: 'Stretch Your Top', type: 'PB_ABOVE_THRESHOLD', pool: 'weekly', weight: 80, guaranteedDoable: false, xpMultiplier: 1.2, bandEasy: 0.95, bandMedium: 1.05, bandHard: 1.2, targetCountMin: 2, targetCountMax: 4 },
-  { code: 'weekly_snipe', name: 'Weekly Snipe', type: 'SNIPE_PLAYER_ON_MAP', pool: 'weekly', weight: 80, guaranteedDoable: false, xpMultiplier: 1.25, bandEasy: 0.95, bandMedium: 1.1, bandHard: 1.25, targetCountMin: null, targetCountMax: null },
-  { code: 'weekly_streak_n_in_category', name: 'Streak Runner', type: 'STREAK_N_IN_CATEGORY', pool: 'weekly', weight: 90, guaranteedDoable: false, xpMultiplier: 1.15, bandEasy: 0.92, bandMedium: 1.0, bandHard: 1.08, targetCountMin: 2, targetCountMax: 3 },
-]
 
 const DAILY_XP_CURVE: readonly (readonly [number, number])[] = [
   [0, 20], [20, 50], [40, 95], [50, 120], [60, 150], [70, 175], [80, 205], [90, 235], [100, 265],
@@ -60,20 +14,28 @@ const WEEKLY_XP_CURVE: readonly (readonly [number, number])[] = [
   [0, 85], [20, 175], [40, 320], [50, 420], [60, 520], [70, 610], [80, 690], [90, 755], [100, 790],
 ]
 
-export function accuracyForNormalized(normalized: number): number {
-  if (normalized <= 0) return 0
-  if (normalized >= 1) return 1
+function lowestAccuracy(reaches: (accuracy: number) => boolean): number {
   let lo = 0
   let hi = 1
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2
-    if (normalizedAp(mid) < normalized) lo = mid
-    else hi = mid
+    if (reaches(mid)) hi = mid
+    else lo = mid
   }
   return (lo + hi) / 2
 }
 
-export function normalizedFor(rawAp: number, complexity: number): number {
+export function accuracyForNormalized(normalized: number): number {
+  if (normalized <= 0) return 0
+  if (normalized >= 1) return 1
+  return lowestAccuracy((accuracy) => normalizedAp(accuracy) >= normalized)
+}
+
+export function accuracyBeforeGain(accuracy: number, complexity: number, xpGained: number): number {
+  return lowestAccuracy((before) => improvementXp(accuracy, before, complexity) <= xpGained)
+}
+
+function normalizedFor(rawAp: number, complexity: number): number {
   const denom = (complexity - CURVE_SHIFT) * CURVE_SCALE
   return denom <= 0 ? 0 : rawAp / denom
 }
@@ -84,16 +46,11 @@ const REALISTIC_ACC_CAP = 0.995
 const ACC_CEILING = 0.9995
 const EXTREME_BOOST = 1.35
 
-export function bandMultiplier(template: MissionTemplate, band: MissionBand): number {
-  switch (band) {
-    case 'easy': return template.bandEasy
-    case 'medium': return template.bandMedium
-    case 'hard': return template.bandHard
-    case 'extreme': return template.bandHard * EXTREME_BOOST
-  }
+export function bandMultiplier({ bands }: MissionTemplate, band: MissionBand): number {
+  return band === 'extreme' ? bands[2] * EXTREME_BOOST : bands[BANDS.indexOf(band)]
 }
 
-export interface ComplexityRange {
+interface ComplexityRange {
   min: number
   max: number
 }
@@ -106,7 +63,7 @@ export function complexityRange(target: number): ComplexityRange | null {
   }
 }
 
-export function maxRealisticRawAp(complexity: number): number {
+function maxRealisticRawAp(complexity: number): number {
   return normalizedAp(REALISTIC_ACC_CAP) * (complexity - CURVE_SHIFT) * CURVE_SCALE
 }
 
@@ -146,7 +103,7 @@ export const MAP_WR_FLOOR: Record<MissionBand, number> = {
   easy: 0.8, medium: 0.86, hard: 0.9, extreme: 0.94,
 }
 
-export function applySkillAwareTopApNerf(baseCap: number, skillLevel: number): number {
+function applySkillAwareTopApNerf(baseCap: number, skillLevel: number): number {
   if (baseCap <= 0 || skillLevel >= 70) return baseCap
   const t = (70 - Math.max(0, skillLevel)) / 70
   const smoothstep = t * t * (3 - 2 * t)
@@ -229,8 +186,8 @@ export function densityDampener(
   return target * Math.max(DAMPEN_FLOOR, dampen)
 }
 
-export const MAP_BLEND_WEIGHT = 0.7
-export const SKILL_BLEND_WEIGHT = 0.3
+const MAP_BLEND_WEIGHT = 0.7
+const SKILL_BLEND_WEIGHT = 0.3
 
 export function blendSkillAndMap(skillAnchored: number, mapTarget: number | null): number {
   if (mapTarget === null) return skillAnchored
@@ -246,7 +203,7 @@ export interface LeaderboardEntry {
   streak115: number
 }
 
-export function naturalRankFor(
+function naturalRankFor(
   leaderboardDesc: LeaderboardEntry[],
   userSkill: number,
   userExistingAp: number | null,
@@ -264,7 +221,7 @@ export function naturalRankFor(
   return leaderboardDesc.length
 }
 
-export function rankShiftFor(band: MissionBand, naturalIdx: number): number {
+function rankShiftFor(band: MissionBand, naturalIdx: number): number {
   switch (band) {
     case 'easy': return Math.max(1, Math.round(naturalIdx * 0.1))
     case 'medium': return 0
@@ -333,70 +290,74 @@ export const SNIPE_MAX_SKILL_DISTANCE: Record<MissionBand, number> = {
 const SNIPE_BOOST_DIVISOR = 500
 const SNIPE_BOOST_CAP = 0.5
 
-export function snipeBoost(snipeDistance: number | null): number {
-  if (snipeDistance === null) return 1
+export function snipeBoost(snipeDistance: number): number {
   return 1 + Math.min(snipeDistance / SNIPE_BOOST_DIVISOR, SNIPE_BOOST_CAP)
 }
 
-export function computeXpReward(
-  template: MissionTemplate,
-  skillLevel: number,
-  band: MissionBand,
-  snipeDistance: number | null,
-): number {
-  const curve = template.pool === 'weekly' ? WEEKLY_XP_CURVE : DAILY_XP_CURVE
-  const base = interpolatePoints(curve, skillLevel)
-  return Math.round(base * template.xpMultiplier * bandMultiplier(template, band) * snipeBoost(snipeDistance))
+const FRESH_PB_DAYS = 180
+const FRESH_PB_BOOST = 0.3
+const AGED_PB_DAYS = 365
+const AGED_PB_LIFT = 0.2
+
+export function daysSince(date: string): number {
+  return Math.floor((Date.now() - Date.parse(date)) / DAY_MS)
+}
+
+export function pbFreshnessBoost(days: number): number {
+  return 1 + clamp01((FRESH_PB_DAYS - days) / FRESH_PB_DAYS) * FRESH_PB_BOOST
+}
+
+export function ageAdjustedAp(ap: number, days: number, topAp: number): number {
+  return ap + Math.max(topAp - ap, 0) * clamp01(days / AGED_PB_DAYS) * AGED_PB_LIFT
+}
+
+export function baseXp({ slot }: MissionTemplate, skillLevel: number): number {
+  return interpolatePoints(slot === 'weekly' ? WEEKLY_XP_CURVE : DAILY_XP_CURVE, skillLevel)
 }
 
 export const BAND_WEIGHTS: Record<MissionBand, number> = {
   easy: 30, medium: 40, hard: 25, extreme: 5,
 }
 
-export const COUNT_CENTER_FRACTION: Record<MissionBand, number> = {
+const COUNT_CENTER_FRACTION: Record<MissionBand, number> = {
   easy: 0.17, medium: 0.5, hard: 0.83, extreme: 1.0,
 }
 
-export function countCenter(template: MissionTemplate, band: MissionBand): number {
-  const min = template.targetCountMin ?? 1
-  const max = template.targetCountMax ?? Math.max(min + 1, 10)
-  const spread = Math.max(1, max - min)
-  return min + Math.round(spread * COUNT_CENTER_FRACTION[band])
+export function rolledCount(min: number, max: number, band: MissionBand): { center: number; count: number } {
+  const spread = max - min
+  const center = min + Math.round(spread * COUNT_CENTER_FRACTION[band])
+  const jitter = Math.max(1, Math.floor(spread / 6))
+  return { center, count: clamp(center + Math.floor(Math.random() * (jitter * 2 + 1)) - jitter, min, max) }
 }
 
-export function countJitterRange(template: MissionTemplate): number {
-  const min = template.targetCountMin ?? 1
-  const max = template.targetCountMax ?? Math.max(min + 1, 10)
-  return Math.max(1, Math.floor(Math.max(1, max - min) / 6))
+const ROLLOVER_MS = 4 * HOUR_MS
+const EPOCH_WEEKDAY = 3
+const MIN_ACTIVE_CYCLES = 2
+
+export const PACE_SHARE: Record<MissionBand, number> = {
+  easy: 0.5, medium: 0.8, hard: 1.3, extreme: 2,
 }
 
-export const PB_ABOVE_PERCENTILE: Record<MissionBand, number> = {
-  easy: 0.7, medium: 0.45, hard: 0.22, extreme: 0.1,
+function paceWindow(weekly: boolean): { until: number; cycleMs: number; cycles: number } {
+  const day = Math.floor((Date.now() - ROLLOVER_MS) / DAY_MS)
+  const start = weekly ? day - mod(day + EPOCH_WEEKDAY, 7) : day
+  return { until: start * DAY_MS + ROLLOVER_MS, cycleMs: (weekly ? 7 : 1) * DAY_MS, cycles: weekly ? 4 : 30 }
 }
 
-export const PB_ABOVE_SHIFT: Record<MissionBand, number> = {
-  easy: 0.98, medium: 1.0, hard: 1.015, extreme: 1.02,
+export function byCycle<T extends { date: string }>(items: T[], weekly: boolean): T[][] {
+  const { until, cycleMs, cycles } = paceWindow(weekly)
+  const grouped: T[][] = Array.from({ length: cycles }, () => [])
+  for (const item of items) grouped[Math.floor((until - Date.parse(item.date)) / cycleMs)]?.push(item)
+  return grouped
 }
 
-export const PB_ANCHOR_POOL_CAP = 100
-
-export function pbAnchorIndex(scoreCount: number, percentile: number): number {
-  const sampled = Math.min(scoreCount, PB_ANCHOR_POOL_CAP)
-  return clamp(Math.round(sampled * percentile), 0, scoreCount - 1)
+export function usualOf(activeAscending: number[]): number | null {
+  const n = activeAscending.length
+  if (n < MIN_ACTIVE_CYCLES) return null
+  return (activeAscending[(n - 1) >> 1] + activeAscending[n >> 1]) / 2
 }
 
-const PB_AVAILABILITY_MIN_SCORES = 50
-
-export function pbAvailabilityCap(
-  sortedAps: number[],
-  band: MissionBand,
-  threshold: number,
-): number {
-  if (band === 'easy' || band === 'medium' || sortedAps.length < PB_AVAILABILITY_MIN_SCORES) {
-    return threshold
-  }
-  return Math.min(Math.round(sortedAps[band === 'hard' ? 14 : 9]), threshold)
-}
+export const TOP_TIER_SKILL = 90
 
 export function streakTargetFor(band: MissionBand, reference: number, topTier: boolean): number {
   switch (band) {
@@ -407,18 +368,21 @@ export function streakTargetFor(band: MissionBand, reference: number, topTier: b
   }
 }
 
-export const STREAK_COMPLEXITY_MIN = 1
-export const STREAK_COMPLEXITY_MAX = 15
-export const STREAK_COMPLEXITY_BAND_SIZE = 3
+const STREAK_COMPLEXITY_MIN = 1
+const STREAK_COMPLEXITY_MAX = 15
+const STREAK_COMPLEXITY_BAND_SIZE = 3
+
+function complexityBandIndex(complexity: number): number {
+  const count = Math.ceil((STREAK_COMPLEXITY_MAX - STREAK_COMPLEXITY_MIN) / STREAK_COMPLEXITY_BAND_SIZE)
+  return clamp(Math.floor((complexity - STREAK_COMPLEXITY_MIN) / STREAK_COMPLEXITY_BAND_SIZE), 0, count - 1)
+}
+
+export function unprovenStreakFactor(complexity: number): number {
+  return 0.95 - complexityBandIndex(complexity) * 0.15
+}
 
 export function complexityBand(complexity: number): [number, number] {
-  const clamped = clamp(complexity, STREAK_COMPLEXITY_MIN, STREAK_COMPLEXITY_MAX)
-  const count = Math.ceil((STREAK_COMPLEXITY_MAX - STREAK_COMPLEXITY_MIN) / STREAK_COMPLEXITY_BAND_SIZE)
-  const index = Math.max(
-    0,
-    Math.min(count - 1, Math.floor((clamped - STREAK_COMPLEXITY_MIN) / STREAK_COMPLEXITY_BAND_SIZE)),
-  )
-  const lo = STREAK_COMPLEXITY_MIN + STREAK_COMPLEXITY_BAND_SIZE * index
+  const lo = STREAK_COMPLEXITY_MIN + STREAK_COMPLEXITY_BAND_SIZE * complexityBandIndex(complexity)
   return [lo, lo + STREAK_COMPLEXITY_BAND_SIZE]
 }
 
@@ -439,7 +403,7 @@ export const COMPLEXITY_CAP_MULTIPLIER: Record<MissionBand, number> = {
 const COMPLEXITY_SAMPLE_SIZE = 20
 const COMPLEXITY_MIN_SAMPLE = 5
 
-export interface ComplexityScore {
+interface ComplexityScore {
   ap: number
   complexity: number | null
 }
@@ -488,15 +452,8 @@ export function mapStreakReference(topStreaks: number[], fallback: number): numb
 const SKILL_GAP_FLOOR = 10
 const SKILL_GAP_HIGH = 25
 const SKILL_GAP_MAX = 40
-const LIFT_SHALLOW = 0.4
-const LIFT_MID = 0.65
-const LIFT_DEEP = 0.85
-
-export function liftFractionFor(skillGap: number): number {
-  if (skillGap >= SKILL_GAP_MAX) return LIFT_DEEP
-  if (skillGap >= SKILL_GAP_HIGH) return LIFT_MID
-  return LIFT_SHALLOW
-}
+const THRESHOLD_LIFT = [0.4, 0.65, 0.85]
+const SKILL_LIFT = [0.18, 0.3, 0.45]
 
 export interface CategorySkill {
   categoryCode: string
@@ -507,64 +464,44 @@ export interface CategorySkill {
   rankedPlays: number
 }
 
-export interface LiftResult {
-  threshold: number
-  lifted: boolean
-  fromCategory: string | null
-  skillGap: number
-  fraction: number
+function liftFraction(target: CategorySkill, best: CategorySkill, lifts: number[]): number {
+  const gap = best.skillLevel - target.skillLevel
+  if (gap < SKILL_GAP_FLOOR) return 0
+  const playRatio = target.rankedPlays / best.rankedPlays
+  if (playRatio >= 1) return 0
+  return lifts[gap >= SKILL_GAP_MAX ? 2 : gap >= SKILL_GAP_HIGH ? 1 : 0] * Math.max(0.3, 1 - playRatio * 0.7)
 }
 
-export function liftedThreshold(target: CategorySkill, others: CategorySkill[]): LiftResult {
-  const flat: LiftResult = {
-    threshold: target.rawApForOneGain,
-    lifted: false,
-    fromCategory: null,
-    skillGap: 0,
-    fraction: 0,
-  }
-  const best = others
-    .filter((s) => s.categoryCode !== target.categoryCode && s.rawApForOneGain > 0)
+function bestOther(target: CategorySkill, all: CategorySkill[]): CategorySkill | undefined {
+  return all
+    .filter((skill) => skill.categoryCode !== target.categoryCode)
     .sort((a, b) => b.skillLevel - a.skillLevel)[0]
-  if (!best) return flat
-  const skillGap = best.skillLevel - target.skillLevel
-  if (skillGap < SKILL_GAP_FLOOR) return flat
-  if (best.rawApForOneGain <= target.rawApForOneGain) return flat
-  let fraction = liftFractionFor(skillGap)
-  if (best.rankedPlays > 0) {
-    const playRatio = target.rankedPlays / best.rankedPlays
-    if (playRatio >= 1) fraction = 0
-    else fraction *= Math.max(0.3, 1 - playRatio * 0.7)
+}
+
+export function liftedThreshold(target: CategorySkill, all: CategorySkill[]): { threshold: number; fromCategory: string | null } {
+  const best = bestOther(target, all)
+  const fraction = best ? liftFraction(target, best, THRESHOLD_LIFT) : 0
+  if (!best || !fraction || best.rawApForOneGain <= target.rawApForOneGain) {
+    return { threshold: target.rawApForOneGain, fromCategory: null }
   }
-  if (fraction <= 0) return flat
   return {
     threshold: target.rawApForOneGain + (best.rawApForOneGain - target.rawApForOneGain) * fraction,
-    lifted: true,
     fromCategory: best.categoryName,
-    skillGap,
-    fraction,
   }
 }
 
-export function weightedPick<T extends { weight: number }>(
-  items: T[],
-  roll: number,
-): { item: T; total: number; landed: number } | null {
-  const total = items.reduce((sum, item) => sum + item.weight, 0)
-  if (total <= 0) return null
-  const landed = roll * total
-  let acc = 0
-  for (const item of items) {
-    acc += item.weight
-    if (landed < acc) return { item, total, landed }
-  }
-  return { item: items[items.length - 1], total, landed }
+export function liftedSkillLevel(target: CategorySkill, all: CategorySkill[]): number {
+  const best = bestOther(target, all)
+  return best
+    ? target.skillLevel + (best.skillLevel - target.skillLevel) * liftFraction(target, best, SKILL_LIFT)
+    : target.skillLevel
 }
 
-export function bandFromRoll(roll: number): MissionBand {
-  const value = roll * 100
-  if (value < 30) return 'easy'
-  if (value < 70) return 'medium'
-  if (value < 95) return 'hard'
-  return 'extreme'
+export function weightedPick<T extends { weight: number }>(items: T[]): T {
+  let left = Math.random() * items.reduce((sum, item) => sum + item.weight, 0)
+  return items.find((item) => (left -= item.weight) < 0) as T
+}
+
+export function rolledBand(): MissionBand {
+  return weightedPick(BANDS.map((band) => ({ band, weight: BAND_WEIGHTS[band] }))).band
 }

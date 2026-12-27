@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-export interface ForgeRollSegment {
+interface ForgeRollSegment {
   key: string
   label: string
   weight: number

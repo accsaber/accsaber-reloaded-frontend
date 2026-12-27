@@ -112,7 +112,7 @@ export interface DistributionEntryResponse {
 
 export type MissionTier = 'unknown' | 'new' | 'casual' | 'moderate' | 'strong' | 'top' | 'elite'
 
-export type MissionProgressAxis = 'COUNT' | 'XP' | 'AP' | 'BINARY'
+export type MissionProgressAxis = 'COUNT' | 'SECONDS' | 'XP' | 'AP' | 'BINARY'
 
 export type CampaignStatsStatus = 'published' | 'editing' | 'curated' | 'loved' | 'official'
 

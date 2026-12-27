@@ -2,9 +2,10 @@
 import BaseTabs from '@/components/common/BaseTabs.vue'
 import HintTooltip from '@/components/common/HintTooltip.vue'
 import type { PlayCutCount, PlayNote } from '@/types/api/plays'
+import { BEST_CUT, cutPoints } from '@/utils/cuts'
 import { formatCount } from '@/utils/formatters'
 import { computed, ref } from 'vue'
-import { BEST_CUT, cutPoints, HAND_COLORS, SWING_MISSING, swingMissing } from './cuts'
+import { HAND_COLORS, SWING_MISSING, swingMissing } from './cuts'
 
 const props = defineProps<{
   notes: PlayNote[]
