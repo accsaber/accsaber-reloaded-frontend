@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import HintTooltip from '@/components/common/HintTooltip.vue'
 import StatusMark from '@/components/common/StatusMark.vue'
+import TimeLeft from '@/components/common/TimeLeft.vue'
 import BreakdownLines, { type BreakdownLine } from '@/components/domain/BreakdownLines.vue'
 import { useNow } from '@/composables/useNow'
 import type { MapOfTheDayResponse } from '@/types/api/missions'
@@ -48,8 +49,8 @@ const lines = computed<BreakdownLine[]>(() => {
     <span>
       <template v-if="!compact">Reward: </template>
       <strong>{{ amount }}</strong>
-      <span v-if="!compact" class="motd-reward__when"> in {{ timeLeft }}</span>
     </span>
+    <TimeLeft v-if="!compact" class="motd-reward__when" :text="timeLeft" />
     <HintTooltip :text="note" side="below" align="end">
       <BreakdownLines class="motd-reward__lines" :lines="lines" />
       <p class="motd-reward__note">{{ note }}</p>
@@ -87,7 +88,7 @@ const lines = computed<BreakdownLine[]>(() => {
 }
 
 @media (max-width: 767px) {
-  .motd-reward__when {
+  .motd-reward .motd-reward__when {
     display: none;
   }
 }

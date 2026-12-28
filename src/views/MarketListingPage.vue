@@ -305,7 +305,7 @@ itemTypeStore.fetchItemTypes()
           </div>
           <div v-if="active && listing.endsAt" class="listing-page__figure">
             <span class="field-label">Time left</span>
-            <ListingCountdown :ends-at="listing.endsAt" size="lg" bare class="listing-page__number" />
+            <ListingCountdown :ends-at="listing.endsAt" size="lg" class="listing-page__number" />
             <span v-if="socketStatus === 'reconnecting'" class="caption">Reconnecting</span>
           </div>
         </div>

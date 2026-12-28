@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useReducedMotion } from '@/composables/useReducedMotion'
+import { shuffle } from '@/utils/random'
 import {
   bladeTiltDeg,
   createSliceBodies,
@@ -80,15 +81,6 @@ let sparks: Spark[] = []
 let sparkColor = '#ffffff'
 let sparkCtx: CanvasRenderingContext2D | null = null
 let resizeObserver: ResizeObserver | null = null
-
-function shuffle(source: readonly WikiConcept[]): WikiConcept[] {
-  const list = [...source]
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[list[i], list[j]] = [list[j], list[i]]
-  }
-  return list
-}
 
 function slotCountFor(width: number): number {
   const target = width < NARROW_WIDTH ? 5 : width < MID_WIDTH ? 9 : 14

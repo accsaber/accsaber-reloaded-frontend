@@ -6,7 +6,7 @@ import { cuts115, newScores, noRestarts, playCount, playtime, xpGoal } from './c
 import { accOrApOnMap, mapOfTheDay, newPb, popularMap } from './maps'
 import { comeback, nearPb, newTopPlay, pbAccGain, stalePb } from './ownScores'
 import { passPlayer, snipeOnMap, takeBack } from './players'
-import { accFloor, halfPb, minCut, noteGroup, trailingPb } from './recorded'
+import { accFloor, halfPb, minCut, trailingPb, weakSpot } from './recorded'
 import type { ForgeSources } from './sources'
 import {
   bandRoll,
@@ -50,7 +50,7 @@ const BUILDERS: Record<ForgeMissionType, (run: ForgeRun) => Promise<ForgeDraft>>
   ACC_FLOOR_ON_MAP: accFloor,
   HALF_PB_ON_MAP: halfPb,
   TRAILING_PB_ON_MAP: trailingPb,
-  NOTE_GROUP_ACC_ON_MAP: noteGroup,
+  NOTE_GROUP_ACC_ON_MAP: weakSpot,
 }
 
 function templateStage({ slot, code, weight }: MissionTemplate): ForgeStage {

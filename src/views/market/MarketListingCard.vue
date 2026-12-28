@@ -66,9 +66,9 @@ const settledLabel = computed(() => {
         <span v-if="!active" class="caption market-card__side">{{ settledLabel }}</span>
         <span v-else-if="auction && listing.bidCount > 0" class="caption market-card__side">
           {{ listing.bidCount }} {{ listing.bidCount === 1 ? 'bid' : 'bids' }}
-          <template v-if="listing.endsAt"> · <ListingCountdown :ends-at="listing.endsAt" bare /></template>
+          <template v-if="listing.endsAt"> · <ListingCountdown :ends-at="listing.endsAt" /></template>
         </span>
-        <ListingCountdown v-else-if="listing.endsAt" class="market-card__side" :ends-at="listing.endsAt" bare />
+        <ListingCountdown v-else-if="listing.endsAt" class="market-card__side" :ends-at="listing.endsAt" />
       </div>
 
       <div class="market-card__row">

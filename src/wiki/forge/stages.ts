@@ -79,7 +79,8 @@ export const FAILURES = {
   'few-old-scores': "there aren't enough scores that old in the category",
   'few-scores': "there aren't enough scores in the category",
   'few-improvements': "there aren't enough improved PBs in the category",
-  'nobody-ahead': 'nobody with a similar skill was ahead on 6 or more maps',
+  'few-active-cycles': 'it needs PBs in 3 of the last 12 weeks (or 3 of the last 30 days on the daily)',
+  'nobody-to-pass': "there's nobody they usually pass who's also ahead on 6 or more maps",
   'no-clan': 'this player has no clan',
   'nobody-passed': 'nobody with a similar skill passed them this week on the maps we checked',
   'no-map-of-the-day': "there's no map of the day right now",
@@ -88,6 +89,7 @@ export const FAILURES = {
   'few-plays': 'it needs 3 finished plays recorded by the AccSaber plugin (PC) in the last 2 weeks',
   'no-recorded-pb': 'it needs a PB recorded by the AccSaber plugin (PC) and this player has none in the category',
   'unusable-pb': 'the PB it picked is too short or missing notes',
+  'no-weak-spot': 'no pattern on the PB it picked was worse than the rest of the map',
 } as const
 
 export type ForgeFailure = keyof typeof FAILURES
@@ -112,6 +114,10 @@ export function ownScores({ profile, category, sources }: ForgeRun): Promise<Own
 
 export function fmtAp(value: number): string {
   return `${Math.round(value).toLocaleString()} AP`
+}
+
+export function askedBars(values: number[], highlightIndex: number, asked: number, caption: string): ForgeVisual {
+  return { kind: 'bars', props: { values, highlightIndex, markerValue: asked, markerLabel: `asks for ${asked}`, caption } }
 }
 
 export function bandRoll(band: MissionBand, caption: string): ForgeVisual {

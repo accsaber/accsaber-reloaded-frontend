@@ -7,7 +7,7 @@ import { daysSince, type LeaderboardEntry } from '@/wiki/missionSim'
 export type OwnScore = ScoreResponse & { map: PublicMapDifficultyResponse }
 
 const PAGE = { page: 0, size: 600 }
-const WEEK_DAYS = 7
+export const WEEK_DAYS = 7
 const CHECKED_MAPS = 12
 
 export function lastPlayed(maps: PublicMapDifficultyResponse[]): PublicMapDifficultyResponse[] {

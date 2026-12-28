@@ -319,17 +319,6 @@ export const BAND_WEIGHTS: Record<MissionBand, number> = {
   easy: 30, medium: 40, hard: 25, extreme: 5,
 }
 
-const COUNT_CENTER_FRACTION: Record<MissionBand, number> = {
-  easy: 0.17, medium: 0.5, hard: 0.83, extreme: 1.0,
-}
-
-export function rolledCount(min: number, max: number, band: MissionBand): { center: number; count: number } {
-  const spread = max - min
-  const center = min + Math.round(spread * COUNT_CENTER_FRACTION[band])
-  const jitter = Math.max(1, Math.floor(spread / 6))
-  return { center, count: clamp(center + Math.floor(Math.random() * (jitter * 2 + 1)) - jitter, min, max) }
-}
-
 const ROLLOVER_MS = 4 * HOUR_MS
 const EPOCH_WEEKDAY = 3
 const MIN_ACTIVE_CYCLES = 2
@@ -344,17 +333,32 @@ function paceWindow(weekly: boolean): { until: number; cycleMs: number; cycles: 
   return { until: start * DAY_MS + ROLLOVER_MS, cycleMs: (weekly ? 7 : 1) * DAY_MS, cycles: weekly ? 4 : 30 }
 }
 
+function groupByCycle<T>(items: T[], cyclesAgo: (item: T) => number, cycles: number): T[][] {
+  const grouped: T[][] = Array.from({ length: cycles }, () => [])
+  for (const item of items) grouped[Math.floor(cyclesAgo(item))]?.push(item)
+  return grouped
+}
+
 export function byCycle<T extends { date: string }>(items: T[], weekly: boolean): T[][] {
   const { until, cycleMs, cycles } = paceWindow(weekly)
-  const grouped: T[][] = Array.from({ length: cycles }, () => [])
-  for (const item of items) grouped[Math.floor((until - Date.parse(item.date)) / cycleMs)]?.push(item)
-  return grouped
+  return groupByCycle(items, ({ date }) => (until - Date.parse(date)) / cycleMs, cycles)
 }
 
 export function usualOf(activeAscending: number[]): number | null {
   const n = activeAscending.length
   if (n < MIN_ACTIVE_CYCLES) return null
   return (activeAscending[(n - 1) >> 1] + activeAscending[n >> 1]) / 2
+}
+
+export const WEEKS_BACK = 12
+export const MIN_CYCLES_BACK = 3
+
+export function activeCycles<T>(items: T[], dateOf: (item: T) => string, cycleDays: number, cycles: number): T[][] {
+  return groupByCycle(items, (item) => daysSince(dateOf(item)) / cycleDays, cycles).filter((cycle) => cycle.length)
+}
+
+export function reachedIndex(share: number, cycles: number): number {
+  return Math.ceil(cycles * share) - 1
 }
 
 export const TOP_TIER_SKILL = 90

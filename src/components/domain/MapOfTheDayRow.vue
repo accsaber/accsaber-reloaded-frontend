@@ -56,7 +56,7 @@ const categoryStore = useCategoryStore()
 }
 
 .motd-row__amount {
-  --amount-width: 200px;
+  --amount-width: 212px;
 }
 
 .motd-row__lines {

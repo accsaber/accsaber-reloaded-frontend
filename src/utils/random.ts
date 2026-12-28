@@ -2,6 +2,15 @@ export function randBetween(min: number, max: number, r: () => number = Math.ran
   return min + r() * (max - min)
 }
 
+export function shuffle<T>(source: readonly T[]): T[] {
+  const list = [...source]
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[list[i], list[j]] = [list[j], list[i]]
+  }
+  return list
+}
+
 export function hash01(n: number): number {
   let h = (n * 1103515245 + 12345) >>> 0
   h ^= h >>> 15

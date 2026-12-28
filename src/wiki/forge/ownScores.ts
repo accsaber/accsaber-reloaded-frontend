@@ -1,10 +1,18 @@
 import type { MissionBand } from '@/types/api/missions'
 import type { ScoreResponse } from '@/types/api/users'
 import { formatAccuracy, formatOrdinal } from '@/utils/formatters'
-import { accuracyBeforeGain, comebackBand, daysSince } from '@/wiki/missionSim'
+import {
+  accuracyBeforeGain,
+  activeCycles,
+  comebackBand,
+  daysSince,
+  MIN_CYCLES_BACK,
+  reachedIndex,
+  WEEKS_BACK,
+} from '@/wiki/missionSim'
 import { pbsPace } from './counts'
 import { bandRoll, fmtAp, ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
-import type { OwnScore } from './sources'
+import { WEEK_DAYS, type OwnScore } from './sources'
 
 const BEST_SCORES = 100
 const MIN_SCORES = 5
@@ -80,29 +88,41 @@ export async function nearPb(run: ForgeRun): Promise<ForgeDraft> {
   return { map: pb.map, values: { acc: formatAccuracy(target) } }
 }
 
-const TOP_PLAY_DEPTH: Record<MissionBand, number> = { easy: 30, medium: 20, hard: 10, extreme: 5 }
+const WEEKS_SHARE: Record<MissionBand, number> = { easy: 0.75, medium: 0.5, hard: 0.25, extreme: 0.05 }
+const SCORES_SHARE: Record<MissionBand, number> = { easy: 0.4, medium: 0.2, hard: 0.07, extreme: 0.02 }
 
 export async function newTopPlay(run: ForgeRun): Promise<ForgeDraft> {
-  const aps = (await ownScores(run)).map((score) => score.ap)
-  if (aps.length < MIN_SCORES * 2) stop('few-scores')
-  const depth = Math.min(aps.length >> 1, TOP_PLAY_DEPTH[run.band])
-  const threshold = Math.ceil(aps[depth - 1])
+  const { band, category } = run
+  const scores = await ownScores(run)
+  if (scores.length < MIN_SCORES * 2) stop('few-scores')
+  const weeklySpots = activeCycles(scores, (score) => score.timeSet, WEEK_DAYS, WEEKS_BACK)
+    .map(([best]) => scores.indexOf(best) + 1)
+    .sort((a, b) => a - b)
+  const active = weeklySpots.length
+  const spot = active < MIN_CYCLES_BACK
+    ? Math.max(1, Math.round(scores.length * SCORES_SHARE[band]))
+    : weeklySpots[reachedIndex(WEEKS_SHARE[band], active)]
+  const threshold = Math.ceil(scores[spot - 1].ap)
+  const reason = active < MIN_CYCLES_BACK
+    ? `We normally use your best PB of each week, but you need PBs in ${MIN_CYCLES_BACK} of the last ${WEEKS_BACK} weeks and you have ${active}. So on ${band} it's your top ${Math.round(SCORES_SHARE[band] * 100)}% instead.`
+    : `Your best PB of each week, from the last ${WEEKS_BACK} (you have PBs in ${active} of them). On ${band} you get a spot you'd reach in ${Math.round(WEEKS_SHARE[band] * 100)}% of those weeks.`
+  const from = Math.max(0, spot - BARS / 2)
   run.stages.push({
     label: 'Top plays',
     title: 'Look at your top plays',
-    note: `Top 30 on easy, 20 on medium, 10 on hard and 5 on extreme (never past half of your scores). Your ${formatOrdinal(depth)} best in ${run.category.categoryName} is ${fmtAp(aps[depth - 1])}, beat that and you're in.`,
+    note: `${reason} Your ${spot === 1 ? '' : `${formatOrdinal(spot)} `}best in ${category.categoryName} is ${fmtAp(threshold)}, beat that and you're in.`,
     visual: {
       kind: 'bars',
       props: {
-        values: aps.slice(0, BARS),
-        highlightIndex: depth - 1,
+        values: scores.slice(from, from + BARS).map((score) => score.ap),
+        highlightIndex: spot - 1 - from,
         markerValue: threshold,
         markerLabel: fmtAp(threshold),
-        caption: 'your scores in this category, best first',
+        caption: 'your scores around that spot, best first',
       },
     },
   })
-  return { values: { count: String(depth), threshold: threshold.toLocaleString() } }
+  return { values: { count: String(spot) }, mission: { targetThresholdAp: threshold } }
 }
 
 export function previousAccuracy({ supersedesReason, complexity, accuracy, xpGained }: ScoreResponse): number | null {

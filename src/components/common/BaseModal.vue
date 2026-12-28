@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import IconButton from './IconButton.vue'
-import { prefersReducedMotion } from '@/composables/useReducedMotion'
-import { cssToken, tokenMs } from '@/utils/themeTokens'
+import { useSmoothHeight } from '@/composables/useSmoothHeight'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 defineOptions({ inheritAttrs: false })
@@ -22,38 +21,8 @@ const emit = defineEmits<{
 const body = ref<HTMLElement | null>(null)
 const content = ref<HTMLElement | null>(null)
 let trigger: DOMRect | null = null
-let bodyHeight = 0
-let resize: Animation | null = null
 
-function onResize(entries: ResizeObserverEntry[]) {
-  const el = body.value
-  if (!el || !content.value) return
-  const running = resize?.playState === 'running'
-  if (!entries.some((entry) => entry.target === content.value)) {
-    if (!running) bodyHeight = el.offsetHeight
-    return
-  }
-  const from = running ? el.offsetHeight : bodyHeight
-  resize?.cancel()
-  bodyHeight = el.offsetHeight
-  if (!from || from === bodyHeight || prefersReducedMotion()) return
-  resize = el.animate(
-    { height: [`${from}px`, `${bodyHeight}px`], overflowY: ['hidden', 'hidden'] },
-    { duration: tokenMs('--dur-enter'), easing: cssToken(running ? '--ease-out' : '--ease-in-out') },
-  )
-}
-
-let observer: ResizeObserver | null = null
-
-watch(content, (el) => {
-  observer?.disconnect()
-  bodyHeight = 0
-  resize = null
-  if (!el || !body.value) return
-  observer ??= new ResizeObserver(onResize)
-  observer.observe(el)
-  observer.observe(body.value)
-})
+useSmoothHeight(body, content)
 
 function onEnter(el: Element) {
   const modal = el.firstElementChild
@@ -95,7 +64,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   document.removeEventListener('keydown', onKeydown)
-  observer?.disconnect()
   document.body.style.overflow = ''
 })
 </script>

@@ -7,7 +7,7 @@ import { BEST_CUT, cutPoints } from '@/utils/cuts'
 import { formatAccuracy } from '@/utils/formatters'
 import { clamp } from '@/utils/math'
 import { BANDS } from '@/wiki/missionSim'
-import { ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
+import { askedBars, ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
 
 const PB_PLAYS = 50
 const MIN_NOTES = 60
@@ -15,8 +15,8 @@ const OPENING_NOTES = 10
 const WORST_NOTES = 20
 const LOWEST_CUT = 100
 const HIGHEST_CUT = 114
-const MIN_GROUP_NOTES = 15
-const WEAKEST_GROUPS = 3
+const MIN_PATTERN_NOTES = 15
+const WEAKEST_PATTERNS = 3
 
 interface RecordedPb {
   map: PublicMapDifficultyResponse
@@ -80,16 +80,7 @@ export async function minCut(run: ForgeRun): Promise<ForgeDraft> {
     label: 'Cuts',
     title: 'Read your lowest cuts',
     note: `Your lowest cuts on ${part}. On easy you can't go under the lowest one, on medium the 2nd lowest, hard the 3rd and extreme the 4th (always from ${LOWEST_CUT} to ${HIGHEST_CUT}).${others}`,
-    visual: {
-      kind: 'bars',
-      props: {
-        values: cuts.slice(0, OPENING_NOTES),
-        highlightIndex: index,
-        markerValue: cut,
-        markerLabel: `asks for ${cut}`,
-        caption: `your lowest cuts on ${part}`,
-      },
-    },
+    visual: askedBars(cuts.slice(0, OPENING_NOTES), index, cut, `your lowest cuts on ${part}`),
   })
   const timeAt = (note: PlayNote) => formatChartDuration(note.time) ?? '0:00'
   return {
@@ -98,16 +89,23 @@ export async function minCut(run: ForgeRun): Promise<ForgeDraft> {
   }
 }
 
-const FLOOR_SHARE: Record<MissionBand, number> = { easy: 0.6, medium: 0.4, hard: 0.25, extreme: 0.1 }
+const FLOOR_SHARE: Record<MissionBand, number> = { easy: 0.12, medium: 0.05, hard: 0, extreme: -0.08 }
+
+function floorRule(band: MissionBand): string {
+  const percent = `${Math.round(Math.abs(FLOOR_SHARE[band]) * 100)}%`
+  if (band === 'hard') return "On hard you can't go under the accuracy of your PB, and it counts for the whole map."
+  return band === 'extreme'
+    ? `On extreme it's ${percent} closer to 100% than your PB, so you have to beat it and stay over that the whole map.`
+    : `On ${band} you can be ${percent} further from 100% than your PB was, and it counts for the whole map.`
+}
 
 export async function accFloor(run: ForgeRun): Promise<ForgeDraft> {
   const { map, accuracy } = await pickRecordedPb(run)
-  const share = FLOOR_SHARE[run.band]
-  const floor = accuracy - share * (1 - accuracy)
+  const floor = accuracy - FLOOR_SHARE[run.band] * (1 - accuracy)
   run.stages.push({
     label: 'Target',
     title: 'Set the lowest accuracy',
-    note: `On ${run.band} you can be ${Math.round(share * 100)}% further from 100% than your PB was, and it counts for the whole map.`,
+    note: floorRule(run.band),
     visual: {
       kind: 'figures',
       props: {
@@ -144,7 +142,14 @@ export async function halfPb(run: ForgeRun): Promise<ForgeDraft> {
   })
   return {
     map,
-    values: { half: onFirst ? 'first half' : 'second half', average: fmtCut(justAbove(onFirst ? first : second)) },
+    values: { half: onFirst ? 'first half' : 'second half' },
+    mission: {
+      noteTarget: {
+        from: onFirst ? 0 : middle,
+        to: onFirst ? middle : notes.length,
+        average: justAbove(onFirst ? first : second),
+      },
+    },
   }
 }
 
@@ -168,57 +173,59 @@ export async function trailingPb(run: ForgeRun): Promise<ForgeDraft> {
       },
     },
   })
-  return { map, values: { acc: formatAccuracy(halfway) } }
+  return { map, mission: { targetAcc: halfway * 100 } }
 }
 
-const isUp = ({ direction }: PlayNote) => [0, 4, 5].includes(direction)
-const isDown = ({ direction }: PlayNote) => [1, 6, 7].includes(direction)
+const laneFromOutside = ({ hand, x }: PlayNote) => (hand === 0 ? x : 3 - x)
+const isInnerLane = (note: PlayNote) => laneFromOutside(note) === 1
+const cutsToward = ({ hand, direction }: PlayNote) => (hand === 0 ? [3, 5, 7] : [2, 4, 6]).includes(direction)
+const cutsAway = ({ hand, direction }: PlayNote) => (hand === 0 ? [2, 4, 6] : [3, 5, 7]).includes(direction)
 
-const NOTE_GROUPS: [name: string, covers: (note: PlayNote) => boolean][] = [
-  ['left hand', ({ hand }) => hand === 0],
-  ['right hand', ({ hand }) => hand === 1],
-  ['top row', ({ y }) => y === 2],
-  ['middle row', ({ y }) => y === 1],
-  ['bottom row', ({ y }) => y === 0],
-  ['outer lane', ({ x }) => x === 0 || x === 3],
-  ['inner lane', ({ x }) => x === 1 || x === 2],
-  ['upcut', isUp],
-  ['downcut', isDown],
-  ['sideways', ({ direction }) => direction === 2 || direction === 3],
-  ['dot', ({ direction }) => direction === 8],
-  ['inverted', (note) => (note.y === 0 && isUp(note)) || (note.y === 2 && isDown(note))],
+const PATTERNS: [name: string, covers: (note: PlayNote) => boolean][] = [
+  ['outer lane notes', ({ x }) => x === 0 || x === 3],
+  ['crossovers', (note) => laneFromOutside(note) > 1],
+  ['inner lane notes that cut toward your other hand', (note) => isInnerLane(note) && cutsToward(note)],
+  ['inner lane notes that cut away from your other hand', (note) => isInnerLane(note) && cutsAway(note)],
+  ['face notes', ({ x, y }) => y === 1 && (x === 1 || x === 2)],
+  ['diagonals', ({ direction }) => direction >= 4 && direction <= 7],
+  ['sideways notes', ({ direction }) => direction === 2 || direction === 3],
+  ['bottom row upcuts', ({ y, direction }) => y === 0 && [0, 4, 5].includes(direction)],
 ]
 
-const GROUP_SHARE: Record<MissionBand, number> = { easy: 0, medium: 0.03, hard: 0.06, extreme: 0.1 }
+const PATTERN_SHARE: Record<MissionBand, number> = { easy: 0, medium: 0.03, hard: 0.06, extreme: 0.1 }
 
-export async function noteGroup(run: ForgeRun): Promise<ForgeDraft> {
+export async function weakSpot(run: ForgeRun): Promise<ForgeDraft> {
   const { map, notes } = await pickRecordedPb(run)
-  const groups = NOTE_GROUPS
+  const usual = averageCut(notes)
+  const weak = PATTERNS
     .map(([name, covers]) => ({ name, notes: notes.filter(covers) }))
-    .filter((group) => group.notes.length >= MIN_GROUP_NOTES)
-    .map((group) => ({ name: group.name, average: averageCut(group.notes) }))
+    .filter((pattern) => pattern.notes.length >= MIN_PATTERN_NOTES)
+    .map((pattern) => ({ name: pattern.name, average: averageCut(pattern.notes) }))
+    .filter((pattern) => pattern.average < usual)
     .sort((a, b) => a.average - b.average)
-  const group = pickOne(groups.slice(0, WEAKEST_GROUPS))
-  const share = GROUP_SHARE[run.band]
-  const average = justAbove(group.average + share * (BEST_CUT - group.average))
+  if (!weak.length) stop('no-weak-spot')
+  const pattern = pickOne(weak.slice(0, WEAKEST_PATTERNS))
+  const share = PATTERN_SHARE[run.band]
+  const average = justAbove(pattern.average + share * (BEST_CUT - pattern.average))
   run.stages.push({
-    label: 'Notes',
+    label: 'Patterns',
     title: 'Find your weak spot',
-    note: `Your PB by hand, row, lane and direction. You get one of your ${WEAKEST_GROUPS} worst, and ${run.band === 'easy' ? 'on easy you just have to beat that average.' : `on ${run.band} you have to get ${Math.round(share * 100)}% closer to 115.`}`,
+    note: `The patterns that went worse than the rest of your PB. You get one of the ${WEAKEST_PATTERNS} worst, and ${run.band === 'easy' ? 'on easy you just have to beat that average.' : `on ${run.band} you have to get ${Math.round(share * 100)}% closer to 115.`} The real one also skips what's hard for everyone.`,
     visual: {
       kind: 'bars',
       props: {
-        values: groups.map((entry) => entry.average),
-        highlightIndex: groups.indexOf(group),
+        values: weak.map((entry) => entry.average),
+        highlightIndex: weak.indexOf(pattern),
         decimals: 1,
         markerValue: average,
         markerLabel: `asks for ${fmtCut(average)}`,
-        caption: `average cut of each kind of note, worst first (the highlighted one is ${group.name})`,
+        caption: `average cut on each, worst first (you got ${pattern.name})`,
       },
     },
   })
   return {
     map,
-    values: { group: group.name, pbAverage: fmtCut(group.average), average: fmtCut(average) },
+    values: { pattern: pattern.name, average: fmtCut(average) },
+    mission: { noteTarget: { from: 0, to: notes.length, average, pbAverage: pattern.average } },
   }
 }

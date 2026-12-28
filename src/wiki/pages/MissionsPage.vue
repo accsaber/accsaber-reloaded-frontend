@@ -28,7 +28,7 @@ const BAND_ROWS = [
   { label: 'Chance on a daily slot', values: ['30%', '40%', '25%', '5%'] },
   { label: 'Where it aims on the leaderboard', values: ['slightly below your level', 'right at your level', 'well above your level', 'the top end of what you could do'] },
   { label: 'Ceiling against your best play', values: ['96%', '97%', '98%', '100.5%'] },
-  { label: 'Streak asked for, against your usual', values: ['half', '70%', '90%', 'all of it'] },
+  { label: 'Streak on one map, against your usual', values: ['half', '70%', '90%', 'all of it'] },
 ]
 
 async function buildProfile(userId: string, name: string, real: boolean) {
@@ -189,8 +189,8 @@ onMounted(resolveProfile)
     </p>
     <p>
       There's also Take It Back, for when someone passed you on a map this week, and then Friendly
-      Fire and Catching Up, where you have to pass a clanmate or another player on 1 to 3 maps of a
-      category. You choose which maps.
+      Fire and Catching Up, where you have to pass a clanmate or another player on some maps of a
+      category. How many depends on how often you usually pass that person, and you choose which maps.
     </p>
 
     <WikiHeading id="rewards">Rewards</WikiHeading>

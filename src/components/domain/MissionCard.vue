@@ -43,8 +43,30 @@ const counterLabel = computed(() =>
   missionProgressLabel(props.mission.type, progress.value, target.value),
 )
 
+function hiddenNumber({ type, description, targetThresholdAp, targetAcc, noteTarget }: MissionResponse) {
+  const average = noteTarget?.average?.toFixed(2)
+  switch (type) {
+    case 'NEW_TOP_PLAY_N': {
+      const spot = description.match(/top \d+/)?.[0]
+      return spot && targetThresholdAp != null ? { word: spot, tip: `${targetThresholdAp.toLocaleString()}+ AP` } : null
+    }
+    case 'TRAILING_PB_ON_MAP':
+      return targetAcc != null ? { word: 'halftime', tip: `under ${targetAcc.toFixed(2)}%` } : null
+    case 'HALF_PB_ON_MAP':
+      return average ? { word: 'your PB', tip: `${average} average` } : null
+    case 'NOTE_GROUP_ACC_ON_MAP':
+      return average && noteTarget?.pbAverage != null
+        ? { word: average, tip: `your PB has ${noteTarget.pbAverage.toFixed(2)}` }
+        : null
+    default:
+      return null
+  }
+}
+
 function inlineHint(segments: Segment[]): Segment[] {
   const m = props.mission
+  const hidden = hiddenNumber(m)
+  if (hidden) return inline(segments, hidden.word, (text) => ({ kind: 'hint', text, tip: hidden.tip }))
   const acc = m.targetAcc != null ? `${m.targetAcc.toFixed(2)}%` : null
   const ap = m.targetAp != null ? m.targetAp.toLocaleString() : null
   const score = m.targetScore != null ? m.targetScore.toLocaleString() : null

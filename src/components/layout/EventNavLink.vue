@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TimeLeft from '@/components/common/TimeLeft.vue'
 import type { EventResponse } from '@/types/api/events'
 
 defineProps<{
@@ -22,14 +23,7 @@ const emit = defineEmits<{
     @click="emit('navigate')"
   >
     <span class="event-link__title">{{ event.title }}</span>
-    <span class="event-link__time">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" />
-      </svg>
-      {{ countdown }}
-    </span>
+    <TimeLeft class="event-link__time" :text="countdown" />
   </router-link>
 </template>
 
@@ -62,12 +56,7 @@ const emit = defineEmits<{
 }
 
 .event-link__time {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
   color: var(--navbar-text);
-  font-family: var(--font-mono);
-  flex-shrink: 0;
 }
 
 .event-link--drawer {

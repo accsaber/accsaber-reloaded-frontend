@@ -6,7 +6,6 @@ import { formatDuration } from '@/utils/formatters'
 const props = defineProps<{
   endsAt: string
   size?: 'sm' | 'lg'
-  bare?: boolean
 }>()
 
 const now = useNow(1000)
@@ -44,20 +43,6 @@ onUnmounted(() => {
     class="listing-countdown"
     :class="[`listing-countdown--${urgency}`, { 'listing-countdown--lg': size === 'lg' }]"
   >
-    <svg
-      v-if="!bare"
-      class="listing-countdown__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
     <span class="listing-countdown__value">{{ text }}</span>
     <Transition name="countdown-ext">
       <span v-if="extended" class="listing-countdown__extended">Extended</span>
@@ -73,12 +58,6 @@ onUnmounted(() => {
   font-size: var(--text-caption);
   color: var(--text-secondary);
   white-space: nowrap;
-}
-
-.listing-countdown__icon {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
 }
 
 .listing-countdown__value {
@@ -101,11 +80,6 @@ onUnmounted(() => {
 
 .listing-countdown--lg {
   font-size: inherit;
-}
-
-.listing-countdown--lg .listing-countdown__icon {
-  width: 16px;
-  height: 16px;
 }
 
 .listing-countdown--lg .listing-countdown__value {

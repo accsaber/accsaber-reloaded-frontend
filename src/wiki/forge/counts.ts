@@ -3,14 +3,14 @@ import { mergeAttempts, type Attempt } from '@/utils/attempts'
 import { BEST_CUT } from '@/utils/cuts'
 import { clamp } from '@/utils/math'
 import { bandMultiplier, byCycle, daysSince, PACE_SHARE, usualOf } from '@/wiki/missionSim'
-import { stop, type ForgeDraft, type ForgeRun } from './stages'
+import { askedBars, stop, type ForgeDraft, type ForgeRun } from './stages'
 import { hasCategory } from './templates'
 
 const RECORDED_DAYS = 14
 const CUT_SAMPLE = 5
 const MIN_CUT_PLAYS = 3
 const MIN_XP_GOAL = 100
-const LATEST_ONLY = ' The real one can be a bit higher, here we only see your latest score on each map.'
+export const LATEST_ONLY = ' The real one can be a bit higher, here we only see your latest score on each map.'
 
 const isWeekly = ({ template }: ForgeRun) => template.slot === 'weekly'
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
@@ -21,7 +21,7 @@ function countPerCycle(run: ForgeRun, items: { date: string }[]): number[] {
   return byCycle(items, isWeekly(run)).map((cycle) => cycle.length)
 }
 
-async function attempts({ profile, template, category, sources }: ForgeRun): Promise<Attempt[]> {
+export async function attempts({ profile, template, category, sources }: ForgeRun): Promise<Attempt[]> {
   const [scores, plays] = await Promise.all([sources.latestScores(profile.userId), sources.plays(profile.userId)])
   const all = mergeAttempts(scores, plays)
   return hasCategory(template)
@@ -53,16 +53,7 @@ function pacedCount(run: ForgeRun, perCycle: number[], unit: string, extra = '')
       ? `You don't have 2 ${cycle}s with ${unit} in the last ${window}, so we start from the minimum (${min}).${extra}`
       : `Your usual ${cycle} is ${amount(Math.round(usual), unit)}, from the ones you played in the last ${window}. On ${run.band} it's ${Math.round(share * 100)}% of that, from ${min} to ${max}.${extra}`,
     visual: active.length
-      ? {
-          kind: 'bars',
-          props: {
-            values: active,
-            highlightIndex: usual === null ? -1 : active.length >> 1,
-            markerValue: count,
-            markerLabel: `asks for ${count}`,
-            caption: `${unit} per ${cycle}, lowest first`,
-          },
-        }
+      ? askedBars(active, usual === null ? -1 : active.length >> 1, count, `${unit} per ${cycle}, lowest first`)
       : { kind: 'figures', props: { items: [{ label: 'Asks For', value: amount(count, unit), strong: true }] } },
   })
   return count
@@ -77,9 +68,16 @@ export async function playCount(run: ForgeRun): Promise<ForgeDraft> {
   return countDraft(pacedCount(run, countPerCycle(run, played), 'maps', LATEST_ONLY))
 }
 
+async function pbsPerCycle(run: ForgeRun): Promise<number[]> {
+  return countPerCycle(run, (await attempts(run)).filter(({ score }) => score))
+}
+
 export async function pbsPace(run: ForgeRun): Promise<number> {
-  const pbs = (await attempts(run)).filter(({ score }) => score)
-  return pacedCount(run, countPerCycle(run, pbs), 'PBs', LATEST_ONLY)
+  return pacedCount(run, await pbsPerCycle(run), 'PBs', LATEST_ONLY)
+}
+
+export async function usualPbs(run: ForgeRun): Promise<number> {
+  return pace(run, await pbsPerCycle(run)).usual ?? 0
 }
 
 export async function newScores(run: ForgeRun): Promise<ForgeDraft> {

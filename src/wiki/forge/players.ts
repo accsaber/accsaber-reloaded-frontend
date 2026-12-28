@@ -2,7 +2,9 @@ import type { PublicMapDifficultyResponse } from '@/types/api/maps'
 import type { MissionBand } from '@/types/api/missions'
 import type { ScoreResponse } from '@/types/api/users'
 import { formatAccuracy } from '@/utils/formatters'
+import { shuffle } from '@/utils/random'
 import {
+  activeCycles,
   ageAdjustedAp,
   bandLiftedFloorAp,
   blendSkillAndMap,
@@ -11,18 +13,21 @@ import {
   densityDampener,
   liftedSkillLevel,
   mapAwareTarget,
+  MIN_CYCLES_BACK,
+  reachedIndex,
   SKILL_FLOOR_FRACTION,
   SNIPE_BAND_FRACTION,
   SNIPE_FLOOR_FRACTION,
   SNIPE_MAX_SKILL_DISTANCE,
   SNIPE_SLACK,
   snipeBoost,
+  WEEKS_BACK,
   type LeaderboardEntry,
 } from '@/wiki/missionSim'
 import { anchorStage, complexityOf, eligibleMaps, onSomeMap, recordOn, recordTooLow, threshold } from './mapPick'
 import { previousAccuracy } from './ownScores'
-import { lastPlayed, type OwnScore } from './sources'
-import { fmtAp, ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
+import { lastPlayed, WEEK_DAYS, type OwnScore } from './sources'
+import { askedBars, fmtAp, ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
 
 const SNIPE_TRIES = 8
 const CLOSEST = 3
@@ -30,7 +35,10 @@ const BOARD_ROWS = 14
 const NEIGHBOURS = 25
 const CHECKED_PLAYERS = 8
 const MIN_MAPS_AHEAD = 6
-const MAPS_TO_PASS: Record<MissionBand, number> = { easy: 1, medium: 1, hard: 2, extreme: 3 }
+const PASS_DAYS = 30
+const PASS_REACH = 12
+const CLANMATE_REACH = 18
+const PASSES_SHARE: Record<MissionBand, number> = { easy: 0.75, medium: 0.5, hard: 0.2, extreme: 0.05 }
 
 interface SnipeWindow {
   target: number
@@ -128,61 +136,81 @@ function snipeDistanceBoost(distance: number): ForgeDraft['boost'] {
   }
 }
 
-async function neighbours({ category }: ForgeRun): Promise<{ id: string; name: string }[]> {
+interface Player {
+  id: string
+  name: string
+}
+
+async function neighbours({ category }: ForgeRun): Promise<Player[]> {
   const { getLeaderboard } = await import('@/api/leaderboards')
   const page = Math.floor((category.ranking - 1) / NEIGHBOURS)
   const { content } = await getLeaderboard(category.categoryId, { page, size: NEIGHBOURS })
   return content.map((row) => ({ id: row.userId, name: row.userName }))
 }
 
-async function clanmates({ profile }: ForgeRun): Promise<{ id: string; name: string }[]> {
+async function clanmates({ profile }: ForgeRun): Promise<Player[]> {
   const [{ getUser }, { getClanMembers }] = await Promise.all([import('@/api/users'), import('@/api/clans')])
   const { clan } = await getUser(profile.userId)
   return clan ? (await getClanMembers(clan.id, { page: 0, size: 100 })).content : stop('no-clan')
 }
 
+async function compare({ category, sources }: ForgeRun, player: Player, reach: number, mine: OwnScore[], cycles: OwnScore[][]) {
+  const { getUserSkill } = await import('@/api/users')
+  const { skills } = await getUserSkill(player.id)
+  const skill = skills.find((entry) => entry.categoryCode === category.categoryCode)?.skillLevel ?? 0
+  if (Math.abs(skill - category.skillLevel) > reach) return []
+  const theirs = await sources.scores(player.id, category.categoryId)
+  const byMap = new Map(theirs.map((score) => [score.map.id, score]))
+  const passed = ({ map, score, timeSet }: OwnScore) => {
+    const other = byMap.get(map.id)
+    return other && other.score < score && other.timeSet < timeSet
+  }
+  return [{
+    player,
+    skill,
+    ahead: mine.filter(({ map, score }) => (byMap.get(map.id)?.score ?? 0) > score).length,
+    passes: cycles.map((cycle) => cycle.filter(passed).length).sort((a, b) => b - a),
+  }]
+}
+
 export async function passPlayer(run: ForgeRun): Promise<ForgeDraft> {
   const { profile, template, category, band } = run
-  const maxDistance = SNIPE_MAX_SKILL_DISTANCE[band]
-  const [{ getUserSkill }, { getClosestScores }, players] = await Promise.all([
-    import('@/api/users'),
-    import('@/api/snipe'),
-    template.clanmate ? clanmates(run) : neighbours(run),
-  ])
-  const checked = players
-    .filter((player) => player.id !== profile.userId)
-    .map((player) => ({ player, order: Math.random() }))
-    .sort((a, b) => a.order - b.order)
-    .slice(0, CHECKED_PLAYERS)
-  const compared = await Promise.all(
-    checked.map(async ({ player }) => {
-      const { skills } = await getUserSkill(player.id)
-      const skill = skills.find((entry) => entry.categoryCode === category.categoryCode)?.skillLevel ?? 0
-      if (Math.abs(skill - category.skillLevel) > maxDistance) return []
-      const { totalElements } = await getClosestScores(profile.userId, player.id, { category: category.categoryCode, page: 0, size: 1 })
-      return totalElements >= MIN_MAPS_AHEAD ? [{ player, skill, ahead: totalElements }] : []
-    }),
-  )
-  const ahead = compared.flat()
-  if (!ahead.length) stop('nobody-ahead')
-  const rival = pickOne(ahead)
-  const count = MAPS_TO_PASS[band]
-  run.stages.push({
-    label: 'Rival',
-    title: template.clanmate ? 'Find a clanmate to pass' : 'Find a player to pass',
-    note: `${template.clanmate ? 'A clanmate' : 'Someone'} within ${maxDistance} skill of you and ahead on at least ${MIN_MAPS_AHEAD} ${category.categoryName} maps, so you have a few to choose from. Here we only check ${CHECKED_PLAYERS} players${template.clanmate ? ' from your clan' : ' near your rank'}, the real one checks more.`,
-    visual: {
-      kind: 'figures',
-      props: {
-        items: [
-          { label: 'Your Skill', value: String(Math.round(category.skillLevel)) },
-          { label: 'Their Skill', value: String(Math.round(rival.skill)) },
-          { label: 'Ahead On', value: `${rival.ahead} maps` },
-          { label: 'To Pass', value: String(count), strong: true },
-        ],
+  const reach = template.clanmate ? CLANMATE_REACH : PASS_REACH
+  const [unit, days, window] = template.slot === 'weekly' ? ['week', WEEK_DAYS, WEEKS_BACK] : ['day', 1, PASS_DAYS]
+  const mine = await ownScores(run)
+  const cycles = activeCycles(mine, (score) => score.timeSet, days, window)
+  if (cycles.length < MIN_CYCLES_BACK) stop('few-active-cycles')
+  const index = reachedIndex(PASSES_SHARE[band], cycles.length)
+  const players = await (template.clanmate ? clanmates(run) : neighbours(run))
+  const checked = shuffle(players.filter((player) => player.id !== profile.userId)).slice(0, CHECKED_PLAYERS)
+  const candidates = (await Promise.all(checked.map((player) => compare(run, player, reach, mine, cycles)))).flat()
+    .filter(({ ahead, passes }) => ahead >= MIN_MAPS_AHEAD && passes[index])
+  if (!candidates.length) stop('nobody-to-pass')
+  const rival = pickOne(candidates)
+  const count = rival.passes[index]
+  run.stages.push(
+    {
+      label: 'Rival',
+      title: template.clanmate ? 'Find a clanmate to pass' : 'Find a player to pass',
+      note: `${template.clanmate ? 'A clanmate' : 'Someone'} within ${reach} skill of you, ahead on at least ${MIN_MAPS_AHEAD} ${category.categoryName} maps, and that you usually pass on some map. Here we only check ${checked.length} players${template.clanmate ? ' from your clan' : ' near your rank'}, the real one checks the ${NEIGHBOURS} closest to your skill.`,
+      visual: {
+        kind: 'figures',
+        props: {
+          items: [
+            { label: 'Your Skill', value: String(Math.round(category.skillLevel)) },
+            { label: 'Their Skill', value: String(Math.round(rival.skill)) },
+            { label: 'Ahead On', value: `${rival.ahead} maps`, strong: true },
+          ],
+        },
       },
     },
-  })
+    {
+      label: 'Count',
+      title: 'Decide how many maps',
+      note: `How many maps you passed ${rival.player.name} on each ${unit}, from the ${cycles.length} ${unit}s you got PBs in out of the last ${window}. On ${band} you get what you'd reach in ${Math.round(PASSES_SHARE[band] * 100)}% of those.`,
+      visual: askedBars(rival.passes, index, count, `maps you passed them on each ${unit}, best first`),
+    },
+  )
   return { player: rival.player, values: { count: String(count) }, mission: { targetValue: count } }
 }
 

@@ -5,6 +5,7 @@ import IconButton from '@/components/common/IconButton.vue'
 import UserPicker from '@/components/domain/UserPicker.vue'
 import MissionCard from '@/components/domain/MissionCard.vue'
 import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useSmoothHeight } from '@/composables/useSmoothHeight'
 import ForgeBars from '@/wiki/components/forge/ForgeBars.vue'
 import ForgeBoard from '@/wiki/components/forge/ForgeBoard.vue'
 import ForgeChain from '@/wiki/components/forge/ForgeChain.vue'
@@ -62,6 +63,11 @@ const SAME_EVERY_TIME = new Set<ForgeFailure>(['no-plays', 'few-plays', 'no-clan
 
 const choice = ref('random')
 const index = ref(0)
+const readoutBody = ref<HTMLElement | null>(null)
+const readoutContent = ref<HTMLElement | null>(null)
+
+useSmoothHeight(readoutBody, readoutContent)
+
 const furthest = ref(0)
 const playing = ref(false)
 const loading = ref(false)
@@ -289,14 +295,16 @@ const stations = computed(() =>
       </nav>
 
       <div v-if="stage" class="readout">
-        <div class="readout__body">
-          <h4 class="card-title">{{ stage.title }}</h4>
+        <div ref="readoutBody" class="readout__body">
+          <div ref="readoutContent" class="readout__content">
+            <h4 class="card-title">{{ stage.title }}</h4>
 
-          <div class="readout__visual">
-            <component :is="VISUALS[stage.visual.kind]" v-bind="stage.visual.props" />
+            <div class="readout__visual">
+              <component :is="VISUALS[stage.visual.kind]" v-bind="stage.visual.props" />
+            </div>
+
+            <p class="readout__note">{{ stage.note }}</p>
           </div>
-
-          <p class="readout__note">{{ stage.note }}</p>
         </div>
 
         <div class="controls">
@@ -440,10 +448,13 @@ button.chainrail__station:hover {
 }
 
 .readout__body {
+  flex: 1 1 auto;
+}
+
+.readout__content {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  flex: 1;
   padding-bottom: var(--space-sm);
 }
 
@@ -507,6 +518,10 @@ button.chainrail__station:hover {
 }
 
 @media (max-width: 640px) {
+  .readout {
+    min-height: 360px;
+  }
+
   .chainrail__label {
     display: none;
   }

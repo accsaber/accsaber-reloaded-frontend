@@ -47,6 +47,17 @@ export type MissionStatus = 'active' | 'completed' | 'expired' | 'voided'
 
 export type MissionBand = 'easy' | 'medium' | 'hard' | 'extreme'
 
+export interface MissionNoteTarget {
+  from: number
+  to: number
+  pattern?: string
+  cut?: number
+  average?: number
+  pbAverage?: number
+  startsAt?: number
+  endsAt?: number
+}
+
 export interface MissionResponse {
   id: string
   name: string
@@ -69,6 +80,7 @@ export interface MissionResponse {
   targetXp?: number
   targetThresholdAp?: number
   targetStreak?: number
+  noteTarget?: MissionNoteTarget
 
   xpReward?: number
   clanXpReward?: number
