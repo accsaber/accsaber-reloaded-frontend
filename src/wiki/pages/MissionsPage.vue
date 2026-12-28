@@ -188,9 +188,9 @@ onMounted(resolveProfile)
       of the 3 closest. Bigger gaps give more XP, up to 1.5x.
     </p>
     <p>
-      There's also Take It Back, for when someone passed you on a map this week, and then Friendly
-      Fire and Catching Up, where you have to pass a clanmate or another player on some maps of a
-      category. How many depends on how often you usually pass that person, and you choose which maps.
+      There's also Take It Back, for when someone sniped you on a map this week, and then Friendly
+      Fire and Catching Up, where you have to snipe a clanmate or another player on some maps of a
+      category. How many depends on how often you usually snipe that person, and you choose which maps.
     </p>
 
     <WikiHeading id="rewards">Rewards</WikiHeading>

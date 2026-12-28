@@ -3,7 +3,7 @@ import type { MissionBand } from '@/types/api/missions'
 import { formatDifficulty } from '@/utils/mappers'
 import { bandMultiplier, baseXp, rolledBand } from '@/wiki/missionSim'
 import { cuts115, newScores, noRestarts, playCount, playtime, xpGoal } from './counts'
-import { accOrApOnMap, mapOfTheDay, newPb, popularMap } from './maps'
+import { accOrApOnMap, mapOfTheDay, mapOfTheWeek, newPb } from './maps'
 import { comeback, nearPb, newTopPlay, pbAccGain, stalePb } from './ownScores'
 import { passPlayer, snipeOnMap, takeBack } from './players'
 import { accFloor, halfPb, minCut, trailingPb, weakSpot } from './recorded'
@@ -41,7 +41,7 @@ const BUILDERS: Record<ForgeMissionType, (run: ForgeRun) => Promise<ForgeDraft>>
   STREAK_N_IN_CATEGORY: streaksInCategory,
   ACC_ON_MAP: accOrApOnMap,
   AP_ON_MAP: accOrApOnMap,
-  PB_SPECIFIC_MAP: (run) => (run.template.popular ? popularMap(run) : newPb(run)),
+  PB_SPECIFIC_MAP: (run) => (run.template.popular === undefined ? newPb(run) : mapOfTheWeek(run)),
   PLAY_SPECIFIC_MAP: mapOfTheDay,
   SNIPE_PLAYER_ON_MAP: (run) => (run.template.days ? takeBack(run) : snipeOnMap(run)),
   STREAK_ON_MAP: streakOnMap,

@@ -4,10 +4,10 @@ import type { PlayNote, PlayResponse } from '@/types/api/plays'
 import { mergeAttempts } from '@/utils/attempts'
 import { formatSongTime } from '@/utils/chartMetadata'
 import { BEST_CUT, cutPoints } from '@/utils/cuts'
-import { formatAccuracy } from '@/utils/formatters'
+import { formatAccuracy, formatOrdinal } from '@/utils/formatters'
 import { clamp } from '@/utils/math'
-import { BANDS } from '@/wiki/missionSim'
 import { askedBars, ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
+import type { MissionTemplate } from './templates'
 
 const PB_PLAYS = 50
 const MIN_NOTES = 60
@@ -58,8 +58,18 @@ function worstStretch(notes: PlayNote[]): number {
   return totals.indexOf(Math.min(...totals))
 }
 
+type Section = NonNullable<MissionTemplate['section']>
+
+const LOWEST_CUTS: Record<Section, Record<MissionBand, number>> = {
+  first: { easy: 1, medium: 2, hard: 3, extreme: 4 },
+  last: { easy: 1, medium: 2, hard: 4, extreme: 5 },
+  whole: { easy: 2, medium: 3, hard: 4, extreme: 6 },
+  worst: { easy: 1, medium: 2, hard: 3, extreme: 4 },
+}
+
 export async function minCut(run: ForgeRun): Promise<ForgeDraft> {
   const { band, template } = run
+  const section = template.section as Section
   const { map, notes } = await pickRecordedPb(run)
   const size = notes.length
   const closing = 10 * (1 + Math.floor(Math.random() * 3))
@@ -69,17 +79,18 @@ export async function minCut(run: ForgeRun): Promise<ForgeDraft> {
     last: [size - closing, size, `the last ${closing} notes`],
     whole: [0, size, 'the whole map'],
     worst: [worst, worst + WORST_NOTES, `your worst ${WORST_NOTES} notes in a row`],
-  }[template.section as NonNullable<typeof template.section>] as [number, number, string]
+  }[section] as [number, number, string]
   const cuts = notes.slice(from, to).map(cutPoints).sort((a, b) => a - b)
-  const index = BANDS.indexOf(band)
+  const lowest = LOWEST_CUTS[section]
+  const index = lowest[band] - 1
   const cut = clamp(cuts[index], LOWEST_CUT, HIGHEST_CUT)
-  const others = template.section === 'worst'
+  const others = section === 'worst'
     ? ' The real one finds the worst part from the plays of up to 100 players, here we only use yours.'
     : ''
   run.stages.push({
     label: 'Cuts',
     title: 'Read your lowest cuts',
-    note: `Your lowest cuts on ${part}. On easy you can't go under the lowest one, on medium the 2nd lowest, hard the 3rd and extreme the 4th (always from ${LOWEST_CUT} to ${HIGHEST_CUT}).${others}`,
+    note: `Your lowest cuts on ${part}. On easy you can't go under the ${lowest.easy === 1 ? '' : `${formatOrdinal(lowest.easy)} `}lowest one, on medium the ${formatOrdinal(lowest.medium)}, hard the ${formatOrdinal(lowest.hard)} and extreme the ${formatOrdinal(lowest.extreme)} (always from ${LOWEST_CUT} to ${HIGHEST_CUT}).${others}`,
     visual: askedBars(cuts.slice(0, OPENING_NOTES), index, cut, `your lowest cuts on ${part}`),
   })
   return {
@@ -158,21 +169,22 @@ export async function trailingPb(run: ForgeRun): Promise<ForgeDraft> {
   const halftime = notes[(notes.length - 1) >> 1].time ?? 0
   const halfway = timeline?.points.filter((point) => point.second <= halftime && point.accuracy !== undefined).pop()?.accuracy
   if (halfway === undefined) stop('unusable-pb')
+  if (halfway >= accuracy) stop('pb-ahead-at-halftime')
   run.stages.push({
     label: 'Halftime',
     title: 'Check your PB at halftime',
-    note: `You had ${formatAccuracy(halfway)} with half of the notes hit. Be under that at the same point and still beat your PB.`,
+    note: `You finished with ${formatAccuracy(accuracy)} and had ${formatAccuracy(halfway)} with half of the notes hit. Be under ${formatAccuracy(accuracy)} at that point and still beat it. We only use PBs that were under it at halftime too.`,
     visual: {
       kind: 'figures',
       props: {
         items: [
-          { label: 'Your PB', value: formatAccuracy(accuracy) },
-          { label: 'At Halftime', value: formatAccuracy(halfway), strong: true },
+          { label: 'At Halftime', value: formatAccuracy(halfway) },
+          { label: 'Your PB', value: formatAccuracy(accuracy), strong: true },
         ],
       },
     },
   })
-  return { map, mission: { targetAcc: halfway * 100 } }
+  return { map, mission: { targetAcc: accuracy * 100 } }
 }
 
 const laneFromOutside = ({ hand, x }: PlayNote) => (hand === 0 ? x : 3 - x)

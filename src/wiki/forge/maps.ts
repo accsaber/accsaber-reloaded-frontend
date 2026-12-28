@@ -27,7 +27,7 @@ import {
   type LeaderboardEntry,
 } from '@/wiki/missionSim'
 import { anchorStage, complexityOf, eligibleMaps, MAP_TRIES, onSomeMap, recordOn, recordTooLow, threshold } from './mapPick'
-import { lastPlayed, type OwnScore } from './sources'
+import { lastPlayed, longestUnplayed, type OwnScore } from './sources'
 import { bandRoll, fmtAp, ownScores, stop, type ForgeDraft, type ForgeRun, type ForgeStage } from './stages'
 
 function targetSteps(
@@ -180,7 +180,7 @@ export async function newPb(run: ForgeRun): Promise<ForgeDraft> {
   return { band, map, boost: pbBoost(pb) }
 }
 
-export async function popularMap(run: ForgeRun): Promise<ForgeDraft> {
+async function mostPlayedMap(run: ForgeRun): Promise<PublicMapDifficultyResponse> {
   const played = lastPlayed(await run.sources.pool(run.category.categoryId))
   const counts = await Promise.all(played.map(async (map) => (await run.sources.scoresThisWeek(map.id)).length))
   const most = Math.max(...counts)
@@ -192,6 +192,23 @@ export async function popularMap(run: ForgeRun): Promise<ForgeDraft> {
     note: `${most} new scores this week. Here we only check the last ${played.length} maps with activity, the real one checks the top 400 players on every ranked map so it could be a different one.`,
     visual: { kind: 'maps', props: { total: played.length, sample: played, picked: map } },
   })
+  return map
+}
+
+async function leastPlayedMap(run: ForgeRun): Promise<PublicMapDifficultyResponse> {
+  const unplayed = longestUnplayed(await run.sources.pool(run.category.categoryId))
+  const [{ map, since }] = unplayed
+  run.stages.push({
+    label: 'Map',
+    title: 'Find the least played map',
+    note: `The one that's gone the longest without a new score, since ${new Date(since).toLocaleDateString()}. New maps count from the day they got ranked. Here we check scores from anyone, the real one only checks the top 400 players so it could be a different one.`,
+    visual: { kind: 'maps', props: { total: unplayed.length, sample: unplayed.map((entry) => entry.map), picked: map } },
+  })
+  return map
+}
+
+export async function mapOfTheWeek(run: ForgeRun): Promise<ForgeDraft> {
+  const map = await (run.template.popular ? mostPlayedMap(run) : leastPlayedMap(run))
   const pb = (await ownScores(run)).find((score) => score.map.id === map.id)
   const { band, stages } = pbBand(run, pb)
   run.stages.push(...stages)

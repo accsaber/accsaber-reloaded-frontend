@@ -12,7 +12,7 @@ const SHARED: WikiCompareRow[] = [
   { label: 'Back to the oldies', values: ["PBs on maps you haven't PB'd in 60 days, new maps too", '1 PB'] },
   { label: 'Map tour', values: ['Different maps that nobody in the clan played in the last 14 days', '2 maps'] },
   { label: 'True, Standard and Tech Acc push', values: ['New PBs in that category', '1 PB'] },
-  { label: 'True, Standard and Tech Acc infighting', values: ['PBs that pass a clanmate in that category', '1 PB'] },
+  { label: 'True, Standard and Tech Acc infighting', values: ['PBs that snipe a clanmate in that category', '1 PB'] },
   { label: 'All together now', values: ['Members who finish the map of the day on the same day', 'Finish it once, any day'] },
 ]
 </script>
@@ -39,7 +39,7 @@ const SHARED: WikiCompareRow[] = [
     </p>
     <p>
       Two of them have their own target. Infighting asks for 40% of the PBs your clan usually gets in
-      that category (passing three clanmates with one PB is still 1). All together now needs 30% of
+      that category (sniping three clanmates with one PB is still 1). All together now needs 30% of
       the members who usually play to finish the
       <RouterLink to="/wiki/missions#map-of-the-day">map of the day</RouterLink> on the same day, 2
       at least unless only one of you plays.

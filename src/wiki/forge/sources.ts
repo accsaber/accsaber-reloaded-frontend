@@ -10,9 +10,16 @@ const PAGE = { page: 0, size: 600 }
 export const WEEK_DAYS = 7
 const CHECKED_MAPS = 12
 
+const playedAt = (map: PublicMapDifficultyResponse) => map.statistics?.createdAt ?? ''
+
 export function lastPlayed(maps: PublicMapDifficultyResponse[]): PublicMapDifficultyResponse[] {
-  const playedAt = (map: PublicMapDifficultyResponse) => map.statistics?.createdAt ?? ''
   return [...maps].sort((a, b) => playedAt(b).localeCompare(playedAt(a))).slice(0, CHECKED_MAPS)
+}
+
+export function longestUnplayed(maps: PublicMapDifficultyResponse[]): { map: PublicMapDifficultyResponse; since: string }[] {
+  return maps
+    .map((map) => ({ map, since: [map.rankedAt ?? '', playedAt(map)].sort()[1] }))
+    .sort((a, b) => a.since.localeCompare(b.since))
 }
 
 export function createSources() {

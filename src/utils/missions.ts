@@ -40,6 +40,7 @@ const MISSION_UNIT: Partial<Record<MissionType, string>> = {
   STALE_PB_N: 'scores',
   NO_PAUSE_N: 'maps',
   SNIPE_PLAYER_N_MAPS: 'maps',
+  NEW_TOP_PLAY_N: 'maps',
   CUTS_115_N: '115s',
   NO_RESTART_STREAK_N: 'maps',
   PLAYTIME_IN_WINDOW: 'minutes',

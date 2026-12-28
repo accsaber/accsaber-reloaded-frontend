@@ -191,8 +191,8 @@ export async function passPlayer(run: ForgeRun): Promise<ForgeDraft> {
   run.stages.push(
     {
       label: 'Rival',
-      title: template.clanmate ? 'Find a clanmate to pass' : 'Find a player to pass',
-      note: `${template.clanmate ? 'A clanmate' : 'Someone'} within ${reach} skill of you, ahead on at least ${MIN_MAPS_AHEAD} ${category.categoryName} maps, and that you usually pass on some map. Here we only check ${checked.length} players${template.clanmate ? ' from your clan' : ' near your rank'}, the real one checks the ${NEIGHBOURS} closest to your skill.`,
+      title: template.clanmate ? 'Find a clanmate to snipe' : 'Find a player to snipe',
+      note: `${template.clanmate ? 'A clanmate' : 'Someone'} within ${reach} skill of you, ahead on at least ${MIN_MAPS_AHEAD} ${category.categoryName} maps, and that you usually snipe on some map. Here we only check ${checked.length} players${template.clanmate ? ' from your clan' : ' near your rank'}, the real one checks the ${NEIGHBOURS} closest to your skill.`,
       visual: {
         kind: 'figures',
         props: {
@@ -207,8 +207,8 @@ export async function passPlayer(run: ForgeRun): Promise<ForgeDraft> {
     {
       label: 'Count',
       title: 'Decide how many maps',
-      note: `How many maps you passed ${rival.player.name} on each ${unit}, from the ${cycles.length} ${unit}s you got PBs in out of the last ${window}. On ${band} you get what you'd reach in ${Math.round(PASSES_SHARE[band] * 100)}% of those.`,
-      visual: askedBars(rival.passes, index, count, `maps you passed them on each ${unit}, best first`),
+      note: `How many maps you sniped ${rival.player.name} on each ${unit}, from the ${cycles.length} ${unit}s you got PBs in out of the last ${window}. On ${band} you get what you'd reach in ${Math.round(PASSES_SHARE[band] * 100)}% of those.`,
+      visual: askedBars(rival.passes, index, count, `maps you sniped them on each ${unit}, best first`),
     },
   )
   return { player: rival.player, values: { count: String(count) }, mission: { targetValue: count } }
@@ -242,7 +242,7 @@ export async function takeBack(run: ForgeRun): Promise<ForgeDraft> {
   run.stages.push(
     {
       label: 'Map',
-      title: 'Find who passed you',
+      title: 'Find who sniped you',
       note: `Someone within ${maxDistance} skill of you beat your score here in the last 7 days${passes.length === 1 ? '' : ` (there were ${passes.length} to choose from)`}. We only check your last ${maps.length} maps with activity, the real one checks them all.`,
       visual: { kind: 'maps', props: { total: maps.length, sample: maps, picked: mine.map } },
     },

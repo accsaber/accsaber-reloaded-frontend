@@ -4,7 +4,7 @@ import { BEST_CUT } from '@/utils/cuts'
 import { clamp } from '@/utils/math'
 import { bandMultiplier, byCycle, daysSince, PACE_SHARE, usualOf } from '@/wiki/missionSim'
 import { askedBars, stop, type ForgeDraft, type ForgeRun } from './stages'
-import { hasCategory } from './templates'
+import { hasCategory, type ForgeMissionType } from './templates'
 
 const RECORDED_DAYS = 14
 const CUT_SAMPLE = 5
@@ -41,17 +41,20 @@ function pace(run: ForgeRun, perCycle: number[]) {
   return { active, usual: usualOf(active), cycle, window }
 }
 
+const UP_TO_MAX = new Set<ForgeMissionType>(['PLAY_N_MAPS', 'NO_PAUSE_N', 'BATCH_PLAY_N', 'CUTS_115_N', 'PLAYTIME_IN_WINDOW'])
+
 function pacedCount(run: ForgeRun, perCycle: number[], unit: string, extra = ''): number {
   const [min, max] = run.template.counts as [number, number]
   const { active, usual, cycle, window } = pace(run, perCycle)
   const share = PACE_SHARE[run.band]
-  const count = clamp(Math.round((usual ?? min) * share), min, max)
+  const cap = UP_TO_MAX.has(run.template.type) ? max / PACE_SHARE.extreme : Infinity
+  const count = clamp(Math.round(Math.min(usual ?? min, cap) * share), min, max)
   run.stages.push({
     label: 'Your pace',
     title: 'Check your usual pace',
     note: usual === null
       ? `You don't have 2 ${cycle}s with ${unit} in the last ${window}, so we start from the minimum (${min}).${extra}`
-      : `Your usual ${cycle} is ${amount(Math.round(usual), unit)}, from the ones you played in the last ${window}. On ${run.band} it's ${Math.round(share * 100)}% of that, from ${min} to ${max}.${extra}`,
+      : `Your usual ${cycle} is ${amount(Math.round(usual), unit)}, from the ones you played in the last ${window}.${usual > cap ? ` We only count up to ${cap} of those.` : ''} On ${run.band} it's ${Math.round(share * 100)}% of that, from ${min} to ${max}.${extra}`,
     visual: active.length
       ? askedBars(active, usual === null ? -1 : active.length >> 1, count, `${unit} per ${cycle}, lowest first`)
       : { kind: 'figures', props: { items: [{ label: 'Asks For', value: amount(count, unit), strong: true }] } },

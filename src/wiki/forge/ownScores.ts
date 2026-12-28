@@ -10,8 +10,8 @@ import {
   reachedIndex,
   WEEKS_BACK,
 } from '@/wiki/missionSim'
-import { pbsPace } from './counts'
-import { bandRoll, fmtAp, ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
+import { attempts, pbsPace } from './counts'
+import { askedBars, bandRoll, fmtAp, ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
 import { WEEK_DAYS, type OwnScore } from './sources'
 
 const BEST_SCORES = 100
@@ -88,41 +88,30 @@ export async function nearPb(run: ForgeRun): Promise<ForgeDraft> {
   return { map: pb.map, values: { acc: formatAccuracy(target) } }
 }
 
-const WEEKS_SHARE: Record<MissionBand, number> = { easy: 0.75, medium: 0.5, hard: 0.25, extreme: 0.05 }
-const SCORES_SHARE: Record<MissionBand, number> = { easy: 0.4, medium: 0.2, hard: 0.07, extreme: 0.02 }
+const NEW_TOPS_SHARE: Record<MissionBand, number> = { easy: 0.75, medium: 0.55, hard: 0.3, extreme: 0.05 }
+const SPOTS = [
+  ...Array.from({ length: 10 }, (_, i) => 1 + i),
+  ...Array.from({ length: 18 }, (_, i) => 15 + i * 5),
+  ...Array.from({ length: 16 }, (_, i) => 125 + i * 25),
+]
 
 export async function newTopPlay(run: ForgeRun): Promise<ForgeDraft> {
   const { band, category } = run
-  const scores = await ownScores(run)
-  if (scores.length < MIN_SCORES * 2) stop('few-scores')
-  const weeklySpots = activeCycles(scores, (score) => score.timeSet, WEEK_DAYS, WEEKS_BACK)
-    .map(([best]) => scores.indexOf(best) + 1)
-    .sort((a, b) => a - b)
-  const active = weeklySpots.length
-  const spot = active < MIN_CYCLES_BACK
-    ? Math.max(1, Math.round(scores.length * SCORES_SHARE[band]))
-    : weeklySpots[reachedIndex(WEEKS_SHARE[band], active)]
-  const threshold = Math.ceil(scores[spot - 1].ap)
-  const reason = active < MIN_CYCLES_BACK
-    ? `We normally use your best PB of each week, but you need PBs in ${MIN_CYCLES_BACK} of the last ${WEEKS_BACK} weeks and you have ${active}. So on ${band} it's your top ${Math.round(SCORES_SHARE[band] * 100)}% instead.`
-    : `Your best PB of each week, from the last ${WEEKS_BACK} (you have PBs in ${active} of them). On ${band} you get a spot you'd reach in ${Math.round(WEEKS_SHARE[band] * 100)}% of those weeks.`
-  const from = Math.max(0, spot - BARS / 2)
+  const weeks = activeCycles(await attempts(run), ({ date }) => date, WEEK_DAYS, WEEKS_BACK)
+  if (weeks.length < MIN_CYCLES_BACK) stop('few-active-weeks')
+  const index = reachedIndex(NEW_TOPS_SHARE[band], weeks.length)
+  const newTopsPerWeek = (spot: number) =>
+    weeks.map((week) => week.filter(({ score }) => score && score.rankWhenSet <= spot).length).sort((a, b) => b - a)
+  const rank = SPOTS.find((spot) => newTopsPerWeek(spot)[index]) ?? stop('no-usual-spot')
+  const perWeek = newTopsPerWeek(rank)
+  const count = perWeek[index]
   run.stages.push({
-    label: 'Top plays',
-    title: 'Look at your top plays',
-    note: `${reason} Your ${spot === 1 ? '' : `${formatOrdinal(spot)} `}best in ${category.categoryName} is ${fmtAp(threshold)}, beat that and you're in.`,
-    visual: {
-      kind: 'bars',
-      props: {
-        values: scores.slice(from, from + BARS).map((score) => score.ap),
-        highlightIndex: spot - 1 - from,
-        markerValue: threshold,
-        markerLabel: fmtAp(threshold),
-        caption: 'your scores around that spot, best first',
-      },
-    },
+    label: 'Spots',
+    title: 'Look at your spots on maps',
+    note: `Where your new scores got on the leaderboards each week, from the last ${WEEKS_BACK} (you played ${category.categoryName} in ${weeks.length} of them). On ${band} you get the best spot you'd reach in ${Math.round(NEW_TOPS_SHARE[band] * 100)}% of those weeks, a top ${rank}. This is an estimate, here we can't see if you were already in that top ${rank} before.`,
+    visual: askedBars(perWeek, index, count, `new top ${rank} scores on each week, best first`),
   })
-  return { values: { count: String(spot) }, mission: { targetThresholdAp: threshold } }
+  return { values: { rank: String(rank), count: String(count) }, mission: { targetValue: count } }
 }
 
 export function previousAccuracy({ supersedesReason, complexity, accuracy, xpGained }: ScoreResponse): number | null {

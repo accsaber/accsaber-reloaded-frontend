@@ -492,6 +492,8 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'motd',
           'daily map',
           'pass a player',
+          'snipe a player',
+          'least played map',
           'clanmate',
           'take it back',
           'playtime',

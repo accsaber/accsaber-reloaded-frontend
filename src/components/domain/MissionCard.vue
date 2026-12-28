@@ -43,13 +43,9 @@ const counterLabel = computed(() =>
   missionProgressLabel(props.mission.type, progress.value, target.value),
 )
 
-function hiddenNumber({ type, description, targetThresholdAp, targetAcc, noteTarget }: MissionResponse) {
+function hiddenNumber({ type, targetAcc, noteTarget }: MissionResponse) {
   const average = noteTarget?.average?.toFixed(2)
   switch (type) {
-    case 'NEW_TOP_PLAY_N': {
-      const spot = description.match(/top \d+/)?.[0]
-      return spot && targetThresholdAp != null ? { word: spot, tip: `${targetThresholdAp.toLocaleString()}+ AP` } : null
-    }
     case 'TRAILING_PB_ON_MAP':
       return targetAcc != null ? { word: 'halftime', tip: `under ${targetAcc.toFixed(2)}%` } : null
     case 'HALF_PB_ON_MAP':
