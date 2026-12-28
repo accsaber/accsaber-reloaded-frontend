@@ -1,7 +1,7 @@
 import type { PublicMapDifficultyResponse } from '@/types/api/maps'
 import type { MissionBand } from '@/types/api/missions'
 import type { ScoreResponse } from '@/types/api/users'
-import { formatAccuracy } from '@/utils/formatters'
+import { daysSince, formatAccuracy } from '@/utils/formatters'
 import { shuffle } from '@/utils/random'
 import {
   activeCycles,
@@ -9,7 +9,6 @@ import {
   bandLiftedFloorAp,
   blendSkillAndMap,
   capAtTopAp,
-  daysSince,
   densityDampener,
   liftedSkillLevel,
   mapAwareTarget,

@@ -1,8 +1,9 @@
 import type { PlayResponse } from '@/types/api/plays'
 import { mergeAttempts, type Attempt } from '@/utils/attempts'
 import { BEST_CUT } from '@/utils/cuts'
+import { daysSince } from '@/utils/formatters'
 import { clamp } from '@/utils/math'
-import { bandMultiplier, byCycle, daysSince, PACE_SHARE, usualOf } from '@/wiki/missionSim'
+import { bandMultiplier, byCycle, PACE_SHARE, usualOf } from '@/wiki/missionSim'
 import { askedBars, stop, type ForgeDraft, type ForgeRun } from './stages'
 import { hasCategory, type ForgeMissionType } from './templates'
 

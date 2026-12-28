@@ -2,6 +2,7 @@ import type { MissionBand } from '@/types/api/missions'
 import { CURVE_SCALE, CURVE_SHIFT, improvementXp, interpolatePoints, normalizedAp } from '@/wiki/apCurve'
 import type { MissionTemplate } from '@/wiki/forge/templates'
 import { DAY_MS, HOUR_MS } from '@/utils/constants'
+import { daysSince } from '@/utils/formatters'
 import { clamp, clamp01, mod } from '@/utils/math'
 
 export const BANDS: MissionBand[] = ['easy', 'medium', 'hard', 'extreme']
@@ -298,10 +299,6 @@ const FRESH_PB_DAYS = 180
 const FRESH_PB_BOOST = 0.3
 const AGED_PB_DAYS = 365
 const AGED_PB_LIFT = 0.2
-
-export function daysSince(date: string): number {
-  return Math.floor((Date.now() - Date.parse(date)) / DAY_MS)
-}
 
 export function pbFreshnessBoost(days: number): number {
   return 1 + clamp01((FRESH_PB_DAYS - days) / FRESH_PB_DAYS) * FRESH_PB_BOOST

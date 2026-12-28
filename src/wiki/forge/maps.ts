@@ -1,6 +1,6 @@
 import type { PublicMapDifficultyResponse } from '@/types/api/maps'
 import type { MissionBand } from '@/types/api/missions'
-import { formatAccuracy } from '@/utils/formatters'
+import { daysSince, formatAccuracy } from '@/utils/formatters'
 import type { ChainStep } from '@/wiki/components/forge/ForgeChain.vue'
 import {
   accuracyForNormalized,
@@ -13,7 +13,6 @@ import {
   capAtTopAp,
   complexityBand,
   COMPLEXITY_CAP_MULTIPLIER,
-  daysSince,
   densityDampener,
   mapAwareTarget,
   minMeaningfulTarget,

@@ -52,7 +52,7 @@ function closest<T>(items: Iterable<T>, dateOf: (item: T) => string, date: strin
   return found
 }
 
-function latestVersions(scores: ScoreResponse[]): ScoreResponse[] {
+export function latestVersions(scores: ScoreResponse[]): ScoreResponse[] {
   const versions = new Map<string, ScoreResponse>()
   for (const score of scores) {
     const known = versions.get(score.timeSet)

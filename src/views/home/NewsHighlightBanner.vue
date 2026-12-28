@@ -1,22 +1,17 @@
 <script setup lang="ts">
 import BaseBanner from '@/components/common/BaseBanner.vue'
 import type { PublicNewsResponse } from '@/types/api/news'
+import { isRecentDate } from '@/utils/formatters'
 import { readStoredString, writeStoredString } from '@/utils/storage'
 import { computed, onMounted, ref } from 'vue'
 
 const DISMISS_KEY = 'accsaber:news-banner-dismissed'
-const WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 
 const news = ref<PublicNewsResponse | null>(null)
 const dismissed = ref(false)
 
 function isDismissed(id: string): boolean {
   return readStoredString(DISMISS_KEY) === id
-}
-
-function isRecent(iso: string | null): boolean {
-  if (!iso) return false
-  return Date.now() - new Date(iso).getTime() < WINDOW_MS
 }
 
 const target = computed(() => (news.value ? { path: '/news', query: { post: news.value.slug } } : '/news'))
@@ -32,7 +27,7 @@ onMounted(async () => {
     const { getNews } = await import('@/api/news')
     const res = await getNews({ size: 1, page: 0 })
     const latest = res.content[0]
-    if (!latest || !isRecent(latest.publishedAt)) return
+    if (!latest?.publishedAt || !isRecentDate(latest.publishedAt)) return
     if (isDismissed(latest.id)) return
     news.value = latest
   } catch {

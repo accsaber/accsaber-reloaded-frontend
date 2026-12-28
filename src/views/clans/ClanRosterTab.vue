@@ -14,6 +14,7 @@ import {
   outranks,
   type RankSlot,
 } from '@/utils/clans'
+import { DAY_MS } from '@/utils/constants'
 import { formatPercent, formatRelativeDate } from '@/utils/formatters'
 import { tableCardQuery } from '@/utils/tableLayout'
 import { computed, ref } from 'vue'
@@ -54,7 +55,7 @@ const COLUMNS: TableColumn[] = [
   { key: 'actions', label: '', align: 'right', noLink: true, width: '48px' },
 ]
 
-const FOUNDER_INACTIVITY_MS = 365 * 24 * 60 * 60 * 1000
+const FOUNDER_INACTIVITY_MS = 365 * DAY_MS
 
 const now = useNow()
 

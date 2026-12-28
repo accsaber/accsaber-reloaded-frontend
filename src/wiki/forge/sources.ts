@@ -2,7 +2,8 @@ import { ApiError } from '@/api/client'
 import type { PublicMapDifficultyResponse } from '@/types/api/maps'
 import type { PlayDetailResponse, PlayNote, PlayResponse } from '@/types/api/plays'
 import type { ScoreResponse } from '@/types/api/users'
-import { daysSince, type LeaderboardEntry } from '@/wiki/missionSim'
+import { daysSince } from '@/utils/formatters'
+import type { LeaderboardEntry } from '@/wiki/missionSim'
 
 export type OwnScore = ScoreResponse & { map: PublicMapDifficultyResponse }
 
@@ -83,6 +84,12 @@ export function createSources() {
       })
     })
 
+  const scoreHistory = (userId: string, mapDifficultyId: string): Promise<ScoreResponse[]> =>
+    once(`history:${userId}:${mapDifficultyId}`, async () => {
+      const { getUserScoresHistoric } = await import('@/api/users')
+      return getUserScoresHistoric(userId, { mapDifficultyId, amount: 120, unit: 'mo' })
+    })
+
   const plays = (userId: string): Promise<PlayResponse[]> =>
     once(`plays:${userId}`, async () => {
       const { getUserPlays } = await import('@/api/users')
@@ -105,7 +112,7 @@ export function createSources() {
     }
   }
 
-  return { pool, mapOfTheDay, leaderboard, scoresThisWeek, latestScores, scores, plays, play, notes }
+  return { pool, mapOfTheDay, leaderboard, scoresThisWeek, latestScores, scores, scoreHistory, plays, play, notes }
 }
 
 export type ForgeSources = ReturnType<typeof createSources>

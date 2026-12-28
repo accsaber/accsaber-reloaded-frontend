@@ -5,7 +5,7 @@ import MissionRewards from '@/components/domain/MissionRewards.vue'
 import { useCategoryStore } from '@/stores/categories'
 import type { MissionResponse } from '@/types/api/missions'
 import { buildDifficultyRoute } from '@/utils/mapRoute'
-import { BAND_LABEL, missionProgressLabel, normalizeDifficulties } from '@/utils/missions'
+import { BAND_LABEL, missionProgressLabel, missionText } from '@/utils/missions'
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
@@ -107,7 +107,7 @@ function inline(segments: Segment[], name: string, build: (text: string) => Segm
 
 const segments = computed<Segment[]>(() => {
   const m = props.mission
-  let out: Segment[] = [{ kind: 'text', text: normalizeDifficulties(m.description) }]
+  let out: Segment[] = [{ kind: 'text', text: missionText(m.description) }]
   out = inlineLink(
     out,
     m.targetPlayer?.name,

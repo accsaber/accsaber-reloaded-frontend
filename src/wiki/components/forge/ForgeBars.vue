@@ -2,12 +2,13 @@
 import { computed } from 'vue'
 
 const props = defineProps<{
-  values: number[]
+  values: (number | null)[]
   highlightIndex: number
   caption: string
   decimals?: number
   markerValue?: number | null
   markerLabel?: string
+  lowerIsBetter?: boolean
 }>()
 
 const FULL_LABELS_MAX = 16
@@ -16,16 +17,19 @@ const BAR_MAX_PCT = 78
 const BAR_MIN_PCT = 12
 
 const range = computed(() => {
-  const pool = props.markerValue ? [...props.values, props.markerValue] : props.values
+  const values = props.values.filter((value) => value !== null)
+  const pool = props.markerValue ? [...values, props.markerValue] : values
   const lo = Math.min(...pool)
   const hi = Math.max(...pool)
   return { lo, span: Math.max(hi - lo, 0) }
 })
 
-const heightPct = (value: number) => {
+const heightPct = (value: number | null) => {
+  if (value === null) return 0
   const { lo, span } = range.value
   if (span === 0) return (BAR_MIN_PCT + BAR_MAX_PCT) / 2
-  return BAR_MIN_PCT + ((value - lo) / span) * (BAR_MAX_PCT - BAR_MIN_PCT)
+  const share = (value - lo) / span
+  return BAR_MIN_PCT + (props.lowerIsBetter ? 1 - share : share) * (BAR_MAX_PCT - BAR_MIN_PCT)
 }
 
 const dense = computed(() => props.values.length > FULL_LABELS_MAX)
@@ -47,7 +51,7 @@ const showLabel = (index: number) => {
           :class="{ 'bars__value--highlight': index === highlightIndex }"
           :style="{ bottom: `${heightPct(value)}%` }"
         >
-          {{ value.toFixed(decimals ?? 0) }}
+          {{ value?.toFixed(decimals ?? 0) ?? '-' }}
         </span>
         <span
           class="bars__bar"

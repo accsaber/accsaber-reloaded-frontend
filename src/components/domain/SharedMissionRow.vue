@@ -2,6 +2,7 @@
 import ProgressBar from '@/components/common/ProgressBar.vue'
 import MissionRewards from '@/components/domain/MissionRewards.vue'
 import type { MissionResponse } from '@/types/api/missions'
+import { DAY_MS } from '@/utils/constants'
 import { formatUnlockDate } from '@/utils/events'
 import {
   formatMissionValue,
@@ -22,7 +23,7 @@ const emit = defineEmits<{
   contributors: []
 }>()
 
-const URGENT_MS = 24 * 60 * 60 * 1000
+const URGENT_MS = DAY_MS
 
 const target = computed(() => props.mission.targetValue ?? 0)
 const progress = computed(() => props.mission.progressValue ?? 0)

@@ -26,6 +26,7 @@ import type {
 } from '@/types/api/clans'
 import type { PlayerRef } from '@/types/api/common'
 import type { Rule } from '@/types/display'
+import { DAY_MS } from '@/utils/constants'
 import { formatDuration, formatRelativeDate } from '@/utils/formatters'
 import { hueOf, parseHex } from '@/utils/color'
 
@@ -200,7 +201,6 @@ export function warResultFor(war: ClanWarResponse, clanId: string): string {
   return CLAN_WAR_OUTCOME_LABEL[outcome]
 }
 
-const DAY_MS = 86400000
 const WAR_MAX_MS = 28 * DAY_MS
 
 export interface WarClock {

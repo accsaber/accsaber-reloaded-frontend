@@ -1,6 +1,7 @@
 import type { EventMissionProgressResponse, EventResponse, EventState } from '@/types/api/events'
 import type { ItemResponse } from '@/types/api/items'
 import type { MissionResponse, MissionType } from '@/types/api/missions'
+import { DAY_MS } from '@/utils/constants'
 import { formatDuration } from '@/utils/formatters'
 
 export interface EventMissionView {
@@ -109,7 +110,7 @@ export function missionLockState(view: EventMissionView, ctx: MissionLockContext
 
 export type EventStatus = 'live' | 'ending-soon' | 'upcoming' | 'past'
 
-const ENDING_SOON_MS = 24 * 60 * 60 * 1000
+const ENDING_SOON_MS = DAY_MS
 
 export const EVENT_STATUS_LABEL: Record<EventStatus, string> = {
   live: 'Live',

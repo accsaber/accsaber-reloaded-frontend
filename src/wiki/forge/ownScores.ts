@@ -1,17 +1,18 @@
 import type { MissionBand } from '@/types/api/missions'
 import type { ScoreResponse } from '@/types/api/users'
-import { formatAccuracy, formatOrdinal } from '@/utils/formatters'
+import type { SupersedesReason } from '@/types/enums'
+import { latestVersions } from '@/utils/attempts'
+import { daysSince, formatAccuracy, formatDays, formatOrdinal } from '@/utils/formatters'
 import {
   accuracyBeforeGain,
   activeCycles,
   comebackBand,
-  daysSince,
   MIN_CYCLES_BACK,
   reachedIndex,
   WEEKS_BACK,
 } from '@/wiki/missionSim'
 import { attempts, pbsPace } from './counts'
-import { askedBars, bandRoll, fmtAp, ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
+import { bandRoll, fmtAp, ownScores, pickOne, stop, type ForgeDraft, type ForgeRun } from './stages'
 import { WEEK_DAYS, type OwnScore } from './sources'
 
 const BEST_SCORES = 100
@@ -41,13 +42,13 @@ export async function stalePb(run: ForgeRun): Promise<ForgeDraft> {
   run.stages.push({
     label: 'Old PBs',
     title: 'Look at your old PBs',
-    note: `From your best ${best.length} PBs in ${category.categoryName} we take the ${oldest.length} oldest, and the newest of those decides how old they have to be (never under ${minDays} days). For you it's ${days}+ days. On ${band} you need your ${formatOrdinal(anchor + 1)} best one that old, ${fmtAp(threshold)}.`,
+    note: `From your best ${best.length} PBs in ${category.categoryName} we take the ${oldest.length} oldest, and the newest of those decides how old they have to be (never under ${minDays} days). For you it's ${formatDays(days)}. On ${band} you need your ${formatOrdinal(anchor + 1)} best one that old, ${fmtAp(threshold)}.`,
     visual: {
       kind: 'bars',
       props: {
         values: stale.map((score) => Math.floor(score.ap)).slice(0, Math.max(BARS, anchor + 1)),
         highlightIndex: anchor,
-        caption: `your PBs that are ${days}+ days old, best first`,
+        caption: `your PBs that are ${formatDays(days)}+ old, best first`,
       },
     },
   })
@@ -99,21 +100,72 @@ const SPOTS = [
   ...Array.from({ length: 16 }, (_, i) => 125 + i * 25),
 ]
 
+const MAX_HISTORIES = 150
+const NOT_A_PB = new Set<SupersedesReason | null>(['Worse score', 'Partial attempt', 'Campaign attempt'])
+
+interface RankedPlay {
+  date: string
+  rank?: number
+  previousRank?: number
+}
+
+const isNewTop = (spot: number) => ({ rank = Infinity, previousRank = Infinity }: RankedPlay) =>
+  rank <= spot && previousRank > spot
+
+function rankedPbs(history: ScoreResponse[], currentRank: number): RankedPlay[] {
+  return latestVersions(history.filter((score) => !NOT_A_PB.has(score.supersedesReason))).map((pb, i, pbs) => ({
+    date: pb.timeSet,
+    rank: Math.max(pb.rankWhenSet, currentRank),
+    previousRank: pbs[i - 1]?.rank,
+  }))
+}
+
+async function rankedPlays(run: ForgeRun): Promise<{ plays: RankedPlay[]; estimate: boolean }> {
+  const [played, scores] = await Promise.all([attempts(run), ownScores(run)])
+  const recent = scores.filter((score) => daysSince(score.timeSet) < WEEKS_BACK * WEEK_DAYS)
+  const improved = recent.filter((score) => score.supersedesReason)
+  const estimate = improved.length > MAX_HISTORIES
+  const histories = await Promise.all(recent.map((score) =>
+    estimate || !score.supersedesReason ? [score] : run.sources.scoreHistory(run.profile.userId, score.mapDifficultyId)))
+  return {
+    plays: [
+      ...played,
+      ...histories.flat().map(({ timeSet }) => ({ date: timeSet })),
+      ...histories.flatMap((history, i) => rankedPbs(history, recent[i].rank)),
+    ],
+    estimate,
+  }
+}
+
 export async function newTopPlay(run: ForgeRun): Promise<ForgeDraft> {
   const { band, category } = run
-  const weeks = activeCycles(await attempts(run), ({ date }) => date, WEEK_DAYS, WEEKS_BACK)
+  const { plays, estimate } = await rankedPlays(run)
+  const weeks = activeCycles(plays, ({ date }) => date, WEEK_DAYS, WEEKS_BACK)
   if (weeks.length < MIN_CYCLES_BACK) stop('few-active-weeks')
-  const index = reachedIndex(NEW_TOPS_SHARE[band], weeks.length)
-  const newTopsPerWeek = (spot: number) =>
-    weeks.map((week) => week.filter(({ score }) => score && score.rankWhenSet <= spot).length).sort((a, b) => b - a)
-  const rank = SPOTS.find((spot) => newTopsPerWeek(spot)[index]) ?? stop('no-usual-spot')
-  const perWeek = newTopsPerWeek(rank)
-  const count = perWeek[index]
+  const share = NEW_TOPS_SHARE[band]
+  const index = reachedIndex(share, weeks.length)
+  const usualNewTops = (spot: number) =>
+    weeks.map((week) => week.filter(isNewTop(spot)).length).sort((a, b) => b - a)[index]
+  const rank = SPOTS.find(usualNewTops) ?? stop('no-usual-spot')
+  const count = usualNewTops(rank)
+  const bestSpots = weeks
+    .map((week) => SPOTS.find((spot) => week.some(isNewTop(spot))) ?? null)
+    .sort((a, b) => (a ?? Number.MAX_VALUE) - (b ?? Number.MAX_VALUE))
+  const highlighted = bestSpots[index]
+  const alreadyIn = highlighted === rank ? '' : ` On some of those weeks you were already in the top ${highlighted}, so it goes for the next spot you'd reach.`
   run.stages.push({
     label: 'Spots',
     title: 'Look at your spots on maps',
-    note: `Where your new PBs got on the leaderboards each week, from the last ${WEEKS_BACK} (you played ${category.categoryName} in ${weeks.length} of them). On ${band} you get the best spot you'd reach in ${Math.round(NEW_TOPS_SHARE[band] * 100)}% of those weeks, a top ${rank}. This is an estimate, here we can't see if you were already in that top ${rank} before.`,
-    visual: askedBars(perWeek, index, count, `new top ${rank} PBs on each week, best first`),
+    note: `The best new spot you got each week, from the last ${WEEKS_BACK} (you played ${category.categoryName} in ${weeks.length} of them). If you dropped since then we use the spot you have now. On ${band} you get the spot you'd reach in ${Math.round(share * 100)}% of your weeks, a top ${rank}${count > 1 ? ` on ${count} maps` : ''}.${alreadyIn}${estimate ? ` This is an estimate, here we can't see if you were already in that top ${rank} before.` : ''}`,
+    visual: {
+      kind: 'bars',
+      props: {
+        values: bestSpots,
+        highlightIndex: index,
+        lowerIsBetter: true,
+        caption: 'best new spot on each week you played, best first',
+      },
+    },
   })
   return { values: { rank: String(rank), count: String(count) }, mission: { targetValue: count } }
 }

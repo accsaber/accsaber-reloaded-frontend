@@ -102,6 +102,7 @@ export type SupersedesReason =
   | 'Score improved'
   | 'Worse score'
   | 'Partial attempt'
+  | 'Campaign attempt'
   | 'Complexity reweight'
   | 'XP curve update'
   | 'Statistics recalculated'

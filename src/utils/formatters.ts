@@ -1,21 +1,20 @@
 import type { SortDirection } from '@/types/display'
+import { DAY_MS, HOUR_MS } from '@/utils/constants'
+
+const UNIT_MS = { y: 365 * DAY_MS, mo: 30 * DAY_MS, d: DAY_MS, h: HOUR_MS, m: 60_000, s: 1000 }
+
+function splitTime(ms: number, units: (keyof typeof UNIT_MS)[]) {
+  let left = Math.max(0, ms)
+  return units.map((unit) => {
+    const value = Math.floor(left / UNIT_MS[unit])
+    left -= value * UNIT_MS[unit]
+    return { value, text: `${value}${unit}` }
+  })
+}
 
 export function formatRelativeDate(dateString: string, now = Date.now()): string {
-  const then = new Date(dateString).getTime()
-  const diffMs = now - then
-  const seconds = Math.floor(diffMs / 1000)
-  const minutes = Math.floor(seconds / 60)
-  const hours = Math.floor(minutes / 60)
-  const days = Math.floor(hours / 24)
-  const months = Math.floor(days / 30)
-  const years = Math.floor(days / 365)
-
-  if (years > 0) return `${years}y ago`
-  if (months > 0) return `${months}mo ago`
-  if (days > 0) return `${days}d ago`
-  if (hours > 0) return `${hours}h ago`
-  if (minutes > 0) return `${minutes}m ago`
-  return 'just now'
+  const largest = splitTime(now - new Date(dateString).getTime(), ['y', 'mo', 'd', 'h', 'm']).find(({ value }) => value)
+  return largest ? `${largest.text} ago` : 'just now'
 }
 
 export function formatFullDate(dateString: string): string {
@@ -26,9 +25,12 @@ export function formatFullDate(dateString: string): string {
   })
 }
 
-export function isRecentDate(dateString: string, withinDays = 7): boolean {
-  const days = (Date.now() - new Date(dateString).getTime()) / 86400000
-  return days < withinDays
+export function daysSince(date: string): number {
+  return Math.floor((Date.now() - Date.parse(date)) / DAY_MS)
+}
+
+export function isRecentDate(date: string): boolean {
+  return daysSince(date) < 7
 }
 
 export function digitsOnly(value: string | number): string {
@@ -133,14 +135,16 @@ export function formatFullDateTime(at: string): string {
 
 export function formatDuration(ms: number, opts: { seconds?: boolean; zero?: string } = {}): string {
   if (ms <= 0 && opts.zero) return opts.zero
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const days = Math.floor(total / 86400)
-  const hours = Math.floor((total % 86400) / 3600)
-  const minutes = Math.floor((total % 3600) / 60)
-  if (days > 0) return `${days}d ${hours}h`
-  if (hours > 0) return `${hours}h ${minutes}m`
-  if (!opts.seconds) return `${minutes}m`
-  return minutes > 0 ? `${minutes}m ${total % 60}s` : `${total % 60}s`
+  const parts = splitTime(ms, opts.seconds ? ['d', 'h', 'm', 's'] : ['d', 'h', 'm'])
+  const largest = parts.findIndex(({ value }) => value)
+  return parts.slice(largest).slice(0, 2).map(({ text }) => text).join(' ')
+}
+
+export function formatDays(days: number): string {
+  return splitTime(days * DAY_MS, ['y', 'mo', 'd'])
+    .filter(({ value }) => value)
+    .map(({ text }) => text)
+    .join(' ')
 }
 
 export function formatSortGlyph(direction: SortDirection | null): string {

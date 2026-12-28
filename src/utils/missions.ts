@@ -1,4 +1,5 @@
 import type { MissionBand, MissionPool, MissionResponse, MissionType } from '@/types/api/missions'
+import { formatDays } from '@/utils/formatters'
 import { formatDifficulty } from '@/utils/mappers'
 
 export const BAND_LABEL: Record<MissionBand, string> = {
@@ -82,8 +83,8 @@ export function memberRowsByParent(rows: MissionResponse[]): Map<string, Mission
 
 const DIFFICULTY_TOKENS = ['EXPERT_PLUS', 'EXPERT', 'HARD', 'NORMAL', 'EASY'] as const
 
-export function normalizeDifficulties(text: string): string {
-  let out = text
+export function missionText(description: string): string {
+  let out = description.replace(/\b(\d+)\+ days\b/, (_, days: string) => `${formatDays(Number(days))}+`)
   for (const token of DIFFICULTY_TOKENS) {
     out = out.replace(new RegExp(`\\b${token}\\b`, 'g'), formatDifficulty(token))
   }

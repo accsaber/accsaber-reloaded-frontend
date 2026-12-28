@@ -7,6 +7,7 @@ import {
 import { login as apiLogin, refreshToken as apiRefresh, logout as apiLogout } from '@/api/staff-auth'
 import type { AuthMeResponse, OAuthProvider } from '@/types/api/player-auth'
 import type { StaffRole } from '@/types/enums'
+import { DAY_MS } from '@/utils/constants'
 import {
   clearPlayerSession,
   migrateLegacyPlayerSession,
@@ -28,7 +29,7 @@ const ROLE_HIERARCHY: Record<StaffRole, number> = {
   MODERATOR: 1,
 }
 
-const PROACTIVE_REFRESH_MS = 24 * 60 * 60 * 1000
+const PROACTIVE_REFRESH_MS = DAY_MS
 
 const LEGACY_LS_USER_ID = 'userId'
 
