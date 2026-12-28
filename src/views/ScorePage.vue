@@ -133,7 +133,7 @@ watch(map, () => {
       </MapHero>
 
       <div class="score-page__body">
-        <AttemptList class="score-page__attempts" v-model:filters="filters" v-model:range="accuracyRange" :attempts="attempts"
+        <AttemptList class="sticky-list" v-model:filters="filters" v-model:range="accuracyRange" :attempts="attempts"
           :shown="filteredAttempts" :selected="selected" :loading="loading" :refreshing="filtering" :error="attemptsError ?? filterError" @select="select" @preview="previewedAttempt = $event" />
 
         <div class="score-page__attempt">
@@ -203,13 +203,6 @@ watch(map, () => {
   gap: var(--space-md);
 }
 
-.score-page__attempts {
-  --room: calc(var(--navbar-height) + var(--space-md));
-  position: sticky;
-  top: var(--room);
-  max-height: calc(100vh - var(--room) - var(--space-md));
-}
-
 .score-page__attempt,
 .score-page__cuts {
   display: grid;
@@ -228,11 +221,6 @@ watch(map, () => {
 @media (max-width: 1100px) {
   .score-page__body {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .score-page__attempts {
-    position: static;
-    max-height: 280px;
   }
 }
 

@@ -58,17 +58,18 @@ const settledLabel = computed(() => {
         {{ ` ${itemName}` }}
       </span>
 
-      <div class="market-card__row market-card__price">
-        <span class="market-card__amount">
-          <span class="caption">{{ price.label }}</span>
-          <EssenceAmount v-if="price.amount != null" :amount="price.amount" class="market-card__price-value" />
-        </span>
+      <div class="market-card__row">
+        <span class="caption">{{ price.label }}</span>
         <span v-if="!active" class="caption market-card__side">{{ settledLabel }}</span>
         <span v-else-if="auction && listing.bidCount > 0" class="caption market-card__side">
           {{ listing.bidCount }} {{ listing.bidCount === 1 ? 'bid' : 'bids' }}
           <template v-if="listing.endsAt"> · <ListingCountdown :ends-at="listing.endsAt" /></template>
         </span>
         <ListingCountdown v-else-if="listing.endsAt" class="market-card__side" :ends-at="listing.endsAt" />
+      </div>
+
+      <div class="market-card__row">
+        <EssenceAmount v-if="price.amount != null" :amount="price.amount" class="market-card__price" />
       </div>
 
       <div class="market-card__row">
@@ -175,19 +176,11 @@ const settledLabel = computed(() => {
   white-space: nowrap;
 }
 
+.market-card__row:last-child {
+  height: 32px;
+}
+
 .market-card__price {
-  align-items: baseline;
-}
-
-.market-card__amount {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-sm);
-  min-width: 0;
-  overflow: hidden;
-}
-
-.market-card__price-value {
   font-size: 1.125rem;
 }
 

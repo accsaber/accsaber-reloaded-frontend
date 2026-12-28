@@ -27,6 +27,14 @@ export function formatChartDuration(seconds: number | null | undefined): string 
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
+export function formatSongTime(seconds: number | null | undefined): string {
+  return formatChartDuration(seconds) ?? '0:00'
+}
+
+export function formatSection([from, to]: [from: number, to: number]): string {
+  return `${formatSongTime(from)} to ${formatSongTime(to)}`
+}
+
 export function buildChartStats(source: MapChartStatsSource | null | undefined): ChartStat[] {
   const meta = source?.metadata
   const entries: Array<[string, string, string | null]> = [

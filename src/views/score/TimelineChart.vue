@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { chartAnimationDuration, readChartTheme, useLineChart } from '@/composables/useLineChart'
 import { useThemeStore } from '@/stores/theme'
+import { formatSongTime } from '@/utils/chartMetadata'
 import { clamp } from '@/utils/math'
 import { cssToken } from '@/utils/themeTokens'
 import type { Chart, ChartConfiguration, LineElement } from 'chart.js'
 import { ref, watch } from 'vue'
 import type { Section } from './cuts'
-import { AXIS_END, AXIS_WIDTH, formatSongTime, type MarkKey, type TimelineLine, type TimelineMark, type TimelinePoint } from './timeline'
+import { AXIS_END, AXIS_WIDTH, type MarkKey, type TimelineLine, type TimelineMark, type TimelinePoint } from './timeline'
 
 const props = defineProps<{
   lines: TimelineLine[]

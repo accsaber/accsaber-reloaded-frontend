@@ -6,6 +6,7 @@ import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import { PHONE_MEDIA_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import type { PlayDetailResponse, PlayNote } from '@/types/api/plays'
 import { attemptAccuracy, attemptLabel, type Attempt } from '@/utils/attempts'
+import { formatSection, formatSongTime } from '@/utils/chartMetadata'
 import { formatAccuracy, formatCount, formatFixed, formatFullDateTime, formatSigned } from '@/utils/formatters'
 import { computed, ref, watch } from 'vue'
 import AttemptChart, { type AttemptMetric } from './AttemptChart.vue'
@@ -13,7 +14,7 @@ import { averageOf, HAND_TOKENS, inSection, scoreNotes, scoredAccuracy, type Sec
 import NoteLanes from './NoteLanes.vue'
 import SectionBrush from './SectionBrush.vue'
 import TimelineChart from './TimelineChart.vue'
-import { formatSection, formatSongTime, marksOf, type TimelineLine } from './timeline'
+import { marksOf, type TimelineLine } from './timeline'
 
 export type ScoreTab = 'song' | 'versus' | AttemptMetric
 

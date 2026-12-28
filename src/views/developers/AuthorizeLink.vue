@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import BaseSelect from '@/components/common/BaseSelect.vue'
+import CopyField from '@/components/common/CopyField.vue'
 import type { GrantScope } from '@/types/api/applications'
 import { GRANT_SCOPE_LABELS } from '@/utils/applications'
 import { computed, ref, watch } from 'vue'
 import CodeChecks from '@/components/domain/CodeChecks.vue'
-import CopyField from './CopyField.vue'
 
 const SCOPES = Object.keys(GRANT_SCOPE_LABELS).map((value) => ({ value }))
 

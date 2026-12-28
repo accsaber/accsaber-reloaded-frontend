@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import BaseButton from '@/components/common/BaseButton.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
+import CopyField from '@/components/common/CopyField.vue'
 import { onUnmounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
-import CopyField from './CopyField.vue'
 
 const props = defineProps<{ secret: string | null }>()
 

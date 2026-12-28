@@ -92,3 +92,48 @@ export interface PlayDetailResponse {
   cuts: PlayCutCount[]
   timeline?: PlayTimeline
 }
+
+export interface PlayPeers {
+  accuracy: number
+  players: number
+  beaten: number
+}
+
+export interface PlayClip {
+  note: number
+  from: number
+  to: number
+}
+
+export interface PlayFinding {
+  id: string
+  kind: 'problem' | 'praise'
+  tip: string
+  hand?: number
+  text: string
+  try?: string
+  cost: number
+  accuracy?: number
+  peers?: PlayPeers
+  notes: number[]
+  worst?: PlayClip[]
+  best?: PlayClip
+}
+
+export interface PlaySection {
+  from: number
+  to: number
+  firstNote: number
+  lastNote: number
+  accuracy?: number
+  missed: number
+  difficulty?: number
+  peers?: PlayPeers
+  findings: string[]
+}
+
+export interface PlayCoachingResponse {
+  top: string[]
+  sections: PlaySection[]
+  findings: PlayFinding[]
+}

@@ -2,7 +2,7 @@ import type { PublicMapDifficultyResponse } from '@/types/api/maps'
 import type { MissionBand } from '@/types/api/missions'
 import type { PlayNote, PlayResponse } from '@/types/api/plays'
 import { mergeAttempts } from '@/utils/attempts'
-import { formatChartDuration } from '@/utils/chartMetadata'
+import { formatSongTime } from '@/utils/chartMetadata'
 import { BEST_CUT, cutPoints } from '@/utils/cuts'
 import { formatAccuracy } from '@/utils/formatters'
 import { clamp } from '@/utils/math'
@@ -82,10 +82,9 @@ export async function minCut(run: ForgeRun): Promise<ForgeDraft> {
     note: `Your lowest cuts on ${part}. On easy you can't go under the lowest one, on medium the 2nd lowest, hard the 3rd and extreme the 4th (always from ${LOWEST_CUT} to ${HIGHEST_CUT}).${others}`,
     visual: askedBars(cuts.slice(0, OPENING_NOTES), index, cut, `your lowest cuts on ${part}`),
   })
-  const timeAt = (note: PlayNote) => formatChartDuration(note.time) ?? '0:00'
   return {
     map,
-    values: { cut: String(cut), notes: String(to - from), from: timeAt(notes[from]), to: timeAt(notes[to - 1]) },
+    values: { cut: String(cut), notes: String(to - from), from: formatSongTime(notes[from].time), to: formatSongTime(notes[to - 1].time) },
   }
 }
 

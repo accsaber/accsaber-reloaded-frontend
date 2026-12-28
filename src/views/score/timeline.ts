@@ -1,8 +1,7 @@
 import type { PlayNote, PlayTimeline } from '@/types/api/plays'
 import { MISTAKES, type MistakeKey } from '@/utils/attempts'
-import { formatChartDuration } from '@/utils/chartMetadata'
 import { formatDuration } from '@/utils/formatters'
-import { HAND_TOKENS, HANDS, type Section } from './cuts'
+import { HAND_TOKENS, HANDS } from './cuts'
 
 export const AXIS_WIDTH = 56
 export const AXIS_END = 8
@@ -51,12 +50,4 @@ export function marksOf(notes: PlayNote[], timeline: PlayTimeline | undefined, w
     ...(timeline?.pauses ?? []).map(({ time, duration }) =>
       toMark('pauses', time, `paused for ${formatDuration(Math.ceil(duration) * 1000, { seconds: true })}`, whose)),
   ]
-}
-
-export function formatSongTime(seconds: number): string {
-  return formatChartDuration(seconds) ?? '0:00'
-}
-
-export function formatSection([from, to]: Section): string {
-  return `${formatSongTime(from)} to ${formatSongTime(to)}`
 }

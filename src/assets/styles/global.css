@@ -144,6 +144,20 @@ h1 {
   border-radius: var(--radius-card);
 }
 
+.sticky-list {
+  --room: calc(var(--navbar-height) + var(--space-md));
+  position: sticky;
+  top: var(--room);
+  max-height: calc(100vh - var(--room) - var(--space-md));
+}
+
+@media (max-width: 1100px) {
+  .sticky-list {
+    position: static;
+    max-height: 280px;
+  }
+}
+
 .hero-column {
   display: flex;
   flex-direction: column;
