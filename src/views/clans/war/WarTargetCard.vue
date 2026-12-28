@@ -3,6 +3,7 @@ import BaseButton from '@/components/common/BaseButton.vue'
 import HintTooltip from '@/components/common/HintTooltip.vue'
 import IconButton from '@/components/common/IconButton.vue'
 import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
+import BreakdownLines from '@/components/domain/BreakdownLines.vue'
 import MapRow from '@/components/domain/MapRow.vue'
 import type {
   ClanWarParticipantResponse,
@@ -14,7 +15,6 @@ import { formatStanding, warSideStyles, warTeamOf, type WarWipe } from '@/utils/
 import { formatAccuracy, formatDuration, formatSigned } from '@/utils/formatters'
 import { buildDifficultyRoute } from '@/utils/mapRoute'
 import { computed, defineAsyncComponent, ref } from 'vue'
-import StrikeLines from './StrikeLines.vue'
 import type { WarMapBoard } from './useWarMapBoards'
 import WarMapCalc from './WarMapCalc.vue'
 import { formatDamage, hitBreakdown, minChip, minHit, penaltyPercent, repeatShare, repeatTitle } from './warStrike'
@@ -125,7 +125,7 @@ const rows = computed(() => props.pool.map((entry) => ({ entry, plan: plan(entry
     </div>
     <Transition name="collapse">
       <div v-if="preview && howOpen" id="war-target-how" class="collapsible">
-        <div><StrikeLines class="target__lines" :lines="breakdown" /></div>
+        <div><BreakdownLines class="target__lines" :lines="breakdown" /></div>
       </div>
     </Transition>
 

@@ -27,7 +27,8 @@ const categoryStore = useCategoryStore()
             <SkeletonLoader width="min(200px, 100%)" height="12px" />
           </div>
         </div>
-        <SkeletonLoader :width="compact ? '80px' : '132px'" height="16px" />
+        <SkeletonLoader class="motd-row__amount" :class="{ 'motd-row__amount--compact': compact }"
+          width="var(--amount-width)" height="16px" />
       </div>
     </template>
     <template #default="{ item, swap }">
@@ -54,9 +55,23 @@ const categoryStore = useCategoryStore()
   gap: var(--space-md);
 }
 
+.motd-row__amount {
+  --amount-width: 200px;
+}
+
 .motd-row__lines {
   display: grid;
   flex: 1;
   gap: var(--space-xs);
+}
+
+@media (max-width: 767px) {
+  .motd-row__amount {
+    --amount-width: 132px;
+  }
+}
+
+.motd-row__amount--compact {
+  --amount-width: 80px;
 }
 </style>

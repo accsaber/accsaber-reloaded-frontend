@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import AccuracySlider from '@/components/common/AccuracySlider.vue'
 import HintTooltip from '@/components/common/HintTooltip.vue'
+import BreakdownLines from '@/components/domain/BreakdownLines.vue'
 import type { ClanWarStrikePreviewResponse, ClanWarStrikeRulesResponse } from '@/types/api/clans'
 import { formatAccuracy } from '@/utils/formatters'
 import { computed, ref } from 'vue'
-import StrikeLines from './StrikeLines.vue'
 import { mapOutcome, type StrikeKind } from './warStrike'
 
 const props = defineProps<{
@@ -46,7 +46,7 @@ const outcome = computed(() =>
         <AccuracySlider v-model="accuracy" />
         <div class="calc__result">
           <span class="calc__kind" :class="`calc__kind--${outcome.kind}`">{{ KIND_LABEL[outcome.kind] }}</span>
-          <StrikeLines v-if="outcome.lines.length" :lines="outcome.lines" />
+          <BreakdownLines v-if="outcome.lines.length" :lines="outcome.lines" />
         </div>
       </div>
     </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import HintTooltip from '@/components/common/HintTooltip.vue'
-import StrikeLines from './StrikeLines.vue'
+import BreakdownLines from '@/components/domain/BreakdownLines.vue'
 import { formatDamage, type StrikeOutcome } from './warStrike'
 
 defineProps<{
@@ -12,7 +12,7 @@ defineProps<{
   <span class="strike-status" :class="`strike-status--${outcome.kind}`">
     {{ outcome.kind === 'damage' ? 'Hits' : 'Chips' }} {{ formatDamage(outcome.damage) }}
     <HintTooltip text="Damage breakdown" label="this damage" :width="320">
-      <StrikeLines :lines="outcome.lines" />
+      <BreakdownLines :lines="outcome.lines" />
     </HintTooltip>
   </span>
 </template>

@@ -1,19 +1,13 @@
+import type { BreakdownLine } from '@/components/domain/BreakdownLines.vue'
 import type { ClanWarStrikePreviewResponse, ClanWarStrikeRulesResponse } from '@/types/api/clans'
 import { formatStanding } from '@/utils/clans'
 import { formatAccuracy, formatFixed } from '@/utils/formatters'
 
 export type StrikeKind = 'damage' | 'chip' | 'none'
 
-export interface StrikeLine {
-  label: string
-  value: string
-  detail?: string
-  muted?: boolean
-}
-
 interface StrikeBreakdown {
   damage: number
-  lines: StrikeLine[]
+  lines: BreakdownLine[]
 }
 
 export interface StrikeOutcome extends StrikeBreakdown {
@@ -27,7 +21,7 @@ export function formatDamage(value: number): string {
 
 const formatRate = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 3 })
 
-function factor(label: string, value: number, detail: string): StrikeLine {
+function factor(label: string, value: number, detail: string): BreakdownLine {
   const shown = formatFixed(value, 2)
   return { label, value: `x${shown}`, detail, muted: shown === formatFixed(1, 2) }
 }
@@ -101,7 +95,7 @@ function skillRatio(preview: ClanWarStrikePreviewResponse): number {
   return Math.min(1, Math.max(1, preview.attackerSkill) / Math.max(1, preview.victimSkill))
 }
 
-function streakLines(rules: ClanWarStrikeRulesResponse, preview: ClanWarStrikePreviewResponse): StrikeLine[] {
+function streakLines(rules: ClanWarStrikeRulesResponse, preview: ClanWarStrikePreviewResponse): BreakdownLine[] {
   const base = { label: 'Base damage', value: formatDamage(rules.baseDamage) }
   const rates = [
     `x${formatRate(rules.escalation)} per map hit (${preview.hitsThisCycle})`,
@@ -110,11 +104,11 @@ function streakLines(rules: ClanWarStrikeRulesResponse, preview: ClanWarStrikePr
   return [base, factor('Streak', streakFactor(rules, preview), `since their guard came back: ${rates.join(', ')}`)]
 }
 
-function lastStandLines(preview: ClanWarStrikePreviewResponse): StrikeLine[] {
+function lastStandLines(preview: ClanWarStrikePreviewResponse): BreakdownLine[] {
   return preview.lastStand < 1 ? [factor('Last stand', preview.lastStand, 'few of their team are still unbroken')] : []
 }
 
-function noScoreLines(rules: ClanWarStrikeRulesResponse, preview: ClanWarStrikePreviewResponse): StrikeLine[] {
+function noScoreLines(rules: ClanWarStrikeRulesResponse, preview: ClanWarStrikePreviewResponse): BreakdownLine[] {
   return [
     { label: 'Base damage', value: formatDamage(rules.baseDamage), detail: "they haven't played this map" },
     ...penaltyLines(preview),
@@ -122,12 +116,12 @@ function noScoreLines(rules: ClanWarStrikeRulesResponse, preview: ClanWarStrikeP
   ]
 }
 
-function penaltyLines(preview: ClanWarStrikePreviewResponse): StrikeLine[] {
+function penaltyLines(preview: ClanWarStrikePreviewResponse): BreakdownLine[] {
   const penalty = preview.onMap?.mapPenalty ?? 1
   return penalty < 1 ? [factor('Broken here before', penalty, 'this map broke them before')] : []
 }
 
-function hitLines(rules: ClanWarStrikeRulesResponse, preview: ClanWarStrikePreviewResponse): StrikeLine[] {
+function hitLines(rules: ClanWarStrikeRulesResponse, preview: ClanWarStrikePreviewResponse): BreakdownLine[] {
   const repeat = preview.onMap?.repeatMap
     ? [{ label: 'Repeat map', value: 'reduced streak', detail: repeatTitle(rules) }]
     : []
@@ -140,15 +134,15 @@ function hitLines(rules: ClanWarStrikeRulesResponse, preview: ClanWarStrikePrevi
   ]
 }
 
-function finish(lines: StrikeLine[], damage: number, guard: number, suffix = ''): StrikeBreakdown {
+function finish(lines: BreakdownLine[], damage: number, guard: number, suffix = ''): StrikeBreakdown {
   const capped = Math.min(damage, guard)
-  const cap: StrikeLine[] = damage > guard
+  const cap: BreakdownLine[] = damage > guard
     ? [{ label: 'Guard cap', value: formatDamage(guard), detail: 'a hit never takes more than the guard they have left' }]
     : []
-  return { damage: capped, lines: [...lines, ...cap, { label: '=', value: `${formatDamage(capped)}${suffix}` }] }
+  return { damage: capped, lines: [...lines, ...cap, { label: '=', value: `${formatDamage(capped)}${suffix}`, total: true }] }
 }
 
-function breakLine(preview: ClanWarStrikePreviewResponse): StrikeLine {
+function breakLine(preview: ClanWarStrikePreviewResponse): BreakdownLine {
   const taken = formatStanding(preview.standingTaken)
   const gained = formatStanding(preview.standingGained)
   return taken === gained
@@ -161,7 +155,7 @@ export function hitBreakdown(
   preview: ClanWarStrikePreviewResponse,
   guard: number,
   bounty: number,
-): StrikeLine[] {
+): BreakdownLine[] {
   const hits = `${preview.hitsToBreak} ${preview.hitsToBreak === 1 ? 'hit' : 'hits'} to break`
   const lines = isNoScore(preview) ? noScoreLines(rules, preview) : hitLines(rules, preview)
   const change = formatBounty(bounty)
