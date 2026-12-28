@@ -137,6 +137,42 @@ onMounted(resolveProfile)
       (PC).
     </p>
 
+    <WikiHeading id="what-counts">What Counts</WikiHeading>
+    <p>
+      Missions and milestones always use the same few words, and completing a map isn't the same as
+      passing it.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>If it says</th>
+          <th>It means</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>PB</td>
+          <td>A new best on the map, your first score there counts too</td>
+        </tr>
+        <tr>
+          <td>Complete</td>
+          <td>You got to the end, with No Fail or not</td>
+        </tr>
+        <tr>
+          <td>Pass</td>
+          <td>You got to the end without No Fail</td>
+        </tr>
+        <tr>
+          <td>Partial attempt</td>
+          <td>You left at 75% of the map or later</td>
+        </tr>
+        <tr>
+          <td>Any attempt</td>
+          <td>Any play on the map, restarts and quits too</td>
+        </tr>
+      </tbody>
+    </table>
+
     <WikiHeading id="map-of-the-day">Map of the Day</WikiHeading>
     <p>
       One ranked map every day, the same one for everyone, and the categories take turns. Pass the
@@ -175,10 +211,10 @@ onMounted(resolveProfile)
       something way out of reach.
     </p>
     <p>
-      The band can change too. If you already have a score on the map, AP and accuracy missions look
+      The band can change too. If you already have a PB on the map, AP and accuracy missions look
       at how good it is for you: one of your top plays brings the band closer to extreme and a map
-      you barely tried brings it down. PB missions on a map you've never played are always easy, any
-      score is a PB there.
+      you barely tried brings it down. PB missions on a map you've never played are always easy,
+      completing it is already a PB.
     </p>
 
     <WikiHeading id="snipes">Snipes</WikiHeading>

@@ -37,7 +37,7 @@ const MISSION_UNIT: Partial<Record<MissionType, string>> = {
   STREAK_SUM_N: '115s',
   SNIPE_RIVAL_ANY_MAP: 'snipes',
   CAMPAIGN_COMPLETE_N: 'campaigns',
-  STALE_PB_N: 'scores',
+  STALE_PB_N: 'maps',
   NO_PAUSE_N: 'maps',
   SNIPE_PLAYER_N_MAPS: 'maps',
   NEW_TOP_PLAY_N: 'maps',

@@ -10,7 +10,7 @@ const RECORDED_DAYS = 14
 const CUT_SAMPLE = 5
 const MIN_CUT_PLAYS = 3
 const MIN_XP_GOAL = 100
-export const LATEST_ONLY = ' The real one can be a bit higher, here we only see your latest score on each map.'
+export const LATEST_ONLY = ' The real one can be a bit higher, here we only see your current PB on each map.'
 
 const isWeekly = ({ template }: ForgeRun) => template.slot === 'weekly'
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
@@ -95,7 +95,7 @@ export async function xpGoal(run: ForgeRun): Promise<ForgeDraft> {
   run.stages.push({
     label: 'Your pace',
     title: 'Work out the XP goal',
-    note: `The XP you get from scores on a normal day (last ${window}) with the band on top, and never less than ${MIN_XP_GOAL}.${LATEST_ONLY}`,
+    note: `The XP your plays give you on a normal day (last ${window}) with the band on top, and never less than ${MIN_XP_GOAL}.${LATEST_ONLY}`,
     visual: {
       kind: 'figures',
       props: {
@@ -128,7 +128,7 @@ export async function playtime(run: ForgeRun): Promise<ForgeDraft> {
     run,
     cycles.map((cycle) => sum(cycle.map(({ play }) => play.finishedTime ?? 0)) / 60),
     'minutes',
-    ' Plays you quit count too and it gets rounded to 5 minutes.',
+    ' Any attempt counts and it gets rounded to 5 minutes.',
   )
   return countDraft(roundTo(5, minutes))
 }
@@ -143,15 +143,15 @@ export async function cuts115(run: ForgeRun): Promise<ForgeDraft> {
     .map(({ cuts }) => sum(cuts.filter((cut) => cut.points === BEST_CUT).map((cut) => cut.left + cut.right)))
     .sort((a, b) => a - b)
   const usual = perPlay[perPlay.length >> 1]
-  const plays = pacedCount(run, countPerCycle(run, dated(completed)), 'finished plays')
+  const plays = pacedCount(run, countPerCycle(run, dated(completed)), 'completed plays')
   const count = Math.max(10, roundTo(10, usual * plays))
   run.stages.push({
     label: '115s',
     title: 'Count your 115s',
-    note: `You hit around ${usual} 115s per play and we want ${amount(plays, 'plays')}, so ${count.toLocaleString()} after rounding. Here we only read your last ${CUT_SAMPLE} plays, the real one goes up to 20.`,
+    note: `You hit around ${usual} 115s per completed play and we want ${amount(plays, 'plays')}, so ${count.toLocaleString()} after rounding. Here we only read your last ${CUT_SAMPLE}, the real one goes up to 20.`,
     visual: {
       kind: 'bars',
-      props: { values: perPlay, highlightIndex: perPlay.length >> 1, caption: '115s in each of your last plays, lowest first' },
+      props: { values: perPlay, highlightIndex: perPlay.length >> 1, caption: '115s in each of your last completed plays, lowest first' },
     },
   })
   return countDraft(count)

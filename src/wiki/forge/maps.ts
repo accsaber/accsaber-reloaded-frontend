@@ -61,7 +61,7 @@ function targetSteps(
   }
   raise('Floor', `never under ${(SKILL_FLOOR_FRACTION[band] * 100).toFixed(1)}% of the starting point`, anchor * SKILL_FLOOR_FRACTION[band])
   if (pbAp) {
-    raise('Beat Your Own Play', `you already have ${fmtAp(pbAp)} here`, bandLiftedFloorAp(pbAp, complexity, band))
+    raise('Beat Your Own PB', `you already have ${fmtAp(pbAp)} here`, bandLiftedFloorAp(pbAp, complexity, band))
   }
   lower(
     'Cap From Your Best Play',
@@ -136,7 +136,7 @@ export async function accOrApOnMap(run: ForgeRun): Promise<ForgeDraft> {
       stages: [
         {
           label: 'Your play',
-          title: 'Check your own score',
+          title: 'Check your own PB',
           note: `You already have ${fmtAp(pb.ap)} on this map and next to your best plays that looks ${derived} to beat. The band is now 60% the one from before and 40% that.`,
           visual: bandRoll(blended, blended === run.band ? "so it doesn't change" : `instead of ${run.band}`),
         },
@@ -158,7 +158,7 @@ function pbBand(run: ForgeRun, pb: OwnScore | undefined): { band: MissionBand; s
       {
         label: 'Your play',
         title: 'First time on this map',
-        note: `Any score is a PB here, so giving you ${run.band} XP for it would be a bit much. It goes down to easy.`,
+        note: `Completing it is already a PB, so giving you ${run.band} XP for it would be a bit much. It goes down to easy.`,
         visual: bandRoll('easy', `instead of ${run.band}`),
       },
     ],
@@ -189,7 +189,7 @@ async function mostPlayedMap(run: ForgeRun): Promise<PublicMapDifficultyResponse
   run.stages.push({
     label: 'Map',
     title: 'Find the most played map',
-    note: `${most} new scores this week. Here we only check the last ${played.length} maps with activity, the real one checks the top 400 players on every ranked map so it could be a different one.`,
+    note: `${most} new PBs this week. Here we only check the last ${played.length} maps with activity, the real one checks the top 400 players on every ranked map so it could be a different one.`,
     visual: { kind: 'maps', props: { total: played.length, sample: played, picked: map } },
   })
   return map
@@ -201,7 +201,7 @@ async function leastPlayedMap(run: ForgeRun): Promise<PublicMapDifficultyRespons
   run.stages.push({
     label: 'Map',
     title: 'Find the least played map',
-    note: `The one that's gone the longest without a new score, since ${new Date(since).toLocaleDateString()}. New maps count from the day they got ranked. Here we check scores from anyone, the real one only checks the top 400 players so it could be a different one.`,
+    note: `The one that's gone the longest without a new PB, since ${new Date(since).toLocaleDateString()}. New maps count from the day they got ranked. Here we check PBs from anyone, the real one only checks the top 400 players so it could be a different one.`,
     visual: { kind: 'maps', props: { total: unplayed.length, sample: unplayed.map((entry) => entry.map), picked: map } },
   })
   return map

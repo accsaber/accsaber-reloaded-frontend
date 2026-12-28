@@ -117,7 +117,7 @@ async function streakWithoutWeeks(run: ForgeRun, active: number): Promise<number
   run.stages.push({
     label: 'Streaks',
     title: 'Read your streaks',
-    note: `We normally look at your streaks of each week, but you need scores in ${MIN_CYCLES_BACK} of the last ${WEEKS_BACK} and you have ${active}. So it's only 1 map. ${streakBasis(usual)} On ${band} it's ${Math.round(USUAL_SHARE[band] * 100)}% of that.`,
+    note: `We normally look at your streaks of each week, but you need plays in ${MIN_CYCLES_BACK} of the last ${WEEKS_BACK} and you have ${active}. So it's only 1 map. ${streakBasis(usual)} On ${band} it's ${Math.round(USUAL_SHARE[band] * 100)}% of that.`,
     visual: askedBars(usual.sample, usual.index, streak, 'your best streaks in this category'),
   })
   return streak
@@ -147,7 +147,7 @@ function streakFromWeeks(run: ForgeRun, weeks: number[], usual: number, count: n
     {
       label: 'Streaks',
       title: 'Read your streaks',
-      note: `Your ${longest} streak of each week you played, from the last ${WEEKS_BACK}. On ${band} you get one you'd reach in ${Math.round(WEEKS_SHARE[band] * 100)}% of those. This is an estimate, here we can't see scores you've already beaten unless the plugin saved them.`,
+      note: `Your ${longest} streak of each week you played, from the last ${WEEKS_BACK}. On ${band} you get one you'd reach in ${Math.round(WEEKS_SHARE[band] * 100)}% of those. This is an estimate, here we can't see PBs you've already beaten unless the plugin saved them.`,
       visual: askedBars(weeks, index, streak, `${longest} streak of each week, best first`),
     },
   )

@@ -52,8 +52,9 @@ const PLUGIN_ROWS: WikiCompareRow[] = [
       Alongside finished plays like BeatLeader and ScoreSaber, the AccSaber plugin reports every
       attempt including runs you failed, quit or restarted. Those attempts never change your
       leaderboard rank but they count for your play stats, and for your XP, missions and milestones
-      as long as you got through at least 75% of the map. The plugin (PC) also has campaigns in-game
-      where you can browse them, track your progress and play missions.
+      as long as you got through at least 75% of the map (115 and playtime missions take any
+      attempt). The plugin (PC) also has campaigns in-game where you can browse them, track your
+      progress and play missions.
     </p>
     <WikiCompareTable :columns="PLUGIN_COLUMNS" :rows="PLUGIN_ROWS" />
 

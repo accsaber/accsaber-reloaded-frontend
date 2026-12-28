@@ -109,8 +109,9 @@ const HISTORY_LABELS = [
       not.
     </p>
     <p>
-      XP, milestones and missions need at least 75% of the map. Anything you stopped before that
-      is only visible to you, and you can change it with Unfinished plays in your
+      XP, milestones and missions need at least 75% of the map (except 115s and playtime, any
+      attempt counts for those). Anything you stopped before that is only visible to you, and you can
+      change it with Unfinished plays in your
       <RouterLink to="/settings">settings</RouterLink>.
     </p>
 

@@ -15,6 +15,7 @@ import { askedBars, bandRoll, fmtAp, ownScores, pickOne, stop, type ForgeDraft, 
 import { WEEK_DAYS, type OwnScore } from './sources'
 
 const BEST_SCORES = 100
+const OLD_SCORES = 30
 const MIN_SCORES = 5
 const RECENT_PBS = 50
 const COMEBACK_DAYS = 365
@@ -29,21 +30,24 @@ const STALE_DEPTH: Record<MissionBand, number> = { easy: 0.8, medium: 0.6, hard:
 
 export async function stalePb(run: ForgeRun): Promise<ForgeDraft> {
   const { template, category, band } = run
-  const days = template.days as number
-  const stale = await bestOlderThan(run, days)
+  const minDays = template.days as number
+  const best = await bestOlderThan(run, 0)
+  const oldest = best.map((score) => daysSince(score.timeSet)).sort((a, b) => b - a).slice(0, OLD_SCORES)
+  const days = Math.max(minDays, ...oldest.slice(-1))
+  const stale = best.filter((score) => daysSince(score.timeSet) >= days)
   if (stale.length < MIN_SCORES) stop('few-old-scores')
   const anchor = Math.min(stale.length - 1, Math.round(stale.length * STALE_DEPTH[band]))
   const threshold = Math.floor(stale[anchor].ap)
   run.stages.push({
-    label: 'Old scores',
-    title: 'Look at your old scores',
-    note: `Your best ${stale.length} scores in ${category.categoryName} from over ${days} days ago. On ${band} you need your ${formatOrdinal(anchor + 1)} best one, ${fmtAp(threshold)}.`,
+    label: 'Old PBs',
+    title: 'Look at your old PBs',
+    note: `From your best ${best.length} PBs in ${category.categoryName} we take the ${oldest.length} oldest, and the newest of those decides how old they have to be (never under ${minDays} days). For you it's ${days}+ days. On ${band} you need your ${formatOrdinal(anchor + 1)} best one that old, ${fmtAp(threshold)}.`,
     visual: {
       kind: 'bars',
       props: {
         values: stale.map((score) => Math.floor(score.ap)).slice(0, Math.max(BARS, anchor + 1)),
         highlightIndex: anchor,
-        caption: `your scores from more than ${days} days ago, best first`,
+        caption: `your PBs that are ${days}+ days old, best first`,
       },
     },
   })
@@ -67,7 +71,7 @@ export async function nearPb(run: ForgeRun): Promise<ForgeDraft> {
     {
       label: 'Map',
       title: 'Pick one of your PBs',
-      note: `Any of your best ${best.length} scores from over ${days} days ago.`,
+      note: `Any of your best ${best.length} PBs from over ${days} days ago.`,
       visual: { kind: 'maps', props: { total: best.length, sample: best.map((score) => score.map), picked: pb.map } },
     },
     {
@@ -108,8 +112,8 @@ export async function newTopPlay(run: ForgeRun): Promise<ForgeDraft> {
   run.stages.push({
     label: 'Spots',
     title: 'Look at your spots on maps',
-    note: `Where your new scores got on the leaderboards each week, from the last ${WEEKS_BACK} (you played ${category.categoryName} in ${weeks.length} of them). On ${band} you get the best spot you'd reach in ${Math.round(NEW_TOPS_SHARE[band] * 100)}% of those weeks, a top ${rank}. This is an estimate, here we can't see if you were already in that top ${rank} before.`,
-    visual: askedBars(perWeek, index, count, `new top ${rank} scores on each week, best first`),
+    note: `Where your new PBs got on the leaderboards each week, from the last ${WEEKS_BACK} (you played ${category.categoryName} in ${weeks.length} of them). On ${band} you get the best spot you'd reach in ${Math.round(NEW_TOPS_SHARE[band] * 100)}% of those weeks, a top ${rank}. This is an estimate, here we can't see if you were already in that top ${rank} before.`,
+    visual: askedBars(perWeek, index, count, `new top ${rank} PBs on each week, best first`),
   })
   return { values: { rank: String(rank), count: String(count) }, mission: { targetValue: count } }
 }
@@ -161,8 +165,8 @@ export async function comeback(run: ForgeRun): Promise<ForgeDraft> {
   run.stages.push(
     {
       label: 'Map',
-      title: 'Dust off an old score',
-      note: `Any of your ${old.length} scores from over a year ago. This one is ${formatAccuracy(chosen.accuracy)} from ${new Date(chosen.timeSet).toLocaleDateString()} and anything over it counts.`,
+      title: 'Dust off an old PB',
+      note: `Any of your ${old.length} PBs from over a year ago. This one is ${formatAccuracy(chosen.accuracy)} from ${new Date(chosen.timeSet).toLocaleDateString()} and anything over it counts.`,
       visual: { kind: 'maps', props: { total: old.length, sample: old.map((score) => score.map), picked: chosen.map } },
     },
     {

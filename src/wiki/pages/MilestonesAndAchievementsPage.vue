@@ -48,8 +48,8 @@ onMounted(async () => {
     <p>
       Milestones are objectives you complete just by playing, such as play counts, accuracy
       averages, ranks and so on. Alongside them you'll find achievements, which are there for fun
-      and ask for wacky scores or silly conditions (pausing on an accuracy map, two scores on the
-      same map in a day...). They share the same sets and all of them give XP.
+      and ask for wacky scores or silly conditions (pausing on an accuracy map, the same map
+      twice in a day...). They share the same sets and all of them give XP.
     </p>
     <p>
       You can pick a set below and see how it gets completed, set bonus included. If you're logged
@@ -95,12 +95,12 @@ onMounted(async () => {
 
     <WikiHeading id="progress">Progress</WikiHeading>
     <p>
-      Every score you submit counts for plays, attempts and streaks, even if it's not a personal
-      best. Completed milestones stay completed, so dropping to a 94% average after getting the 95%
-      one doesn't take it away.
+      Every map you complete counts for plays, attempts and streaks even if it's not a PB, and so do
+      partial attempts. Completed milestones stay completed, so dropping to a 94% average after
+      getting the 95% one doesn't take it away.
     </p>
     <p>
-      The percentage on each one is out of everybody that has ever set a score on AccSaber, reason
+      The percentage on each one is out of everybody that has ever gotten a PB on AccSaber, reason
       why even the easiest ones aren't at 100%.
     </p>
     <p>

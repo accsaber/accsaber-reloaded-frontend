@@ -76,7 +76,7 @@ export async function eligibleMaps(run: ForgeRun, anchor: number): Promise<Publi
     title: 'Mark the complexity range',
     note: maps.length
       ? `Only maps where you need between ${easiest} and ${hardest} accuracy to get ${fmtAp(anchor)}. That's ${maps.length} of the ${pool.length} ranked ones in ${category.categoryName}.`
-      : `We need maps where ${fmtAp(anchor)} takes between ${easiest} and ${hardest} accuracy, and there's none in ${category.categoryName}. Happens a lot on new accounts, it fixes itself as you set scores.`,
+      : `We need maps where ${fmtAp(anchor)} takes between ${easiest} and ${hardest} accuracy, and there's none in ${category.categoryName}. Happens a lot on new accounts, it fixes itself as you get more PBs.`,
     visual: {
       kind: 'window',
       props: {

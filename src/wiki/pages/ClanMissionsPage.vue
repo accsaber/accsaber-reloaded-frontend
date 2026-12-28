@@ -5,15 +5,15 @@ import WikiProse from '@/wiki/components/WikiProse.vue'
 
 const SHARED: WikiCompareRow[] = [
   { label: 'Clan scores', values: ['New PBs on any ranked map', '2 PBs'] },
-  { label: 'Clan maps', values: ['Every ranked map you play, each attempt counts', '4 plays'] },
-  { label: 'Clan playtime', values: ['Minutes in ranked maps, restarts and quits too (plugin v1.2.3+)', '12 minutes'] },
+  { label: 'Clan maps', values: ['Every ranked map you complete, partial attempts too', '4 maps'] },
+  { label: 'Clan playtime', values: ['Minutes in ranked maps, any attempt counts (plugin v1.2.3+)', '12 minutes'] },
   { label: 'Clan XP drive', values: ['XP from almost anything', '1,500 XP'] },
   { label: 'Mission grind', values: ['Your own dailies and weeklies', '1 mission'] },
   { label: 'Back to the oldies', values: ["PBs on maps you haven't PB'd in 60 days, new maps too", '1 PB'] },
-  { label: 'Map tour', values: ['Different maps that nobody in the clan played in the last 14 days', '2 maps'] },
+  { label: 'Map tour', values: ['Different maps that nobody in the clan completed in the last 14 days', '2 maps'] },
   { label: 'True, Standard and Tech Acc push', values: ['New PBs in that category', '1 PB'] },
   { label: 'True, Standard and Tech Acc infighting', values: ['PBs that snipe a clanmate in that category', '1 PB'] },
-  { label: 'All together now', values: ['Members who finish the map of the day on the same day', 'Finish it once, any day'] },
+  { label: 'All together now', values: ['Members who pass the map of the day on the same day', 'Pass it once, any day'] },
 ]
 </script>
 
@@ -40,7 +40,7 @@ const SHARED: WikiCompareRow[] = [
     <p>
       Two of them have their own target. Infighting asks for 40% of the PBs your clan usually gets in
       that category (sniping three clanmates with one PB is still 1). All together now needs 30% of
-      the members who usually play to finish the
+      the members who usually play to pass the
       <RouterLink to="/wiki/missions#map-of-the-day">map of the day</RouterLink> on the same day, 2
       at least unless only one of you plays.
     </p>
