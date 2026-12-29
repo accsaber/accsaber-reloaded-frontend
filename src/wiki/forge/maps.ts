@@ -4,6 +4,7 @@ import { daysSince, formatAccuracy } from '@/utils/formatters'
 import type { ChainStep } from '@/wiki/components/forge/ForgeChain.vue'
 import {
   accuracyForNormalized,
+  bandFromShareBeaten,
   bandFromWeightedRatio,
   bandLiftedFloorAp,
   blendBands,
@@ -91,9 +92,19 @@ interface Climb {
   accuracy: number | null
 }
 
+interface Reband {
+  band: MissionBand
+  stages: ForgeStage[]
+}
+
+function reband(run: ForgeRun, band: MissionBand, title: string, note: string): Reband {
+  const caption = band === run.band ? "so it doesn't change" : `instead of ${run.band}`
+  return { band, stages: [{ label: 'Your play', title, note, visual: bandRoll(band, caption) }] }
+}
+
 async function climbOnMap(
   run: ForgeRun,
-  rebandFor: (pb: OwnScore | undefined, scores: OwnScore[]) => { band: MissionBand; stages: ForgeStage[] },
+  rebandFor: (pb: OwnScore | undefined, scores: OwnScore[]) => Reband,
 ): Promise<Climb> {
   const { category, template, sources } = run
   const anchorOn = (band: MissionBand) => skillAnchor(threshold(run).threshold, band, category.topAp, category.skillLevel)
@@ -129,18 +140,12 @@ export async function accOrApOnMap(run: ForgeRun): Promise<ForgeDraft> {
   const { band, map, target, accuracy } = await climbOnMap(run, (pb, scores) => {
     if (!pb || run.forced) return { band: run.band, stages: [] }
     const derived = bandFromWeightedRatio(pb.weightedAp, Math.max(...scores.map((score) => score.weightedAp)))
-    const blended = blendBands(run.band, derived)
-    return {
-      band: blended,
-      stages: [
-        {
-          label: 'Your play',
-          title: 'Check your own PB',
-          note: `You already have ${fmtAp(pb.ap)} on this map and next to your best plays that looks ${derived} to beat. The band is now 60% the one from before and 40% that.`,
-          visual: bandRoll(blended, blended === run.band ? "so it doesn't change" : `instead of ${run.band}`),
-        },
-      ],
-    }
+    return reband(
+      run,
+      blendBands(run.band, derived),
+      'Check your own PB',
+      `You already have ${fmtAp(pb.ap)} on this map and next to your best plays that looks ${derived} to beat. The band is now 60% the one from before and 40% that.`,
+    )
   })
   return {
     band,
@@ -149,19 +154,18 @@ export async function accOrApOnMap(run: ForgeRun): Promise<ForgeDraft> {
   }
 }
 
-function pbBand(run: ForgeRun, pb: OwnScore | undefined): { band: MissionBand; stages: ForgeStage[] } {
-  if (pb || run.band === 'easy') return { band: run.band, stages: [] }
-  return {
-    band: 'easy',
-    stages: [
-      {
-        label: 'Your play',
-        title: 'First time on this map',
-        note: `Completing it is already a PB, so giving you ${run.band} XP for it would be a bit much. It goes down to easy.`,
-        visual: bandRoll('easy', `instead of ${run.band}`),
-      },
-    ],
+function pbBand(run: ForgeRun, pb: OwnScore | undefined, scores: OwnScore[]): Reband {
+  if (!pb) {
+    return reband(run, 'easy', 'First time on this map', "Completing it is already a PB, so it's always easy.")
   }
+  const share = scores.filter((score) => score.ap < pb.ap).length / scores.length
+  const band = bandFromShareBeaten(share)
+  return reband(
+    run,
+    band,
+    'Check your own PB',
+    `You have ${fmtAp(pb.ap)} here and that beats ${Math.floor(share * 100)}% of your scores in ${run.category.categoryName}, so it's ${band} (40% for medium, 80% for hard and 90% for extreme).`,
+  )
 }
 
 function pbBoost(pb: OwnScore | undefined): ForgeDraft['boost'] {
@@ -175,7 +179,7 @@ function pbBoost(pb: OwnScore | undefined): ForgeDraft['boost'] {
 }
 
 export async function newPb(run: ForgeRun): Promise<ForgeDraft> {
-  const { band, map, pb } = await climbOnMap(run, (score) => pbBand(run, score))
+  const { band, map, pb } = await climbOnMap(run, (score, scores) => pbBand(run, score, scores))
   return { band, map, boost: pbBoost(pb) }
 }
 
@@ -208,8 +212,9 @@ async function leastPlayedMap(run: ForgeRun): Promise<PublicMapDifficultyRespons
 
 export async function mapOfTheWeek(run: ForgeRun): Promise<ForgeDraft> {
   const map = await (run.template.popular ? mostPlayedMap(run) : leastPlayedMap(run))
-  const pb = (await ownScores(run)).find((score) => score.map.id === map.id)
-  const { band, stages } = pbBand(run, pb)
+  const scores = await ownScores(run)
+  const pb = scores.find((score) => score.map.id === map.id)
+  const { band, stages } = pbBand(run, pb, scores)
   run.stages.push(...stages)
   return { band, map, boost: pbBoost(pb) }
 }

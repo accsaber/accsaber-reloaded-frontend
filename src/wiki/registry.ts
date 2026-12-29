@@ -513,7 +513,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'map too hard',
         ],
         related: ['xp-and-levels', 'weighted-ap', 'score-history', 'milestones-and-achievements', 'crates', 'events', 'clan-missions'],
-        updated: '2026-12-28',
+        updated: '2026-12-29',
         loader: () => import('@/wiki/pages/MissionsPage.vue'),
       },
       {

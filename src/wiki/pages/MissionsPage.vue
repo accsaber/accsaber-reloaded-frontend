@@ -213,7 +213,12 @@ onMounted(resolveProfile)
     <p>
       The band can change too. If you already have a PB on the map, AP and accuracy missions look
       at how good it is for you: one of your top plays brings the band closer to extreme and a map
-      you barely tried brings it down. PB missions on a map you've never played are always easy,
+      you barely tried brings it down.
+    </p>
+    <p>
+      PB missions only look at the PB you have to beat. If it has more AP than 90% of your scores in
+      the category it's extreme, from 80% it's hard, from 40% it's medium and the rest are easy, even
+      if it was your extreme weekly. PB missions on a map you've never played are always easy,
       completing it is already a PB.
     </p>
 

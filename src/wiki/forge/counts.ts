@@ -42,7 +42,7 @@ function pace(run: ForgeRun, perCycle: number[]) {
   return { active, usual: usualOf(active), cycle, window }
 }
 
-const UP_TO_MAX = new Set<ForgeMissionType>(['PLAY_N_MAPS', 'NO_PAUSE_N', 'BATCH_PLAY_N', 'CUTS_115_N', 'PLAYTIME_IN_WINDOW'])
+const UP_TO_MAX = new Set<ForgeMissionType>(['PLAY_N_MAPS', 'NO_PAUSE_N', 'BATCH_PLAY_N', 'CUTS_115_N', 'PLAYTIME_IN_WINDOW', 'NO_RESTART_STREAK_N'])
 
 function pacedCount(run: ForgeRun, perCycle: number[], unit: string, extra = ''): number {
   const [min, max] = run.template.counts as [number, number]

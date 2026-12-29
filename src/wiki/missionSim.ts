@@ -258,6 +258,12 @@ export function comebackBand(rawApForOneGain: number): MissionBand {
   return 'easy'
 }
 
+export function bandFromShareBeaten(share: number): MissionBand {
+  if (share >= 0.9) return 'extreme'
+  if (share >= 0.8) return 'hard'
+  return share >= 0.4 ? 'medium' : 'easy'
+}
+
 export function bandFromWeightedRatio(weighted: number, maxWeighted: number): MissionBand {
   if (maxWeighted <= 0) return 'medium'
   const ratio = weighted / maxWeighted
