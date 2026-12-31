@@ -192,15 +192,22 @@ const isInnerLane = (note: PlayNote) => laneFromOutside(note) === 1
 const cutsToward = ({ hand, direction }: PlayNote) => (hand === 0 ? [3, 5, 7] : [2, 4, 6]).includes(direction)
 const cutsAway = ({ hand, direction }: PlayNote) => (hand === 0 ? [2, 4, 6] : [3, 5, 7]).includes(direction)
 
-const PATTERNS: [name: string, covers: (note: PlayNote) => boolean][] = [
+const swingOf = ({ hand, beat }: PlayNote) => `${hand}:${beat}`
+const hasGap = ([first, last]: PlayNote[]) => Math.max(Math.abs(first.x - last.x), Math.abs(first.y - last.y)) > 1
+
+const PATTERNS: [name: string, covers: (note: PlayNote, swing: PlayNote[]) => boolean][] = [
   ['outer lane notes', ({ x }) => x === 0 || x === 3],
-  ['crossovers', (note) => laneFromOutside(note) > 1],
+  ['inner crossovers', (note) => laneFromOutside(note) === 2],
+  ['outer crossovers', (note) => laneFromOutside(note) === 3],
   ['inner lane notes that cut toward your other hand', (note) => isInnerLane(note) && cutsToward(note)],
   ['inner lane notes that cut away from your other hand', (note) => isInnerLane(note) && cutsAway(note)],
   ['face notes', ({ x, y }) => y === 1 && (x === 1 || x === 2)],
   ['diagonals', ({ direction }) => direction >= 4 && direction <= 7],
-  ['sideways notes', ({ direction }) => direction === 2 || direction === 3],
+  ['horizontals', ({ direction }) => direction === 2 || direction === 3],
   ['bottom row upcuts', ({ y, direction }) => y === 0 && [0, 4, 5].includes(direction)],
+  ['stacks', (_, swing) => swing.length === 2 && !hasGap(swing)],
+  ['towers', (_, swing) => swing.length > 2],
+  ['windows', (_, swing) => swing.length === 2 && hasGap(swing)],
 ]
 
 const PATTERN_SHARE: Record<MissionBand, number> = { easy: 0, medium: 0.03, hard: 0.06, extreme: 0.1 }
@@ -208,8 +215,10 @@ const PATTERN_SHARE: Record<MissionBand, number> = { easy: 0, medium: 0.03, hard
 export async function weakSpot(run: ForgeRun): Promise<ForgeDraft> {
   const { map, notes } = await pickRecordedPb(run)
   const usual = averageCut(notes)
+  const swings = new Map<string, PlayNote[]>()
+  for (const note of notes) swings.set(swingOf(note), [...(swings.get(swingOf(note)) ?? []), note])
   const weak = PATTERNS
-    .map(([name, covers]) => ({ name, notes: notes.filter(covers) }))
+    .map(([name, covers]) => ({ name, notes: [...swings.values()].flatMap((swing) => swing.filter((note) => covers(note, swing))) }))
     .filter((pattern) => pattern.notes.length >= MIN_PATTERN_NOTES)
     .map((pattern) => ({ name: pattern.name, average: averageCut(pattern.notes) }))
     .filter((pattern) => pattern.average < usual)

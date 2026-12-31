@@ -120,6 +120,12 @@ h1 {
   animation: confirm-pulse var(--dur-enter) var(--ease-in-out);
 }
 
+@keyframes row-highlight {
+  from {
+    background: color-mix(in srgb, var(--accent) 25%, var(--bg-surface));
+  }
+}
+
 .refreshing {
   opacity: 0.5;
   pointer-events: none;

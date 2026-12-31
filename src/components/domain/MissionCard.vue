@@ -61,8 +61,11 @@ const row = ref<HTMLElement | null>(null)
 const content = ref<HTMLElement | null>(null)
 const rerollButton = useTemplateRef('rerollButton')
 const keepButton = useTemplateRef('keepButton')
+const swapped = ref(false)
 
 useSmoothHeight(row, content)
+
+watch(() => props.mission.id, () => { swapped.value = true })
 
 watch(() => props.rerollStep, (step, previous) => {
   if (step === 'asking') keepButton.value?.$el.focus()
@@ -153,8 +156,8 @@ function handleLinkClick() {
 </script>
 
 <template>
-  <article ref="row" class="mission-row" :class="{ 'mission-row--done': isCompleted }"
-    :aria-busy="rerollStep === 'rolling'">
+  <article ref="row" class="mission-row" :class="{ 'mission-row--done': isCompleted, 'mission-row--swapped': swapped }"
+    :aria-busy="rerollStep === 'rolling'" @animationend.self="swapped = false">
     <div ref="content" class="mission-row__content">
       <h3 class="mission-row__title replace">
         <Transition name="replace">
@@ -218,6 +221,10 @@ function handleLinkClick() {
 <style scoped>
 .mission-row {
   padding: var(--space-sm) var(--space-md);
+}
+
+.mission-row--swapped {
+  animation: row-highlight calc(var(--dur-move) * 2) var(--ease-out);
 }
 
 .mission-row__content {

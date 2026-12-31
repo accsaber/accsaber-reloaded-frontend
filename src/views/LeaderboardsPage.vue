@@ -361,12 +361,6 @@ watch(requestKey, fetchData, { immediate: true })
   animation: row-highlight 2s var(--ease-out);
 }
 
-@keyframes row-highlight {
-  from {
-    background: color-mix(in srgb, var(--page-accent) 25%, var(--bg-surface));
-  }
-}
-
 .ap-cell {
   color: var(--page-accent);
   font-weight: 600;
