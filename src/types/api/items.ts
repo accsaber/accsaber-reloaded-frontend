@@ -211,7 +211,7 @@ export interface DisintegrationResponse {
 
 export interface EssenceBalance {
   balance: number
-  reserved: number
+  reserved?: number
 }
 
 export interface ItemListParams {

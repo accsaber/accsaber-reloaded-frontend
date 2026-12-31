@@ -98,6 +98,6 @@ export function downloadUserItemFile(linkId: string): Promise<DownloadedFile> {
   return getFile(`/users/me/items/${linkId}/download`)
 }
 
-export function getEssenceBalance(): Promise<EssenceBalance> {
-  return get<EssenceBalance>('/users/me/essence')
+export function getEssenceBalance(userId: string): Promise<EssenceBalance> {
+  return get<EssenceBalance>(`/users/${userId}/essence`)
 }

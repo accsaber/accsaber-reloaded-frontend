@@ -19,18 +19,22 @@ function plus(value: number | null, unit: string): string | null {
   return value != null && value > 0 ? `+${Math.round(value).toLocaleString()} ${unit}` : null
 }
 
-const lines = computed(() =>
+const xp = computed(() =>
   [
     plus(props.clanXpReward, 'clan XP'),
     plus(props.standingReward, 'Standing'),
     plus(props.xpReward, props.perContributor ? 'XP for each contributor' : 'XP'),
-  ].filter((line): line is string => line !== null),
+  ].filter(Boolean).join(' · '),
 )
 </script>
 
 <template>
-  <div v-if="lines.length || itemReward" class="mission-rewards">
-    <span v-if="lines.length" class="mission-rewards__xp">{{ lines.join(' · ') }}</span>
+  <div v-if="xp || itemReward" class="mission-rewards">
+    <div v-if="xp" class="mission-rewards__xp replace">
+      <Transition name="replace">
+        <div :key="xp">{{ xp }}</div>
+      </Transition>
+    </div>
     <RewardItemTile v-if="itemReward" :item="itemReward" :size="size" />
   </div>
 </template>

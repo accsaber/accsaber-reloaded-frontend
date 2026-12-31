@@ -43,7 +43,7 @@ export type MissionType =
 
 export type MissionPool = 'daily' | 'weekly' | 'event' | 'community' | 'clan'
 
-export type MissionStatus = 'active' | 'completed' | 'expired' | 'voided'
+export type MissionStatus = 'active' | 'completed' | 'expired' | 'rerolled' | 'voided'
 
 export type MissionBand = 'easy' | 'medium' | 'hard' | 'extreme'
 

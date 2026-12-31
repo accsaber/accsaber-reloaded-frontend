@@ -71,6 +71,7 @@ const BOARDS: MissionBoardDef[] = [
       numCol('assigned', 'Assigned', 110),
       numCol('completed', 'Done', 80),
       { ...rateCol('completionRate', 'Rate', 90), primary: true },
+      numCol('rerolled', 'Rerolled', 100),
       numCol('progressed', 'Progressed', 120),
       numCol('averageXpReward', 'Avg XP', 100, fmt.decimal),
     ],

@@ -7,6 +7,7 @@ import SkeletonLoader from '@/components/common/SkeletonLoader.vue'
 import MapOfTheDayMission from '@/components/domain/MapOfTheDayMission.vue'
 import MissionCard from '@/components/domain/MissionCard.vue'
 import MissionGroup from '@/components/domain/MissionGroup.vue'
+import { useMissionRerolls } from '@/composables/useMissionRerolls'
 import { useNow } from '@/composables/useNow'
 import type { MissionPool, MissionResponse } from '@/types/api/missions'
 import type { Tab } from '@/types/display'
@@ -14,6 +15,7 @@ import {
   BAND_RANK,
   POOL_LABEL,
   POOL_ORDER,
+  untilWeeklyReset,
 } from '@/utils/missions'
 import { computed, ref, useId, watch } from 'vue'
 import { formatDuration } from '@/utils/formatters'
@@ -142,11 +144,34 @@ function isMissionsUnavailable(err: unknown): boolean {
   return err instanceof ApiError && (err.status === 401 || err.status === 404)
 }
 
-function mergeMissions(list: MissionResponse[]) {
-  const next = new Map(missionsById.value)
-  for (const m of list) next.set(m.id, m)
-  missionsById.value = next
+function setMissions(list: MissionResponse[]) {
+  missionsById.value = new Map(list.map((m) => [m.id, m]))
 }
+
+function mergeMissions(list: MissionResponse[]) {
+  setMissions([...missionsById.value.values(), ...list])
+}
+
+const rowKeys = new Map<string, string>()
+
+function rowKey(id: string): string {
+  return rowKeys.get(id) ?? id
+}
+
+function swapMission(id: string, next: MissionResponse) {
+  rowKeys.set(next.id, rowKey(id))
+  setMissions([...missionsById.value.values()].map((m) => (m.id === id ? next : m)))
+}
+
+async function reloadMissions() {
+  try {
+    setMissions((await Promise.all([props.loadActive(), props.loadHistory()])).flat())
+  } catch (err) {
+    activeError.value = parseApiError(err, 'Failed to load missions').message
+  }
+}
+
+const { left: rerollsLeft, loadLeft, stepOf, errorOf, toggleAsk, reroll } = useMissionRerolls(swapMission, reloadMissions)
 
 async function runLoadActive() {
   if (loadingActive.value) return
@@ -182,6 +207,7 @@ async function runLoadHistory() {
 
 void runLoadActive()
 void runLoadHistory()
+if (props.selfView) void loadLeft()
 </script>
 
 <template>
@@ -210,7 +236,9 @@ void runLoadHistory()
             <MissionGroup v-for="group in grouped" :key="group.pool" :label="POOL_LABEL[group.pool]"
               :note="`resets in ${groupCountdown(group.missions)}`">
               <div class="missions-panel__stack">
-                <MissionCard v-for="mission in group.missions" :key="mission.id" :mission="mission" />
+                <MissionCard v-for="mission in group.missions" :key="rowKey(mission.id)" :mission="mission"
+                  :reroll-step="selfView ? stepOf(mission) : undefined" :reroll-error="errorOf(mission)" @toggle-ask="toggleAsk(mission)"
+                  @reroll="reroll(mission)" />
               </div>
             </MissionGroup>
           </div>
@@ -241,6 +269,18 @@ void runLoadHistory()
         <slot :now="now" />
       </section>
     </div>
+
+    <Transition name="collapse">
+      <footer v-if="selfView && rerollsLeft !== null" class="missions-panel__rerolls collapsible">
+        <div v-show="tab === 'active'" class="missions-panel__count">
+          <SkeletonLoader v-if="rerollsLeft === undefined" width="69px" height="12px" />
+          <span v-else :key="rerollsLeft" class="missions-panel__left" role="status">
+            {{ rerollsLeft }} {{ rerollsLeft === 1 ? 'reroll' : 'rerolls' }} left
+          </span>
+          <span class="caption">resets in {{ formatDuration(untilWeeklyReset(now)) }}</span>
+        </div>
+      </footer>
+    </Transition>
   </div>
 </template>
 
@@ -277,6 +317,26 @@ void runLoadHistory()
   flex: 1;
   min-height: 0;
   padding-bottom: var(--space-sm);
+}
+
+.missions-panel__rerolls {
+  flex: none;
+  background: var(--bg-surface);
+}
+
+.missions-panel__count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--control-h);
+  padding: 0 var(--space-md);
+}
+
+.missions-panel__left {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--text-secondary);
+  animation: placeholder-in var(--dur-enter) var(--ease-out);
 }
 
 .missions-panel__error {

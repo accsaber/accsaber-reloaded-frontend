@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import BaseButton from '@/components/common/BaseButton.vue'
 import HintTooltip from '@/components/common/HintTooltip.vue'
 import ProgressBar from '@/components/common/ProgressBar.vue'
 import MissionRewards from '@/components/domain/MissionRewards.vue'
+import RerollButton from '@/components/domain/RerollButton.vue'
+import type { RerollStep } from '@/composables/useMissionRerolls'
+import { useSmoothHeight } from '@/composables/useSmoothHeight'
 import { useCategoryStore } from '@/stores/categories'
 import type { MissionResponse } from '@/types/api/missions'
 import { buildDifficultyRoute } from '@/utils/mapRoute'
-import { BAND_LABEL, missionProgressLabel, missionText } from '@/utils/missions'
-import { computed } from 'vue'
+import { BAND_LABEL, formatMissionValue, missionProgressLabel, missionText } from '@/utils/missions'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 type Segment =
@@ -16,10 +20,14 @@ type Segment =
 
 const props = defineProps<{
   mission: MissionResponse
+  rerollStep?: RerollStep
+  rerollError?: string
 }>()
 
 const emit = defineEmits<{
   navigate: []
+  toggleAsk: []
+  reroll: []
 }>()
 
 const categoryStore = useCategoryStore()
@@ -42,6 +50,24 @@ const hasBar = computed(() => target.value > 0)
 const counterLabel = computed(() =>
   missionProgressLabel(props.mission.type, progress.value, target.value),
 )
+
+const rerollQuestion = computed(() =>
+  hasBar.value && progress.value > 0
+    ? `You'll lose your progress (${formatMissionValue(progress.value)}\u00a0/\u00a0${formatMissionValue(target.value)})`
+    : 'Are you sure?',
+)
+
+const row = ref<HTMLElement | null>(null)
+const content = ref<HTMLElement | null>(null)
+const rerollButton = useTemplateRef('rerollButton')
+const keepButton = useTemplateRef('keepButton')
+
+useSmoothHeight(row, content)
+
+watch(() => props.rerollStep, (step, previous) => {
+  if (step === 'asking') keepButton.value?.$el.focus()
+  else if (previous === 'asking' && row.value?.contains(document.activeElement)) rerollButton.value?.$el.focus()
+}, { flush: 'post' })
 
 function hiddenNumber({ type, targetAcc, noteTarget }: MissionResponse) {
   const average = noteTarget?.average?.toFixed(2)
@@ -127,47 +153,77 @@ function handleLinkClick() {
 </script>
 
 <template>
-  <article class="mission-row" :class="{ 'mission-row--done': isCompleted }">
-    <h3 class="mission-row__title">
-      <span class="mission-row__name">{{ mission.name }}</span>
-      <span v-if="categoryName" class="mission-row__cat" :style="{ color: categoryColor }">
-        {{ categoryName }}
-      </span>
-    </h3>
-    <div class="mission-row__side">
-      <MissionRewards :xp-reward="mission.xpReward" :item-reward="mission.itemReward" :size="28" />
-      <span v-if="mission.band" class="caption">{{ BAND_LABEL[mission.band] }}</span>
-    </div>
+  <article ref="row" class="mission-row" :class="{ 'mission-row--done': isCompleted }"
+    :aria-busy="rerollStep === 'rolling'">
+    <div ref="content" class="mission-row__content">
+      <h3 class="mission-row__title replace">
+        <Transition name="replace">
+          <span :key="mission.id" class="mission-row__heading">
+            <span class="mission-row__name">{{ mission.name }}</span>
+            <span v-if="categoryName" class="mission-row__cat" :style="{ color: categoryColor }">
+              {{ categoryName }}
+            </span>
+          </span>
+        </Transition>
+      </h3>
+      <div class="mission-row__side">
+        <MissionRewards :xp-reward="mission.xpReward" :item-reward="mission.itemReward" :size="28" />
+        <div v-if="mission.band" class="mission-row__band">
+          <RerollButton v-if="rerollStep" ref="rerollButton" :step="rerollStep" :name="mission.name"
+            @click="emit('toggleAsk')" />
+          <span class="caption">{{ BAND_LABEL[mission.band] }}</span>
+        </div>
+      </div>
 
-    <p class="caption mission-row__text">
-      <template v-for="(seg, i) in segments" :key="i">
-        <router-link
-          v-if="seg.kind === 'link'"
-          :to="seg.to"
-          class="mission-row__link"
-          @click="handleLinkClick"
-        >{{ seg.text }}</router-link>
-        <HintTooltip v-else-if="seg.kind === 'hint'" variant="inline" :text="seg.tip">
-          <template #trigger>{{ seg.text }}</template>
-        </HintTooltip>
-        <template v-else>{{ seg.text }}</template>
-      </template>
-    </p>
+      <p class="caption mission-row__text replace">
+        <Transition name="replace">
+          <span :key="mission.id" class="mission-row__description">
+            <template v-for="(seg, i) in segments" :key="i">
+              <router-link
+                v-if="seg.kind === 'link'"
+                :to="seg.to"
+                class="mission-row__link"
+                @click="handleLinkClick"
+              >{{ seg.text }}</router-link>
+              <HintTooltip v-else-if="seg.kind === 'hint'" variant="inline" :text="seg.tip">
+                <template #trigger>{{ seg.text }}</template>
+              </HintTooltip>
+              <template v-else>{{ seg.text }}</template>
+            </template>
+          </span>
+        </Transition>
+      </p>
 
-    <span v-if="isCompleted" class="mission-row__done">Completed</span>
-    <div v-else-if="hasBar" class="mission-row__status">
-      <ProgressBar :value="progress / target" />
-      <span class="mission-row__counter">{{ counterLabel }}</span>
+      <div class="mission-row__foot replace">
+        <Transition name="replace">
+          <div v-if="isCompleted" class="mission-row__done">Completed</div>
+          <div v-else-if="rerollStep === 'asking'" class="mission-row__ask" @keydown.esc.stop="emit('toggleAsk')">
+            <span class="mission-row__question">{{ rerollQuestion }}</span>
+            <BaseButton ref="keepButton" size="sm" @click="emit('toggleAsk')">Keep</BaseButton>
+            <BaseButton size="sm" variant="primary" @click="emit('reroll')">Reroll</BaseButton>
+          </div>
+          <div v-else-if="hasBar" :key="mission.id" class="mission-row__status">
+            <ProgressBar :value="progress / target" />
+            <span class="mission-row__counter">{{ counterLabel }}</span>
+          </div>
+        </Transition>
+        <Transition name="replace">
+          <p v-if="rerollError" class="error-text mission-row__error" role="alert">{{ rerollError }}</p>
+        </Transition>
+      </div>
     </div>
   </article>
 </template>
 
 <style scoped>
 .mission-row {
+  padding: var(--space-sm) var(--space-md);
+}
+
+.mission-row__content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px var(--space-md);
-  padding: var(--space-sm) var(--space-md);
+  column-gap: var(--space-md);
 }
 
 .mission-row__side {
@@ -178,13 +234,39 @@ function handleLinkClick() {
   grid-row: span 2;
 }
 
+.mission-row__band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
 .mission-row__text {
   grid-column: 1;
 }
 
-.mission-row__status,
-.mission-row__done {
+.mission-row__description {
+  display: block;
+}
+
+.mission-row__description,
+.mission-row__foot > * {
+  padding-top: 6px;
+}
+
+.mission-row__foot {
   grid-column: 1 / -1;
+}
+
+.mission-row__title,
+.mission-row__text,
+.mission-row__foot,
+.mission-row :deep(.mission-rewards__xp) {
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.mission-row[aria-busy='true'] :is(.mission-row__title, .mission-row__text, .mission-row__foot),
+.mission-row[aria-busy='true'] :deep(.mission-rewards__xp) {
+  opacity: 0.5;
 }
 
 .mission-row--done .mission-row__name {
@@ -193,15 +275,18 @@ function handleLinkClick() {
 
 .mission-row__title {
   margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
   min-width: 0;
   font-family: var(--font-sans);
   font-size: var(--text-body);
   font-weight: 600;
   line-height: 1.3;
   color: var(--text-primary);
+}
+
+.mission-row__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
 
 .mission-row__cat {
@@ -229,12 +314,30 @@ function handleLinkClick() {
   border-bottom-color: var(--accent);
 }
 
-.mission-row__status {
+.mission-row__status,
+.mission-row__ask {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+}
+
+.mission-row__status {
   --bar-height: 4px;
   --bar-color: var(--accent);
+}
+
+.mission-row__ask {
+  margin-bottom: -10px;
+}
+
+.mission-row__question {
+  flex: 1;
+  font-size: var(--text-caption);
+  color: var(--text-primary);
+}
+
+.mission-row__error {
+  text-wrap: balance;
 }
 
 .mission-row__counter {

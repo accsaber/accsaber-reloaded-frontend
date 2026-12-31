@@ -29,6 +29,7 @@ const TIER_COLUMNS: TableColumn[] = [
   numCol('assigned', 'Assigned', 120),
   numCol('completed', 'Done', 100),
   { ...rateCol('completionRate', 'Rate', 100), primary: true },
+  numCol('rerolled', 'Rerolled', 110),
 ]
 
 const loading = ref(false)

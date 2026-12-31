@@ -6,7 +6,7 @@ import type {
   MissionResponse,
 } from '@/types/api/missions'
 import type { Page, PaginationParams } from '@/types/pagination'
-import { get } from './client'
+import { get, post } from './client'
 import { buildQuery } from './utils'
 
 export function getMyMissions(params?: MissionListParams): Promise<MissionResponse[]> {
@@ -15,6 +15,14 @@ export function getMyMissions(params?: MissionListParams): Promise<MissionRespon
 
 export function getMyCompletedMissions(): Promise<MissionResponse[]> {
   return get<MissionResponse[]>(`/users/me/missions${buildQuery({ completed: true })}`)
+}
+
+export function getRerollsLeft(): Promise<number> {
+  return get<number>('/users/me/missions/rerolls')
+}
+
+export function rerollMission(missionId: string): Promise<MissionResponse> {
+  return post<MissionResponse>(`/users/me/missions/${missionId}/reroll`)
 }
 
 export function getMapOfTheDay(): Promise<MapOfTheDayResponse> {

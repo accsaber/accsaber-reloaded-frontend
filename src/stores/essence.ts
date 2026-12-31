@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/stores/auth'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
@@ -9,9 +10,10 @@ export const useEssenceStore = defineStore('essence', () => {
   const loaded = ref(false)
 
   async function fetchBalance(force = false): Promise<void> {
-    if (!force && loaded.value) return
+    const { userId } = useAuthStore()
+    if (!userId || (!force && loaded.value)) return
     try {
-      const res = await (await api()).getEssenceBalance()
+      const res = await (await api()).getEssenceBalance(userId)
       balance.value = res.balance
       reserved.value = res.reserved ?? 0
       loaded.value = true

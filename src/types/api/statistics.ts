@@ -130,6 +130,7 @@ export interface MissionCalibrationResponse {
   assigned: number
   completed: number
   expired: number
+  rerolled: number
   stillOpen: number
   completionRate: number | null
   progressed: number | null

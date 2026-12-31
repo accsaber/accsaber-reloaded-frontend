@@ -133,6 +133,12 @@ onMounted(resolveProfile)
       back in won't get you new ones.
     </p>
     <p>
+      If you don't like one, you can reroll it and get a random one of another type. You have 3
+      rerolls a week for your dailies and weeklies together, and you get them back when the weeklies
+      reset. The band and the item stay the same (and the category on weeklies) but the XP can change
+      and your progress is lost.
+    </p>
+    <p>
       Missions about 115s, cuts, playtime or restarts are only for players with the AccSaber plugin
       (PC).
     </p>

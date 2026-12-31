@@ -471,6 +471,8 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'objectives',
           'reset',
           'rollover',
+          'rerolls',
+          'swap a mission',
           'expired',
           'why did i only get one mission',
           'no missions',
@@ -513,7 +515,7 @@ export const WIKI_SECTIONS: WikiSection[] = [
           'map too hard',
         ],
         related: ['xp-and-levels', 'weighted-ap', 'score-history', 'milestones-and-achievements', 'crates', 'events', 'clan-missions'],
-        updated: '2026-12-29',
+        updated: '2026-12-31',
         loader: () => import('@/wiki/pages/MissionsPage.vue'),
       },
       {

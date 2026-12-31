@@ -1,6 +1,8 @@
 import type { MissionBand, MissionPool, MissionResponse, MissionType } from '@/types/api/missions'
+import { DAY_MS } from '@/utils/constants'
 import { formatDays } from '@/utils/formatters'
 import { formatDifficulty } from '@/utils/mappers'
+import { mod } from '@/utils/math'
 
 export const BAND_LABEL: Record<MissionBand, string> = {
   easy: 'Easy',
@@ -73,6 +75,13 @@ export function missionUnitLabel(type: MissionType, value: number): string {
   const unit = unitFor(type, value)
   const amount = formatMissionValue(value)
   return unit ? `${amount} ${unit}` : amount
+}
+
+const WEEK_MS = 7 * DAY_MS
+const FIRST_WEEKLY_RESET = Date.UTC(2024, 0, 1, 4)
+
+export function untilWeeklyReset(now: number): number {
+  return WEEK_MS - mod(now - FIRST_WEEKLY_RESET, WEEK_MS)
 }
 
 export function memberRowsByParent(rows: MissionResponse[]): Map<string, MissionResponse> {
